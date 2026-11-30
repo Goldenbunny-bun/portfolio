@@ -1051,203 +1051,24 @@
     <!-- Pastry Display Case Grid -->
     <main class="pastry-case">
       <div class="portfolio-grid" id="portfolioGrid">
-        <!-- First Simulation at root sim1.html -->
+        <!-- First Simulation at root sim1.html: Brownie Baking Simulation -->
         <article class="project-card" data-category="simulations">
           <div>
             <div class="card-top">
               <span class="category-badge badge-simulations">Simulations</span>
-              <div class="pastry-plate" aria-hidden="true">🧁</div>
+              <div class="pastry-plate" aria-hidden="true">🍫</div>
             </div>
-            <h2>Simulation #1: Pastry Physics</h2>
-            <p>Fresh out of the oven at <code>sim1.html</code>! Watch ingredients mix, rise, and bake in real time.</p>
+            <h2>Simulation #1: Brownie Baking</h2>
+            <p>A cozy brownie baking simulation at <code>sim1.html</code>! Mix rich cocoa batter, fold in sweet chocolate chunks, and bake warm fudgy brownies to perfection.</p>
           </div>
           <a href="sim1.html" target="_blank" rel="noopener noreferrer" class="visit-btn">Open Simulation ↗</a>
         </article>
 
-        <!-- Second Simulation at root sim2.html -->
+        <!-- Second Simulation at root sim2.html: ELA Study Tool -->
         <article class="project-card" data-category="simulations">
           <div>
             <div class="card-top">
               <span class="category-badge badge-simulations">Simulations</span>
-              <div class="pastry-plate" aria-hidden="true">🍰</div>
+              <div class="pastry-plate" aria-hidden="true">📖</div>
             </div>
-            <h2>Simulation #2: Frosting Swirl Lab</h2>
-            <p>Freshly whipped at <code>sim2.html</code>! Experiment with pastel frosting swirls, sprinkles, and cozy bakery physics.</p>
-          </div>
-          <a href="sim2.html" target="_blank" rel="noopener noreferrer" class="visit-btn">Open Simulation ↗</a>
-        </article>
-
-        <!-- Sample Site -->
-        <article class="project-card" data-category="sites">
-          <div>
-            <div class="card-top">
-              <span class="category-badge badge-sites">Sites</span>
-              <div class="pastry-plate" aria-hidden="true">🍓</div>
-            </div>
-            <h2>Strawberry Tea Corner</h2>
-            <p>A cozy pastel recipe journal and interactive cafe menu built with pure HTML and CSS.</p>
-          </div>
-          <a href="https://example.com" target="_blank" rel="noopener noreferrer" class="visit-btn">Visit Site ↗</a>
-        </article>
-
-        <!-- Sample Game -->
-        <article class="project-card" data-category="games">
-          <div>
-            <div class="card-top">
-              <span class="category-badge badge-games">Games</span>
-              <div class="pastry-plate" aria-hidden="true">🐰</div>
-            </div>
-            <h2>Bunny Macaron Catch</h2>
-            <p>Help Clover the bunny catch falling pastel macarons in a woven picnic basket!</p>
-          </div>
-          <a href="https://example.com" target="_blank" rel="noopener noreferrer" class="visit-btn">Play Game ↗</a>
-        </article>
-
-        <!-- Sample Other -->
-        <article class="project-card" data-category="others">
-          <div>
-            <div class="card-top">
-              <span class="category-badge badge-others">Others</span>
-              <div class="pastry-plate" aria-hidden="true">🥐</div>
-            </div>
-            <h2>Pastel Palette Mixer</h2>
-            <p>A sweet little color-whipping tool for creating comforting pastel palettes.</p>
-          </div>
-          <a href="https://example.com" target="_blank" rel="noopener noreferrer" class="visit-btn">Explore Treat ↗</a>
-        </article>
-      </div>
-    </main>
-  </div>
-
-  <!-- Cute Floating Bunny Assistant -->
-  <div class="bunny-assistant">
-    <div class="assistant-bubble" id="assistantText">
-      Ding-a-ling! Welcome inside the bakery! Pick a menu shelf above or tap me for a cozy tip!
-    </div>
-    <button class="assistant-btn" id="assistantBtn" aria-label="Bunny Chef Assistant">
-      <svg width="44" height="44" viewBox="0 0 100 100">
-        <ellipse cx="36" cy="24" rx="9" ry="22" fill="#FFF" stroke="#5C4742" stroke-width="4"/>
-        <ellipse cx="36" cy="25" rx="4.5" ry="14" fill="#FFD6E0"/>
-        <ellipse cx="64" cy="24" rx="9" ry="22" fill="#FFF" stroke="#5C4742" stroke-width="4"/>
-        <ellipse cx="64" cy="25" rx="4.5" ry="14" fill="#FFD6E0"/>
-        <path d="M40 15 C37 7, 63 7, 60 15 Z" fill="#FFF3B0" stroke="#5C4742" stroke-width="3"/>
-        <circle cx="50" cy="60" r="28" fill="#FFF" stroke="#5C4742" stroke-width="4"/>
-        <circle cx="40" cy="57" r="4" fill="#5C4742"/>
-        <circle cx="60" cy="57" r="4" fill="#5C4742"/>
-        <ellipse cx="32" cy="64" rx="5" ry="3" fill="#FFB3C6"/>
-        <ellipse cx="68" cy="64" rx="5" ry="3" fill="#FFB3C6"/>
-        <path d="M45 67 Q50 72 55 67" fill="none" stroke="#5C4742" stroke-width="3" stroke-linecap="round"/>
-      </svg>
-    </button>
-  </div>
-
-  <script>
-    // =========================================
-    // 1. BAKERY DOOR ENTRANCE & BELL CHIME
-    // =========================================
-    const bakeryEntrance = document.getElementById('bakeryEntrance');
-    const bakeryDoor = document.getElementById('bakeryDoor');
-    const stepOutsideBtn = document.getElementById('stepOutsideBtn');
-    const assistantText = document.getElementById('assistantText');
-
-    function playShopBell() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const notes = [1318.5, 1046.5, 1567.98];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
-          gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.14 + 0.7);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.14);
-          osc.stop(ctx.currentTime + idx * 0.14 + 0.75);
-        });
-      } catch (e) {}
-    }
-
-    let isEntering = false;
-    function enterBakery() {
-      if (isEntering) return;
-      isEntering = true;
-      playShopBell();
-      bakeryDoor.classList.add('open');
-
-      setTimeout(() => {
-        bakeryEntrance.classList.add('walking-in');
-      }, 480);
-
-      setTimeout(() => {
-        bakeryEntrance.classList.add('hidden');
-        assistantText.textContent = "Ding-a-ling! So glad you stepped inside our city bakery! Everything is freshly baked!";
-      }, 1700);
-    }
-
-    bakeryDoor.addEventListener('click', enterBakery);
-    bakeryDoor.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        enterBakery();
-      }
-    });
-
-    stepOutsideBtn.addEventListener('click', () => {
-      isEntering = false;
-      bakeryDoor.classList.remove('open');
-      bakeryEntrance.classList.remove('hidden', 'walking-in');
-    });
-
-    // =========================================
-    // 2. CATEGORY FILTERING & BUNNY ASSISTANT
-    // =========================================
-    const filterButtons = document.querySelectorAll('.filter-btn');
-    const projectCards = document.querySelectorAll('.project-card');
-    const assistantBtn = document.getElementById('assistantBtn');
-
-    const categoryMessages = {
-      all: "Showing the entire pastry display case! Everything is warm and ready!",
-      simulations: "Here are our Simulations! Both sim1.html and sim2.html are fresh out of the oven!",
-      sites: "Cozy websites frosted with pastel love!",
-      games: "Hop right into our Games shelf for some sweet fun!",
-      others: "Little extra treats, tools, and bakery experiments!"
-    };
-
-    const cozyQuotes = [
-      "Take a deep breath and enjoy a warm cup of strawberry tea!",
-      "Every treat opens in a brand-new tab so you never lose your spot in the bakery!",
-      "You're doing wonderfully! Keep baking cute creations!",
-      "Hand-whipped with pastel pixels and extra bunny hugs!"
-    ];
-
-    filterButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        const selected = btn.getAttribute('data-filter');
-        assistantText.textContent = categoryMessages[selected] || categoryMessages.all;
-
-        projectCards.forEach(card => {
-          const category = card.getAttribute('data-category');
-          if (selected === 'all' || category === selected) {
-            card.classList.remove('hidden');
-          } else {
-            card.classList.add('hidden');
-          }
-        });
-      });
-    });
-
-    let quoteIndex = 0;
-    assistantBtn.addEventListener('click', () => {
-      assistantText.textContent = cozyQuotes[quoteIndex];
-      quoteIndex = (quoteIndex + 1) % cozyQuotes.length;
-    });
-  </script>
-</body>
-</html>
+            <h2>Simulation
