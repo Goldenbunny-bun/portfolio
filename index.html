@@ -409,7 +409,6 @@
       box-shadow: inset 0 2px 8px rgba(247, 168, 190, 0.25);
     }
 
-    /* Delicate Window Pane Crossbars */
     .door-glass::before {
       content: '';
       position: absolute;
@@ -420,7 +419,6 @@
       pointer-events: none;
     }
 
-    /* Sheer Scalloped Lace Curtain at bottom of glass */
     .door-glass::after {
       content: '';
       position: absolute;
@@ -441,7 +439,6 @@
       filter: drop-shadow(0 2px 4px rgba(92, 71, 66, 0.12));
     }
 
-    /* Carved Pastel Wood Lower Door Panel */
     .door-panel {
       width: 100%;
       height: 32%;
@@ -451,7 +448,6 @@
       box-shadow: inset 0 2px 6px rgba(247, 168, 190, 0.3);
     }
 
-    /* Cute Ribbon-Bow Brass Door Handles */
     .door-handle {
       width: 14px;
       height: 26px;
@@ -963,15 +959,12 @@
             <div class="door-glass">
               <!-- Cute Custom Cupcake & Ribbon Crest SVG (No Emoji) -->
               <svg class="door-decal" viewBox="0 0 100 100" aria-hidden="true">
-                <!-- Cupcake Wrapper -->
                 <polygon points="30,56 70,56 63,84 37,84" fill="#FFF3B0" stroke="#F7A8BE" stroke-width="3.5" stroke-linejoin="round"/>
                 <line x1="42" y1="56" x2="44" y2="84" stroke="#F7A8BE" stroke-width="2"/>
                 <line x1="50" y1="56" x2="50" y2="84" stroke="#F7A8BE" stroke-width="2"/>
                 <line x1="58" y1="56" x2="56" y2="84" stroke="#F7A8BE" stroke-width="2"/>
-                <!-- Whipped Frosting Swirl -->
                 <path d="M26 56 C24 44, 38 40, 50 40 C62 40, 76 44, 74 56 Z" fill="#FFFFFF" stroke="#F7A8BE" stroke-width="3.5"/>
                 <path d="M33 43 C33 32, 67 32, 67 43 Z" fill="#FFD6E0" stroke="#F7A8BE" stroke-width="3"/>
-                <!-- Cherry on Top -->
                 <circle cx="50" cy="26" r="7" fill="#FF8FA3" stroke="#F7A8BE" stroke-width="2.5"/>
                 <path d="M50 19 Q56 12 62 15" fill="none" stroke="#95D5B2" stroke-width="3" stroke-linecap="round"/>
               </svg>
@@ -1069,6 +1062,19 @@
             <p>Fresh out of the oven at <code>sim1.html</code>! Watch ingredients mix, rise, and bake in real time.</p>
           </div>
           <a href="sim1.html" target="_blank" rel="noopener noreferrer" class="visit-btn">Open Simulation ↗</a>
+        </article>
+
+        <!-- Second Simulation at root sim2.html -->
+        <article class="project-card" data-category="simulations">
+          <div>
+            <div class="card-top">
+              <span class="category-badge badge-simulations">Simulations</span>
+              <div class="pastry-plate" aria-hidden="true">🍰</div>
+            </div>
+            <h2>Simulation #2: Frosting Swirl Lab</h2>
+            <p>Freshly whipped at <code>sim2.html</code>! Experiment with pastel frosting swirls, sprinkles, and cozy bakery physics.</p>
+          </div>
+          <a href="sim2.html" target="_blank" rel="noopener noreferrer" class="visit-btn">Open Simulation ↗</a>
         </article>
 
         <!-- Sample Site -->
@@ -1205,7 +1211,7 @@
 
     const categoryMessages = {
       all: "Showing the entire pastry display case! Everything is warm and ready!",
-      simulations: "Here are our Simulations! Try sim1.html first—it's fresh out of the oven!",
+      simulations: "Here are our Simulations! Both sim1.html and sim2.html are fresh out of the oven!",
       sites: "Cozy websites frosted with pastel love!",
       games: "Hop right into our Games shelf for some sweet fun!",
       others: "Little extra treats, tools, and bakery experiments!"
