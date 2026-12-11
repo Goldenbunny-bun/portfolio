@@ -5,10 +5,1426 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Bunny Phone 🐰📞 Cozy Sketch &amp; Guess Telephone</title>
 
-  <!-- Resilient PeerJS script (game works seamlessly offline/with AI bots even if CDN is blocked) -->
+  <!-- Resilient PeerJS script (works seamlessly offline/with AI Bunny Friends even if CDN is unreachable) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 
   <style>
+    /* ==========================================================================
+       1. PASTEL DESIGN TOKENS & COZY COMFORTING BASE STYLES
+       ========================================================================== */
+    :root {
+      --bg-cream: #FFF9F5;
+      --bg-blush: #FFE8EF;
+      --bg-lavender: #EFE8FC;
+      --bg-mint: #E2F8EE;
+      --bg-butter: #FFF5D6;
+      --bg-babyblue: #E3F3FF;
+
+      --card-surface: rgba(255, 255, 255, 0.92);
+      --ink-main: #4A4252;
+      --ink-soft: #7B7086;
+      --border-pastel: #F1DCE6;
+
+      --accent-pink: #FF8FB1;
+      --accent-pink-deep: #F26A93;
+      --accent-mint: #7FD8BE;
+      --accent-lavender: #B89CE0;
+      --accent-butter: #F4CE6A;
+      --accent-blue: #8BC6FC;
+
+      --shadow-cozy: 0 12px 32px rgba(154, 121, 148, 0.14);
+      --shadow-btn: 0 5px 0 rgba(124, 98, 122, 0.16);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Quicksand', 'Nunito', 'Rounded Mplus 1c', ui-rounded, 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink-main);
+      background:
+        radial-gradient(circle at 12% 14%, var(--bg-blush) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, var(--bg-lavender) 0%, transparent 44%),
+        radial-gradient(circle at 18% 86%, var(--bg-mint) 0%, transparent 46%),
+        radial-gradient(circle at 85% 84%, var(--bg-butter) 0%, transparent 44%),
+        var(--bg-cream);
+      overflow-x: hidden;
+    }
+
+    /* Subtle floating pastel clouds/dots background pattern */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 143, 177, 0.16) 2px, transparent 2px);
+      background-size: 32px 32px;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 16px 110px;
+    }
+
+    /* ==========================================================================
+       2. TOP HEADER & BRANDING
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--card-surface);
+      border: 2px solid var(--border-pastel);
+      border-radius: var(--radius-pill);
+      padding: 10px 20px;
+      box-shadow: var(--shadow-cozy);
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFD6E0, #E5D9F2);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      border: 2px solid #FFF;
+      box-shadow: 0 4px 10px rgba(242, 106, 147, 0.2);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-main);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       3. COZY BUTTONS, INPUTS & CARDS
+       ========================================================================== */
+    .card {
+      background: var(--card-surface);
+      border: 2px solid var(--border-pastel);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-cozy);
+      backdrop-filter: blur(8px);
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2px solid rgba(74, 66, 82, 0.14);
+      border-radius: var(--radius-pill);
+      padding: 11px 20px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      background: #FFF;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.02);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(124, 98, 122, 0.16);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #FFB5C8, #FF8FB1);
+      color: #3D2834;
+    }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #B8F2DC, #8CE2C3);
+      color: #263E36;
+    }
+
+    .btn-lavender {
+      background: linear-gradient(180deg, #DFD1F9, #C6B0F0);
+      color: #332744;
+    }
+
+    .btn-butter {
+      background: linear-gradient(180deg, #FFF0B8, #F7D97E);
+      color: #463A1E;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.84rem;
+    }
+
+    .input-cozy {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      border: 2px solid #E9D5E0;
+      background: #FFFDFC;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-cozy:focus {
+      border-color: var(--accent-pink);
+      box-shadow: 0 0 0 4px rgba(255, 143, 177, 0.2);
+    }
+
+    /* ==========================================================================
+       4. SCREEN VISIBILITY & RESPONSIVE HOME / CUSTOMIZER LAYOUT
+       ========================================================================== */
+    .screen {
+      display: none;
+      animation: fadePop 0.28s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadePop {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .home-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Avatar Preview Stage */
+    .avatar-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #FFF4F8 0%, #F3EEFF 100%);
+      border: 2px dashed #E5C9DC;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .avatar-bob {
+      animation: bunnyBob 2.6s ease-in-out infinite;
+    }
+
+    @keyframes bunnyBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .avatar-caption {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-pastel);
+      text-align: center;
+    }
+
+    .customizer-group {
+      margin-bottom: 14px;
+    }
+
+    .customizer-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .choice-pill {
+      border: 2px solid #EAD8E3;
+      background: #FFF;
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-pill:hover {
+      border-color: var(--accent-pink);
+      background: #FFF6F9;
+    }
+
+    .choice-pill.active {
+      background: var(--bg-blush);
+      border-color: var(--accent-pink-deep);
+      color: #3A2230;
+      box-shadow: 0 3px 8px rgba(242, 106, 147, 0.18);
+    }
+
+    .color-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .color-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid #FFF;
+      box-shadow: 0 0 0 2px #DEC9D6;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .color-dot:hover {
+      transform: scale(1.12);
+    }
+
+    .color-dot.active {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 3px var(--accent-pink-deep);
+    }
+
+    /* Room Entry Box */
+    .room-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .divider-or {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      position: relative;
+      margin: 4px 0;
+    }
+
+    .join-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .how-to-card {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #FFF8E8, #F4EEFF);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      border: 2px solid #EDE0F5;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       5. LOBBY SCREEN
+       ========================================================================== */
+    .lobby-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, #FFF1F6, #EFE9FE);
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      border: 2px solid #EBD6E6;
+      margin-bottom: 18px;
+    }
+
+    .room-code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFF;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 2px dashed var(--accent-pink-deep);
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--accent-pink-deep);
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .player-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FFFDFC;
+      border: 2px solid var(--border-pastel);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      box-shadow: 0 4px 12px rgba(154, 121, 148, 0.08);
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .remove-bot-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: #FFE4EC;
+      color: #C94A70;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lobby-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       6. GAMEPLAY SCREENS: PROMPT, DRAW CANVAS & GUESS
+       ========================================================================== */
+    .round-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-badge {
+      background: var(--bg-lavender);
+      color: #45355E;
+      padding: 7px 15px;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      font-size: 0.88rem;
+      border: 2px solid #DFD2F6;
+    }
+
+    .timer-badge {
+      background: var(--bg-butter);
+      color: #5C4918;
+      padding: 7px 15px;
+      border-radius: var(--radius-pill);
+      font-weight: 900;
+      font-size: 0.92rem;
+      border: 2px solid #F3DC9B;
+    }
+
+    .prompt-callout {
+      background: linear-gradient(135deg, #FFF1F6, #FFF9E6);
+      border: 2px solid #F2D2E1;
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      margin-bottom: 14px;
+    }
+
+    /* Locked 4:3 Responsive Canvas Stage */
+    .canvas-stage-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto 14px;
+      aspect-ratio: 4 / 3;
+      background: #FFFFFF;
+      border: 3px solid #E4CBE0;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(120, 96, 130, 0.12);
+      overflow: hidden;
+      position: relative;
+    }
+
+    #drawCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #FFF7FB;
+      border: 2px solid var(--border-pastel);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .brush-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .brush-color {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #FFF;
+      box-shadow: 0 0 0 2px #D9C6D4;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .brush-color.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 3px var(--ink-main);
+    }
+
+    .size-btn {
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      border: 2px solid #E5D4E0;
+      background: #FFF;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .size-btn.active {
+      background: var(--bg-mint);
+      border-color: #5DAE8B;
+    }
+
+    .guess-preview-frame {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto 16px;
+      aspect-ratio: 4 / 3;
+      background: #FFF;
+      border: 3px solid #E4CBE0;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guess-preview-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .wait-note {
+      display: none;
+      margin-top: 12px;
+      text-align: center;
+      font-weight: 800;
+      color: var(--accent-pink-deep);
+      background: #FFF2F7;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* ==========================================================================
+       7. STORYBOOK REVEAL SCREEN
+       ========================================================================== */
+    .reveal-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed var(--border-pastel);
+      margin-bottom: 14px;
+    }
+
+    .storybook-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 16px;
+    }
+
+    .story-step {
+      background: #FFFDFB;
+      border: 2px solid var(--border-pastel);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      animation: fadePop 0.3s ease;
+    }
+
+    .story-step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .story-author {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+    }
+
+    .story-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-lavender);
+      color: #463560;
+    }
+
+    .story-quote {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      background: var(--bg-butter);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+    }
+
+    .story-drawing {
+      display: block;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      border-radius: var(--radius-md);
+      border: 2px solid #E7D5E4;
+      background: #FFF;
+    }
+
+    .reveal-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       8. MOCHI THE BUNNY ASSISTANT CORNER & TOASTS
+       ========================================================================== */
+    .mochi-dock {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: calc(100vw - 32px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .mochi-dock.hidden {
+      opacity: 0;
+      transform: translateY(14px) scale(0.95);
+      pointer-events: none;
+    }
+
+    .mochi-speech-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .mochi-dismiss-btn {
+      position: absolute;
+      top: -9px;
+      left: -9px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #F0CFE0;
+      background: #FFFDFC;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(138, 102, 134, 0.16);
+      transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
+      z-index: 2;
+    }
+
+    .mochi-dismiss-btn:hover {
+      background: var(--bg-blush);
+      color: var(--accent-pink-deep);
+      transform: scale(1.1);
+    }
+
+    .mochi-speech {
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #F0CFE0;
+      border-radius: 20px 20px 4px 20px;
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      box-shadow: 0 8px 22px rgba(138, 102, 134, 0.16);
+      max-width: 280px;
+      cursor: pointer;
+      line-height: 1.38;
+    }
+
+    .mochi-avatar-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 3px solid #FFF;
+      background: linear-gradient(135deg, #FFD6E0, #E5D9F2);
+      box-shadow: 0 8px 20px rgba(242, 106, 147, 0.28);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      padding: 0;
+      transition: transform 0.16s ease;
+    }
+
+    .mochi-avatar-btn:hover {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #4A4252;
+      color: #FFF;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 24px rgba(74, 66, 82, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .floating-heart {
+      position: fixed;
+      font-size: 1.7rem;
+      pointer-events: none;
+      z-index: 55;
+      animation: floatUpHeart 1.35s ease-out forwards;
+    }
+
+    @keyframes floatUpHeart {
+      0% { transform: translateY(0) scale(0.7); opacity: 1; }
+      100% { transform: translateY(-160px) scale(1.35); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🐰</div>
+        <div>
+          <h1 class="brand-title">Bunny Phone</h1>
+          <div class="brand-sub">Cozy Sketch &amp; Guess Telephone</div>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <button type="button" id="mochiToggleBtn" class="btn btn-sm btn-lavender" aria-pressed="true" title="Hide or show Mochi the Bunny helper">🐰 Hide Mochi</button>
+        <button type="button" id="soundToggleBtn" class="btn btn-sm btn-butter">🔔 Chimes: ON</button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         SCREEN 1: HOME & BUNNY CUSTOMIZER
+         ====================================================================== -->
+    <section id="screenHome" class="screen active">
+      <div class="home-grid">
+        <!-- Left: Bunny Character Customizer -->
+        <div class="card">
+          <h2 class="section-title">🎨 Customize Your Bunny</h2>
+
+          <div class="avatar-stage">
+            <div id="avatarPreview" class="avatar-bob"></div>
+            <div id="avatarCaption" class="avatar-caption">Classic Cozy • Blush Pink • Flower Crown</div>
+          </div>
+
+          <div class="customizer-group">
+            <label class="customizer-label" for="nicknameInput">Bunny Nickname</label>
+            <input id="nicknameInput" class="input-cozy" type="text" maxlength="16" value="MochiBun" placeholder="Enter your bunny name..." />
+          </div>
+
+          <div class="customizer-group">
+            <span class="customizer-label">1. Bunny Style (8 Archetypes)</span>
+            <div id="styleOptions" class="pill-grid"></div>
+          </div>
+
+          <div class="customizer-group">
+            <span class="customizer-label">2. Fur &amp; Shell Color (14 Shades)</span>
+            <div id="colorOptions" class="color-grid"></div>
+          </div>
+
+          <div class="customizer-group" style="margin-bottom: 0;">
+            <span class="customizer-label">3. Hat &amp; Gear Accessory (14 Items)</span>
+            <div id="accessoryOptions" class="pill-grid"></div>
+          </div>
+        </div>
+
+        <!-- Right: Host or Join Private Room -->
+        <div>
+          <div class="card room-box">
+            <h2 class="section-title">🏡 Cozy Private Burrow</h2>
+            <p style="margin: 0; font-size: 0.92rem; color: var(--ink-soft); line-height: 1.45;">
+              Host a private room with a secret invite code for friends, or add <strong>AI Bunny Friends</strong> in the lobby to play solo anytime!
+            </p>
+
+            <button type="button" id="hostBtn" class="btn btn-pink" style="width: 100%; padding: 14px;">
+              ✨ Create Private Room
+            </button>
+
+            <div class="divider-or">— OR HOP INTO A FRIEND'S ROOM —</div>
+
+            <div class="join-row">
+              <input id="joinCodeInput" class="input-cozy" type="text" maxlength="10" placeholder="Code e.g. BUN-4829" style="text-transform: uppercase;" />
+              <button type="button" id="joinBtn" class="btn btn-mint">Join</button>
+            </div>
+          </div>
+
+          <div class="how-to-card">
+            <strong>📞 How Bunny Phone Works:</strong>
+            <ol style="margin: 8px 0 0; padding-left: 20px; color: var(--ink-main);">
+              <li>Everyone writes a silly or cozy prompt.</li>
+              <li>Your prompt passes to the next bunny to <strong>draw</strong>!</li>
+              <li>The next bunny <strong>guesses</strong> what the drawing is.</li>
+              <li>Read everyone's hilarious <strong>Storybook Reveal</strong> at the end!</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 2: PRIVATE ROOM LOBBY
+         ====================================================================== -->
+    <section id="screenLobby" class="screen">
+      <div class="card">
+        <div class="lobby-header">
+          <div>
+            <div style="font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); margin-bottom: 4px;">PRIVATE INVITE CODE</div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span id="lobbyRoomCode" class="room-code-pill">BUN-0000</span>
+              <button type="button" id="copyCodeBtn" class="btn btn-sm btn-butter">📋 Copy Invite Code</button>
+            </div>
+          </div>
+          <div id="connectionStatusBadge" class="step-badge">🏡 Private Burrow Open</div>
+        </div>
+
+        <h3 class="section-title">🐰 Bunnies in the Burrow (<span id="playerCountText">1</span>/8)</h3>
+        <div id="lobbyPlayersGrid" class="players-grid"></div>
+
+        <div class="lobby-actions">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" id="addBotBtn" class="btn btn-lavender">🤖 Add AI Bunny Friend</button>
+            <button type="button" id="leaveLobbyBtn" class="btn btn-sm">🚪 Leave Room</button>
+          </div>
+          <button type="button" id="startGameBtn" class="btn btn-mint" style="padding: 13px 26px; font-size: 1rem;">
+            🚀 Start Bunny Phone!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 3: WRITE A PROMPT
+         ====================================================================== -->
+    <section id="screenPrompt" class="screen">
+      <div class="card" style="max-width: 680px; margin: 0 auto;">
+        <div class="round-banner">
+          <span id="promptStepLabel" class="step-badge">Step 1 • Write a Prompt</span>
+          <span id="promptTimer" class="timer-badge">⏳ 45s</span>
+        </div>
+
+        <h2 class="section-title">✍️ Invent a Cozy or Silly Prompt</h2>
+        <p style="margin: 0 0 14px; color: var(--ink-soft); font-size: 0.92rem;">
+          Another bunny will have to draw whatever you write—make it fun!
+        </p>
+
+        <input id="promptInput" class="input-cozy" type="text" maxlength="80" placeholder="e.g., A wizard bunny brewing sparkly strawberry tea" style="margin-bottom: 12px;" />
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;">
+          <button type="button" id="randomPromptBtn" class="btn btn-lavender">🎲 Random Cozy Idea</button>
+          <button type="button" id="submitPromptBtn" class="btn btn-pink">Send Prompt 💌</button>
+        </div>
+
+        <div id="promptWaitNote" class="wait-note">✨ Sent! Waiting for the other bunnies to finish writing...</div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 4: DRAW THE PROMPT
+         ====================================================================== -->
+    <section id="screenDraw" class="screen">
+      <div class="card">
+        <div class="round-banner">
+          <span id="drawStepLabel" class="step-badge">Step 2 • Draw It!</span>
+          <span id="drawTimer" class="timer-badge">⏳ 60s</span>
+        </div>
+
+        <div id="targetPromptDisplay" class="prompt-callout">"A wizard bunny brewing sparkly strawberry tea"</div>
+
+        <div class="canvas-stage-wrap">
+          <canvas id="drawCanvas"></canvas>
+        </div>
+
+        <div class="toolbar">
+          <div id="brushPalette" class="brush-palette"></div>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button type="button" class="size-btn active" data-size="4">Fine</button>
+            <button type="button" class="size-btn" data-size="9">Medium</button>
+            <button type="button" class="size-btn" data-size="18">Chonky</button>
+          </div>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button type="button" id="eraserBtn" class="btn btn-sm">🧽 Eraser</button>
+            <button type="button" id="undoBtn" class="btn btn-sm">↩️ Undo</button>
+            <button type="button" id="clearCanvasBtn" class="btn btn-sm">🗑️ Clear</button>
+          </div>
+        </div>
+
+        <div style="text-align: center;">
+          <button type="button" id="submitDrawingBtn" class="btn btn-mint" style="padding: 13px 28px;">
+            🎨 Finish Drawing!
+          </button>
+        </div>
+
+        <div id="drawWaitNote" class="wait-note">🎨 Masterpiece saved! Waiting for other bunnies to put down their brushes...</div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 5: GUESS THE DRAWING
+         ====================================================================== -->
+    <section id="screenGuess" class="screen">
+      <div class="card" style="max-width: 680px; margin: 0 auto;">
+        <div class="round-banner">
+          <span id="guessStepLabel" class="step-badge">Step 3 • Guess the Drawing!</span>
+          <span id="guessTimer" class="timer-badge">⏳ 45s</span>
+        </div>
+
+        <h2 class="section-title">🔍 What did this bunny draw?</h2>
+
+        <div class="guess-preview-frame">
+          <img id="guessTargetImage" alt="Bunny sketch to guess" />
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <input id="guessInput" class="input-cozy" type="text" maxlength="80" placeholder="Describe what you see..." style="flex: 1; min-width: 220px;" />
+          <button type="button" id="submitGuessBtn" class="btn btn-pink">Submit Guess 💭</button>
+        </div>
+
+        <div id="guessWaitNote" class="wait-note">💭 Guess locked in! Waiting for the rest of the burrow...</div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 6: STORYBOOK REVEAL
+         ====================================================================== -->
+    <section id="screenReveal" class="screen">
+      <div class="card">
+        <div class="reveal-header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div id="revealOwnerAvatar"></div>
+            <div>
+              <h2 id="revealOwnerTitle" class="section-title" style="margin: 0;">MochiBun's Sketchbook</h2>
+              <div id="revealBookCounter" style="font-size: 0.82rem; font-weight: 700; color: var(--ink-soft);">Book 1 of 3</div>
+            </div>
+          </div>
+          <button type="button" id="sendHeartsBtn" class="btn btn-sm btn-pink">💖 Shower Hearts</button>
+        </div>
+
+        <div id="storybookFeed" class="storybook-feed"></div>
+
+        <div class="reveal-controls">
+          <button type="button" id="backToLobbyBtn" class="btn btn-sm">🏡 Back to Lobby</button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="nextRevealStepBtn" class="btn btn-butter">📖 Reveal Next Page</button>
+            <button type="button" id="nextBookBtn" class="btn btn-mint" style="display: none;">📚 Next Bunny's Book</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Corner Mascot Assistant: Mochi the Bunny -->
+  <aside id="mochiDock" class="mochi-dock" aria-label="Mochi the Bunny Helper">
+    <div class="mochi-speech-wrap">
+      <button type="button" id="mochiDismissBtn" class="mochi-dismiss-btn" title="Hide Mochi helper" aria-label="Hide Mochi helper">×</button>
+      <div id="mochiSpeech" class="mochi-speech">
+        Hi! I'm Mochi 🐰 Customize your bunny style, then host a private room or add AI Bunny Friends!
+      </div>
+    </div>
+    <button type="button" id="mochiBtn" class="mochi-avatar-btn" title="Tap Mochi for a cozy tip"></button>
+  </aside>
+
+  <script>
+    /* ==========================================================================
+       1. SYNTHESIZED WEB AUDIO SOUND EFFECTS (NO EXTERNAL AUDIO URLS)
+       ========================================================================== */
+    const SoundFX = (() => {
+      let enabled = true;
+      let ctx = null;
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, duration = 0.12, type = 'sine', gainVal = 0.08, delay = 0) {
+        const audio = ensureCtx();
+        if (!audio) return;
+        const now = audio.currentTime + delay;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          if (enabled) this.pop();
+          return enabled;
+        },
+        click() {
+          playTone(540, 0.07, 'sine', 0.06);
+        },
+        pop() {
+          playTone(520, 0.09, 'triangle', 0.08, 0);
+          playTone(760, 0.12, 'sine', 0.07, 0.05);
+        },
+        chime() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            playTone(f, 0.22, 'sine', 0.07, idx * 0.07);
+          });
+        }
+      };
+    })();
+
+    /* ==========================================================================
+       2. BUNNY CUSTOMIZER DATA (8 STYLES, 14 COLORS, 14 ACCESSORIES) & SVG ENGINE
+       ========================================================================== */
+    const BUNNY_STYLES = [
+      { id: 'cozy', label: '🌸 Classic Cozy' },
+      { id: 'robot', label: '🤖 Mecha Robot' },
+      { id: 'cyber', label: '⚡ Cyberpunk' },
+      { id: 'wizard', label: '🔮 Wizard' },
+      { id: 'ghost', label: '👻 Spooky Ghost' },
+      { id: 'astro', label: '🚀 Space Astro' },
+      { id: 'pirate', label: '🏴‍☠️ Pirate' },
+      { id: 'dino', label: '🦖 Dino Kaiju' }
+    ];
+
+    const BUNNY_COLORS = [
+      { id: 'blush', name: 'Blush Pink', body: '#FFD6E0', inner: '#FF9EB5' },
+      { id: 'mint', name: 'Mint Leaf', body: '#D4F5E9', inner: '#8CE2C3' },
+      { id: 'lavender', name: 'Lavender Mist', body: '#E5D9F2', inner: '#C3A8E8' },
+      { id: 'butter', name: 'Buttercream', body: '#FFF3C4', inner: '#F4CE6A' },
+      { id: 'babyblue', name: 'Baby Blue', body: '#D6EEFF', inner: '#8BC6FC' },
+      { id: 'peach', name: 'Peach Sorbet', body: '#FFE0CC', inner: '#FFB088' },
+      { id: 'lilac', name: 'Lilac Cream', body: '#F3D9FA', inner: '#D8A2EB' },
+      { id: 'matcha', name: 'Matcha Latte', body: '#DCEFD0', inner: '#A3CE8D' },
+      { id: 'strawberry', name: 'Strawberry Milk', body: '#FFC2D4', inner: '#FF7EA5' },
+      { id: 'cloud', name: 'Cloud White', body: '#FFFDF9', inner: '#FFB5C8' },
+      { id: 'cocoa', name: 'Cinnamon Cocoa', body: '#E6CCB2', inner: '#C69F7E' },
+      { id: 'periwinkle', name: 'Periwinkle', body: '#D8E2FF', inner: '#9BB4FF' },
+      { id: 'silver', name: 'Silver Chrome', body: '#E2E8F0', inner: '#94A3B8' },
+      { id: 'cybermint', name: 'Cyber Mint', body: '#CCFBF1', inner: '#5EEAD4' }
+    ];
+
+    const BUNNY_ACCESSORIES = [
+      { id: 'none', label: '✨ None' },
+      { id: 'flower_crown', label: '🌸 Flower Crown' },
+      { id: 'strawberry_hat', label: '🍓 Strawberry Hat' },
+      { id: 'beret', label: '🎨 Cozy Beret' },
+      { id: 'sprout', label: '🌱 Sprout Leaf' },
+      { id: 'bow', label: '🎀 Bunny Bow' },
+      { id: 'glasses', label: '👓 Round Glasses' },
+      { id: 'halo', label: '😇 Angel Halo' },
+      { id: 'crown', label: '👑 Little Crown' },
+      { id: 'frog_hat', label: '🐸 Frog Hat' },
+      { id: 'chef_hat', label: '👩‍🍳 Chef Hat' },
+      { id: 'robot_antenna', label: '📡 Robot Antenna' },
+      { id: 'wizard_hat', label: '🧙 Wizard Hat' },
+      { id: 'pirate_hat', label: '🏴‍☠️ Pirate Hat' }
+    ];
+
+    function renderBunnySVG(colorId = 'blush', accessoryId = 'flower_crown', size = 110, styleId = 'cozy') {
+      const col = BUNNY_COLORS.find(c => c.id === colorId) || BUNNY_COLORS[0];
+      const stroke = '#4A4252';
+      const isRobot = styleId === 'robot';
+      const isCyber = styleId === 'cyber';
+      const isGhost = styleId === 'ghost';
+      const isAstro = styleId === 'astro';
+      const isPirate = styleId === 'pirate';
+      const isDino = styleId === 'dino';
+      const isWizard = styleId === 'wizard';
+
+      // Ears layer
+      let earsSVG = `
+        <ellipse cx="42" cy="34" rx="11" ry="27" transform="rotate(-10 42 34)" fill="${col.body}" stroke="${stroke}" stroke-width="3.2"/>
+        <ellipse cx="42" cy="35" rx="5.5" ry="17" transform="rotate(-10 42 35)" fill="${col.inner}"/>
+        <ellipse cx="78" cy="34" rx="11" ry="27" transform="rotate(10 78 34)" fill="${col.body}" stroke="${stroke}" stroke-width="3.2"/>
+        <ellipse cx="78" cy="35" rx="5.5" ry="17" transform="rotate(10 78 35)" fill="${col.inner}"/>
+      `;
+
+      if (isRobot) {
+        earsSVG = `
+          <rect x="33" y="10" width="16" height="42" rx="7" fill="${col.body}" stroke="${stroke}" stroke-width="3.2"/>
+          <rect x="38" y="16" width="6" height="28" rx="3" fill="#7DE2FC"/>
+          <rect x="71" y="10" width="16" height="42" rx="7" fill="${col.body}" stroke="${stroke}" stroke-width="3.2"/>
+          <rect x="76" y="16" width="6" height="28" rx="3" fill="#7DE2FC"/>
+        `;
+      } else if (isCyber) {
+        earsSVG += `
+          <path d="M40 20 L44 32 L38 38" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M80 20 L76 32 L82 38" fill="none" stroke="#F472B6" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+      } else if (isPirate) {
+        earsSVG = `
+          <ellipse cx="42" cy="34" rx="11" ry="27" transform="rotate(-10 42 34)" fill="${col.body}" stroke="${stroke}" stroke-width="3.2"/>
+          <ellipse cx="42" cy="35" rx="5.5" ry="17" transform="rotate(-10 42 35)" fill="${col.inner}"/>
+          <path d="M69 36 Q71 10 83 12 L79 20 L86 24 Q86 46 75 56 Z" fill="${col.body}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+        `;
+      }
+
+      // Style extras behind head (Dino dorsal spikes)
+      const backExtras = isDino ? `
+        <polygon points="24,62 12,56 22,74" fill="#FF9EB5" stroke="${stroke}" stroke-width="2.5"/>
+        <polygon points="22,78 10,76 22,90" fill="#F4CE6A" stroke="${stroke}" stroke-width="2.5"/>
+        <polygon points="96,62 108,56 98,74" fill="#FF9EB5" stroke="${stroke}" stroke-width="2.5"/>
+      ` : '';
+
+      // Head & Face layer
+      let headSVG = '';
+      if (isRobot) {
+        headSVG = `
+          <rect x="24" y="46" width="72" height="58" rx="22" fill="${col.body}" stroke="${stroke}" stroke-width="3.4"/>
+          <line x1="26" y1="62" x2="34" y2="62" stroke="${stroke}" stroke-width="2.2"/>
+          <line x1="86" y1="62" x2="94" y2="62" stroke="${stroke}" stroke-width="2.2"/>
+          <rect x="34" y="62" width="52" height="20" rx="10" fill="#2B303A" stroke="${stroke}" stroke-width="2.5"/>
+          <circle cx="48" cy="72" r="4.5" fill="#5EEAD4"/>
+          <circle cx="72" cy="72" r="4.5" fill="#5EEAD4"/>
+          <rect x="49" y="88" width="22" height="7" rx="3.5" fill="#94A3B8" stroke="${stroke}" stroke-width="2"/>
+        `;
+      } else if (isGhost) {
+        headSVG = `
+          <path d="M26 78 C26 48, 94 48, 94 78 L94 102 Q83 94 72 102 Q60 94 48 102 Q37 94 26 102 Z"
+                fill="${col.body}" stroke="${stroke}" stroke-width="3.4" stroke-linejoin="round"/>
+          <ellipse cx="42" cy="81" rx="6.5" ry="4" fill="#FF9EB5" opacity="0.8"/>
+          <ellipse cx="78" cy="81" rx="6.5" ry="4" fill="#FF9EB5" opacity="0.8"/>
+          <circle cx="47" cy="72" r="4.5" fill="${stroke}"/>
+          <circle cx="73" cy="72" r="4.5" fill="${stroke}"/>
+          <ellipse cx="60" cy="81" rx="4" ry="4.5" fill="#FF8FA3"/>
+        `;
+      } else {
+        headSVG = `
+          <ellipse cx="60" cy="76" rx="36" ry="30" fill="${col.body}" stroke="${stroke}" stroke-width="3.4"/>
+          <ellipse cx="41" cy="82" rx="6.5" ry="4" fill="#FF9EB5" opacity="0.82"/>
+          <ellipse cx="79" cy="82" rx="6.5" ry="4" fill="#FF9EB5" opacity="0.82"/>
+        `;
+
+        if (isCyber) {
+          headSVG += `
+            <rect x="35" y="65" width="50" height="14" rx="7" fill="rgba(56, 189, 248, 0.85)" stroke="${stroke}" stroke-width="2.5"/>
+            <line x1="42" y1="72" x2="54" y2="72" stroke="#FFF" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+        } else {
+          headSVG += `
+            <circle cx="47" cy="73" r="4.5" fill="${stroke}"/>
+            <circle cx="45.6" cy="71.5" r="1.5" fill="#FFF"/>
+            <circle cx="73" cy="73" r="4.5" fill="${stroke}"/>
+            <circle cx="71.6" cy="71.5" r="1.5" fill="#FFF"/>
+          `;
+        }
+
+        if (isPirate) {
+          headSVG += `
+            <line x1="32" y1="62" x2="88" y2="75" stroke="${stroke}" stroke-width="2.6"/>
+            <circle cx="73" cy="73" r="7.5" fill="#3B3342" stroke="${stroke}" stroke-width="2"/>
+          `;
+        }
+
+        // Nose & mouth
+        headSVG += `
+          <ellipse cx="60" cy="80" rx="3.5" ry="2.4" fill="#FF8FA3"/>
+          <path d="M54 84 Q60 89 60 84 Q60 89 66 84" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round"/>
+        `;
+
+        if (isDino) {
+          headSVG += `
+            <polygon points="53,86 55,91 57,86" fill="#FFF" stroke="${stroke}" stroke-width="1.4"/>
+            <polygon points="63,86 65,91 67,86" fill="#FFF" stroke="${stroke}" stroke-width="1.4"/>
+          `;
+        }
+        if (isWizard) {
+          headSVG += `<path d="M58 55 L60 51 L62 55 L66 56 L62 58 L60 62 L58 58 L54 56 Z" fill="#F4CE6A"/>`;
+        }
+      }
+
+      // Accessory layer
+      let accSVG = '';
+      switch (accessoryId) {
+        case 'flower_crown':
+          accSVG = `
+            <circle cx="44" cy="49" r="6" fill="#FFB5C8" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="44" cy="49" r="2.2" fill="#FFF3C4"/>
+            <circle cx="60" cy="46" r="6.8" fill="#FFF3C4" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="60" cy="46" r="2.4" fill="#FF8FA3"/>
+            <circle cx="76" cy="49" r="6" fill="#D6EEFF" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="76" cy="49" r="2.2" fill="#FFF3C4"/>
+          `;
+          break;
+        case 'strawberry_hat':
+          accSVG = `
+            <path d="M46 48 Q60 26 74 48 Z" fill="#FF7597" stroke="${stroke}" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M51 47 L60 41 L69 47" fill="none" stroke="#7FD8BE" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="57" cy="42" r="1.1" fill="#FFF3C4"/>
+            <circle cx="63" cy="43" r="1.1" fill="#FFF3C4"/>
+          `;
+          break;
+        case 'beret':
+          accSVG = `
+            <ellipse cx="64" cy="45" rx="22" ry="9" transform="rotate(-12 64 45)" fill="#FF9EB5" stroke="${stroke}" stroke-width="2.6"/>
+            <line x1="66" y1="36" x2="69" y2="31" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round"/>
+          `;
+          break;
+        case 'sprout':
+          accSVG = `
+            <path d="M60 47 Q60 35 66 32" fill="none" stroke="#5DAE8B" stroke-width="2.8" stroke-linecap="round"/>
+            <ellipse cx="69" cy="31" rx="6" ry="3.5" transform="rotate(-20 69 31)" fill="#8CE2C3" stroke="${stroke}" stroke-width="2"/>
+          `;
+          break;
+        case 'bow':
+          accSVG = `
+            <polygon points="44,44 58,50 44,56" fill="#FF8FB1" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <polygon points="76,44 62,50 76,56" fill="#FF8FB1" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="60" cy="50" r="4" fill="#FFF3C4" stroke="${stroke}" stroke-width="2"/>
+          `;
+          break;
+        case 'glasses':
+          accSVG = `
+            <circle cx="47" cy="73" r="9" fill="rgba(255,255,255,0.25)" stroke="${stroke}" stroke-width="2.4"/>
+            <circle cx="73" cy="73" r="9" fill="rgba(255,255,255,0.25)" stroke="${stroke}" stroke-width="2.4"/>
+            <line x1="56" y1="73" x2="64" y2="73" stroke="${stroke}" stroke-width="2.4"/>
+          `;
+          break;
+        case 'halo':
+          accSVG = `<ellipse cx="60" cy="14" rx="18" ry="5" fill="none" stroke="#F4CE6A" stroke-width="3.2"/>`;
+          break;
+        case 'crown':
+          accSVG = `
+            <polygon points="45,48 48,34 55,42 60,31 65,42 72,34 75,48" fill="#F4CE6A" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"/>
+          `;
+          break;
+        case 'frog_hat':
+          accSVG = `
+            <circle cx="48" cy="42" r="6.5" fill="#8CE2C3" stroke="${stroke}" stroke-width="2.4"/>
+            <circle cx="48" cy="41" r="2.5" fill="${stroke}"/>
+            <circle cx="72" cy="42" r="6.5" fill="#8CE2C3" stroke="${stroke}" stroke-width="2.4"/>
+            <circle cx="72" cy="41" r="2.5" fill="${stroke}"/>
+          `;
+          break;
+        case 'chef_hat':
+          accSVG = `
+            <circle cx="49" cy="36" r="9" fill="#FFF" stroke="${stroke}" stroke-width="2.4"/>
+            <circle cx="60" cy="33" r="10" fill="#FFF" stroke="${stroke}" stroke-width="2.4"/>
+            <circle cx="71" cy="36" r="9" fill="#FFF" stroke="${stroke}" stroke-width="2.4"/>
+            <rect x="46" y="40" width="28" height="9" rx="3" fill="#FFF" stroke="${stroke}" stroke-width="2.2"/>
+          `;
+          break;
+        case 'robot_antenna':
+          accSVG = `
+            <line x1="60" y1="46" x2="60" y2="28" stroke="${stroke}" stroke-width="3"/>
+            <circle cx="60" cy="24" r="5.5" fill="#FF7597" stroke="${stroke}" stroke-width="2.2"/>
+          `;
+          break;
+        case 'wizard_hat':
+          accSVG = `
+            <ellipse cx="60" cy="47" rx="28" ry="6" fill="#B89CE0" stroke="${stroke}" stroke-width="2.4"/>
+            <polygon points="43,46 58,14 77,46" fill="#D8C4F8" stroke="${stroke}" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="60" cy="34" r="2.5" fill="#F4CE6A"/>
+          `;
+          break;
+        case 'pirate_hat':
+          accSVG = `
+            <path d="M34 48 Q60 24 86 48 Q60 54 34 48 Z" fill="#4A4252" stroke="${stroke}" stroke-width="2.4"/>
+            <circle cx="60" cy="41" r="3" fill="#FFF"/>
+          `;
+          break;
+      }
+
+      // Space Astro Glass Dome Helmet overlay
+      const astroDome = isAstro ? `
+        <circle cx="60" cy="74" r="43" fill="rgba(186, 230, 253, 0.22)" stroke="#7DD3FC" stroke-width="3"/>
+        <path d="M32 54 A34 34 0 0 1 54 36" fill="none" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+      ` : '';
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">
+          ${backExtras}
+          ${earsSVG}
+          ${headSVG}
+          ${accSVG}
+          ${astroDome}
+        </svg>
+      `;
+    }
+
     /* ==========================================================================
        3. COZY PROMPTS & PROCEDURAL AI DOODLE GENERATOR (100% TEXT-FREE ART)
        ========================================================================== */
@@ -135,7 +1551,6 @@
       const hasOcean = /(ocean|sea|water|boat|sail|whale|octopus|fish|beach|wave|swim|island)/.test(text);
       const hasNight = /(night|ghost|spooky|witch|wizard|magic|crystal|potion|midnight|bat)/.test(text);
       const hasWinter = /(snow|snowman|penguin|ice|winter|cold|frost|igloo)/.test(text);
-      const hasVolcano = /(volcano|lava|fire|dragon|dino|kaiju|mountain)/.test(text);
       const hasRainbow = /(rainbow|sky|cloud|balloon|fly|flying|bird|butterfly|bee)/.test(text);
 
       c.fillStyle = '#FFFDF9';
@@ -144,7 +1559,6 @@
       if (hasSpace) {
         c.fillStyle = '#2E294E';
         c.fillRect(0, 0, 640, 480);
-        // Stars & ringed planet
         for (let i = 0; i < 22; i++) {
           const sx = 30 + rand() * 580;
           const sy = 25 + rand() * 340;
@@ -156,13 +1570,11 @@
             c.fill();
           }
         }
-        // Pastel Saturn in background
         sketchEllipse(525, 88, 34, 34, '#FFD6E0', 0, 3);
         sketchStroke(() => {
           c.ellipse(525, 88, 58, 13, -0.28, 0, Math.PI * 2);
         }, 3.2, '#FFF3C4');
 
-        // Moon crater ground
         c.fillStyle = '#FFF3C4';
         c.beginPath();
         c.ellipse(320, 465, 390, 110, 0, Math.PI, Math.PI * 2);
@@ -176,7 +1588,6 @@
         c.fillStyle = '#E8F6FF';
         c.fillRect(0, 0, 640, 340);
         sketchEllipse(535, 76, 34, 34, '#FFF3C4', 0, 3.5);
-        // Layered pastel waves
         c.fillStyle = '#B8E4FF';
         c.fillRect(0, 325, 640, 155);
         for (let row = 0; row < 3; row++) {
@@ -191,7 +1602,6 @@
       } else if (hasNight) {
         c.fillStyle = '#3D355C';
         c.fillRect(0, 0, 640, 480);
-        // Crescent Moon
         c.fillStyle = '#FFF3C4';
         c.beginPath();
         c.arc(520, 82, 34, 0, Math.PI * 2);
@@ -203,7 +1613,6 @@
         for (let i = 0; i < 12; i++) {
           drawSparkle(40 + rand() * 540, 35 + rand() * 240, 6 + rand() * 6, '#FFF3C4');
         }
-        // Lavender hillside
         c.fillStyle = '#C9B8E8';
         c.beginPath();
         c.ellipse(320, 470, 410, 115, 0, Math.PI, Math.PI * 2);
@@ -228,7 +1637,6 @@
           c.fill();
         }
       } else {
-        // Cozy Pastel Meadow / Sky
         const skyTints = ['#FFF9F2', '#F4FBFF', '#FFF6FA', '#F7F5FF'];
         c.fillStyle = skyTints[Math.floor(rand() * skyTints.length)];
         c.fillRect(0, 0, 640, 480);
@@ -244,7 +1652,6 @@
           });
         }
 
-        // Fluffy pastel clouds
         const drawCloud = (cx, cy, sc = 1) => {
           c.save();
           c.translate(cx, cy);
@@ -265,7 +1672,6 @@
         drawCloud(115, 74, 0.95);
         drawCloud(515, 86, 0.85);
 
-        // Soft mint meadow ground
         c.fillStyle = '#DCF5E7';
         c.beginPath();
         c.ellipse(320, 474, 430, 118, 0, Math.PI, Math.PI * 2);
@@ -274,7 +1680,6 @@
           c.ellipse(320, 474, 430, 118, 0, Math.PI, Math.PI * 2);
         }, 4);
 
-        // Little grass tufts & tiny flowers
         for (let g = 0; g < 6; g++) {
           const gx = 75 + g * 95 + jitter(20);
           const gy = 385 + (g % 2) * 24;
@@ -290,7 +1695,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // LAYER 2: SUBJECT DRAWING ROUTINES (25+ UNIQUE ILLUSTRATED SUBJECTS)
+      // LAYER 2: SUBJECT DRAWING ROUTINES (UNIQUE TEXT-FREE ILLUSTRATIONS)
       // -----------------------------------------------------------------------
       const Drawers = {
         bunny(x, y, s = 1, variant = 'cozy') {
@@ -300,7 +1705,6 @@
           const furColors = ['#FFD6E0', '#FFFDF9', '#E5D9F2', '#FFF3C4', '#D6EEFF'];
           const fur = variant === 'robot' ? '#DCE3EC' : (variant === 'ghost' ? '#F3EEFF' : furColors[Math.floor(rand() * furColors.length)]);
 
-          // Ears
           if (variant === 'robot') {
             sketchRect(-34, -125, 22, 62, 10, fur, 4);
             sketchRect(12, -125, 22, 62, 10, fur, 4);
@@ -313,12 +1717,10 @@
             sketchEllipse(24, -93, 7, 25, '#FF9EB5', 0.15, 2);
           }
 
-          // Paws & Chubby Body
           sketchEllipse(0, 45, 44, 42, fur, 0, 4);
           sketchEllipse(-28, 35, 14, 11, fur, -0.3, 3.2);
           sketchEllipse(28, 35, 14, 11, fur, 0.3, 3.2);
 
-          // Head
           if (variant === 'robot') {
             sketchRect(-52, -62, 104, 82, 32, fur, 4);
             sketchRect(-38, -36, 76, 26, 13, '#2E3440', 3);
@@ -327,18 +1729,15 @@
             c.arc(-18, -23, 6, 0, Math.PI * 2);
             c.arc(18, -23, 6, 0, Math.PI * 2);
             c.fill();
-            // Antenna
             sketchStroke(() => { c.moveTo(0, -62); c.lineTo(0, -86); }, 3.5);
             sketchEllipse(0, -91, 8, 8, '#FF7597', 0, 3);
           } else {
             sketchEllipse(0, -22, 52, 44, fur, 0, 4);
-            // Cheeks
             c.fillStyle = '#FF9EB5';
             c.beginPath();
             c.ellipse(-28, -12, 9, 5.5, 0, 0, Math.PI * 2);
             c.ellipse(28, -12, 9, 5.5, 0, 0, Math.PI * 2);
             c.fill();
-            // Eyes
             c.fillStyle = '#4A4252';
             c.beginPath();
             c.arc(-18, -24, 5.5, 0, Math.PI * 2);
@@ -349,7 +1748,6 @@
             c.arc(-20, -26, 2, 0, Math.PI * 2);
             c.arc(16, -26, 2, 0, Math.PI * 2);
             c.fill();
-            // Nose & mouth
             sketchEllipse(0, -14, 4.5, 3, '#FF8FA3', 0, 2);
             sketchStroke(() => {
               c.moveTo(-7, -8);
@@ -358,7 +1756,6 @@
             }, 3);
           }
 
-          // Variant hats / gear
           if (variant === 'wizard') {
             sketchEllipse(0, -62, 44, 10, '#B89CE0', 0, 3.5);
             c.fillStyle = '#E5D9F2';
@@ -405,7 +1802,6 @@
           c.scale(s, s);
           const col = '#FFE0CC';
           sketchEllipse(0, 42, 40, 38, col, 0, 4);
-          // Pointy ears
           c.fillStyle = col;
           c.beginPath();
           c.moveTo(-44, -36); c.lineTo(-34, -82); c.lineTo(-10, -54); c.closePath(); c.fill();
@@ -416,7 +1812,6 @@
             c.moveTo(44, -36); c.lineTo(34, -82); c.lineTo(10, -54);
           }, 4);
           sketchEllipse(0, -20, 48, 40, col, 0, 4);
-          // Whiskers
           sketchStroke(() => {
             c.moveTo(-58, -18); c.lineTo(-36, -15);
             c.moveTo(-58, -8); c.lineTo(-36, -9);
@@ -457,7 +1852,6 @@
           c.translate(x, y);
           c.scale(s, s);
           const col = '#BCEAD5';
-          // Tail & spikes
           c.fillStyle = '#FF9EB5';
           [[-35, -35], [-46, -10], [-48, 18]].forEach(([sx, sy]) => {
             c.beginPath();
@@ -487,7 +1881,6 @@
           sketchEllipse(0, 20, 32, 46, '#FFFFFF', 0, 3);
           sketchEllipse(-46, 12, 12, 28, '#5C5470', 0.35, 3.5);
           sketchEllipse(46, 12, 12, 28, '#5C5470', -0.35, 3.5);
-          // Beak & feet
           c.fillStyle = '#F4CE6A';
           c.beginPath();
           c.moveTo(-10, -14); c.lineTo(10, -14); c.lineTo(0, -2); c.closePath();
@@ -508,7 +1901,6 @@
           c.translate(x, y);
           c.scale(s, s);
           sketchEllipse(-8, 10, 68, 42, '#A2D2FF', 0, 4);
-          // Tail fin
           c.fillStyle = '#A2D2FF';
           c.beginPath();
           c.moveTo(56, 8); c.lineTo(86, -18); c.lineTo(78, 8); c.lineTo(88, 30); c.closePath();
@@ -516,7 +1908,6 @@
           sketchStroke(() => {
             c.moveTo(56, 8); c.lineTo(86, -18); c.lineTo(78, 8); c.lineTo(88, 30); c.closePath();
           }, 3.5);
-          // Water spout
           sketchStroke(() => {
             c.moveTo(-18, -32); c.quadraticCurveTo(-34, -64, -46, -54);
             c.moveTo(-18, -32); c.quadraticCurveTo(-4, -64, 10, -54);
@@ -535,14 +1926,12 @@
           c.scale(s, s);
           sketchRect(-58, 16, 116, 44, 10, '#FFD6E0', 4);
           sketchRect(-42, -22, 84, 38, 10, '#FFF3C4', 4);
-          // Frosting drips
           sketchStroke(() => {
             c.moveTo(-56, 22);
             for (let fx = -56; fx <= 44; fx += 20) {
               c.quadraticCurveTo(fx + 10, 38, fx + 20, 22);
             }
           }, 3.5, '#FF8FA3');
-          // Strawberry on top
           sketchEllipse(0, -34, 12, 14, '#FF7597', 0, 3.2);
           sketchEllipse(0, -46, 10, 4, '#7FD8BE', 0, 2.2);
           c.restore();
@@ -565,9 +1954,7 @@
           c.save();
           c.translate(x, y);
           c.scale(s, s);
-          // Wide straw
           sketchRect(8, -82, 14, 48, 4, '#FF9EB5', 3.2);
-          // Cup
           c.fillStyle = '#F5E6D3';
           c.beginPath();
           c.moveTo(-36, -34); c.lineTo(36, -34); c.lineTo(26, 56); c.lineTo(-26, 56); c.closePath();
@@ -576,7 +1963,6 @@
             c.moveTo(-36, -34); c.lineTo(36, -34); c.lineTo(26, 56); c.lineTo(-26, 56); c.closePath();
           }, 4);
           sketchEllipse(0, -34, 38, 9, '#FFD6E0', 0, 3.5);
-          // Tapioca pearls
           c.fillStyle = '#4A4252';
           [[-12, 42], [0, 45], [13, 41], [-6, 30], [8, 31]].forEach(([bx, by]) => {
             c.beginPath(); c.arc(bx, by, 5.5, 0, Math.PI * 2); c.fill();
@@ -588,7 +1974,6 @@
           c.save();
           c.translate(x, y);
           c.scale(s, s);
-          // Cone
           c.fillStyle = '#F4CE6A';
           c.beginPath();
           c.moveTo(-32, -4); c.lineTo(32, -4); c.lineTo(0, 68); c.closePath();
@@ -636,7 +2021,6 @@
           }, 5);
           c.fillStyle = '#FFD6E0';
           c.beginPath();
-          c.path ? null : null;
           c.arc(0, 4, 42, 0, Math.PI);
           c.fill();
           sketchStroke(() => {
@@ -644,7 +2028,6 @@
             c.lineTo(-42, 4);
           }, 4);
           sketchEllipse(0, 4, 42, 10, '#FFF3C4', 0, 3);
-          // Steam curls
           sketchStroke(() => {
             c.moveTo(-14, -16); c.quadraticCurveTo(-22, -32, -12, -46);
             c.moveTo(12, -16); c.quadraticCurveTo(20, -32, 10, -46);
@@ -657,13 +2040,11 @@
           c.translate(x, y);
           c.scale(s, s);
           sketchRect(-38, -6, 76, 68, 16, '#FFF8EE', 4);
-          // Door & round window
           c.fillStyle = '#F4CE6A';
           c.beginPath();
           c.arc(0, 62, 18, Math.PI, Math.PI * 2);
           c.fill();
           sketchStroke(() => { c.arc(0, 62, 18, Math.PI, Math.PI * 2); }, 3.2);
-          // Spotted cap
           c.fillStyle = '#FF9EB5';
           c.beginPath();
           c.ellipse(0, -12, 74, 48, 0, Math.PI, Math.PI * 2);
@@ -684,12 +2065,10 @@
           c.translate(x, y);
           c.rotate(-0.25);
           c.scale(s, s);
-          // Flame
           c.fillStyle = '#F4CE6A';
           c.beginPath();
           c.moveTo(-16, 48); c.lineTo(0, 84); c.lineTo(16, 48); c.closePath();
           c.fill();
-          // Fins
           c.fillStyle = '#FF9EB5';
           c.beginPath();
           c.moveTo(-26, 20); c.lineTo(-48, 52); c.lineTo(-22, 46); c.closePath();
@@ -704,7 +2083,6 @@
           c.save();
           c.translate(x, y);
           c.scale(s, s);
-          // Tractor beam
           c.fillStyle = 'rgba(255, 243, 196, 0.45)';
           c.beginPath();
           c.moveTo(-28, 12); c.lineTo(28, 12); c.lineTo(54, 88); c.lineTo(-54, 88); c.closePath();
@@ -775,7 +2153,6 @@
           sketchEllipse(30, 32, 18, 18, '#4A4252', 0, 2.5);
           sketchEllipse(-30, 32, 5, 5, '#FF9EB5', 0, 1.5);
           sketchEllipse(30, 32, 5, 5, '#8BC6FC', 0, 1.5);
-          // Floating music note
           sketchEllipse(-10, -24, 9, 7, '#FF7597', -0.3, 2.5);
           sketchStroke(() => {
             c.moveTo(-2, -24); c.lineTo(-2, -52); c.lineTo(14, -46);
@@ -789,7 +2166,6 @@
       // -----------------------------------------------------------------------
       const matched = [];
 
-      // Character detection
       if (/(robot|mecha|cyborg)/.test(text)) matched.push(() => Drawers.bunny(215, 275, 1.05, 'robot'));
       else if (/(wizard|witch|magic|spell|potion)/.test(text)) matched.push(() => Drawers.bunny(215, 280, 1.05, 'wizard'));
       else if (/(pirate|captain|treasure)/.test(text)) matched.push(() => Drawers.bunny(215, 280, 1.05, 'pirate'));
@@ -804,7 +2180,6 @@
         matched.push(() => Drawers.bunny(215, 280, 1.05, /ghost/.test(text) ? 'ghost' : 'cozy'));
       }
 
-      // Secondary / prop / food / vehicle detection
       if (/(cake|strawberry|cupcake|bakery)/.test(text)) matched.push(() => Drawers.cake(445, 300, 1.05));
       if (/(pancake|waffle|breakfast|syrup)/.test(text)) matched.push(() => Drawers.pancakes(445, 300, 1.05));
       if (/(boba|bubble tea|milk tea)/.test(text)) matched.push(() => Drawers.boba(450, 295, 1.05));
@@ -820,10 +2195,8 @@
       if (/(dj|music|party|dance|sing)/.test(text)) matched.push(() => Drawers.musicDJ(445, 300, 1.05));
 
       if (matched.length > 0) {
-        // Draw up to 3 matched elements cleanly composed across the canvas
         matched.slice(0, 3).forEach(fn => fn());
       } else {
-        // Deterministic fallback composition (never a generic circle, never any text!)
         const allKeys = Object.keys(Drawers);
         const leftPick = allKeys[Math.floor(rand() * 5)];
         const rightPick = allKeys[5 + Math.floor(rand() * (allKeys.length - 5))];
@@ -831,7 +2204,6 @@
         Drawers[rightPick](445, 295, 1.0);
       }
 
-      // Finishing hand-drawn floating sparkles/hearts accent
       if (rand() > 0.35) drawHeart(335 + jitter(30), 145 + jitter(20), 11, '#FF9EB5');
       if (rand() > 0.35) drawSparkle(120 + jitter(25), 160 + jitter(25), 10, '#F4CE6A');
 
@@ -859,8 +2231,8 @@
       game: {
         roundIndex: 0,
         totalRounds: 0,
-        albums: {},         // ownerId -> Array<{ type: 'prompt'|'drawing'|'guess', authorId, content }>
-        submissions: {},    // playerId -> submitted content for current round
+        albums: {},
+        submissions: {},
         timerId: null,
         secondsLeft: 0,
         revealBookIdx: 0,
@@ -870,10 +2242,10 @@
 
     const AI_BOT_PRESETS = [
       { name: 'Mecha-Bun', style: 'robot', color: 'silver', accessory: 'robot_antenna' },
-      { name: 'Astro-Hop', style: 'astro', color: 'babyblue', accessory: 'space_visor' },
+      { name: 'Astro-Hop', style: 'astro', color: 'babyblue', accessory: 'sprout' },
       { name: 'Wiz-Clover', style: 'wizard', color: 'lavender', accessory: 'wizard_hat' },
-      { name: 'Cyber-Pip', style: 'cyber', color: 'cybermint', accessory: 'cyber_visor' },
-      { name: 'Boo-Mallow', style: 'ghost', color: 'ghostlav', accessory: 'frog_hat' },
+      { name: 'Cyber-Pip', style: 'cyber', color: 'cybermint', accessory: 'glasses' },
+      { name: 'Boo-Mallow', style: 'ghost', color: 'lilac', accessory: 'frog_hat' },
       { name: 'Capn-Puff', style: 'pirate', color: 'peach', accessory: 'pirate_hat' },
       { name: 'Rex-Sprout', style: 'dino', color: 'matcha', accessory: 'crown' }
     ];
@@ -912,7 +2284,6 @@
       const target = document.getElementById(map[name]);
       if (target) target.classList.add('active');
 
-      // Crucial: Resize & initialize canvas immediately after draw screen becomes visible
       if (name === 'draw') {
         requestAnimationFrame(() => {
           SketchCanvas.resizeAndPreserve(true);
@@ -921,7 +2292,7 @@
     }
 
     /* ==========================================================================
-       5. ROCK-SOLID HIGH-DPI DRAWING CANVAS ENGINE (ZERO OFFSET / RESIZE BUGS)
+       5. HIGH-DPI DRAWING CANVAS ENGINE (ZERO OFFSET / RESIZE BUGS)
        ========================================================================== */
     const SketchCanvas = (() => {
       const canvas = document.getElementById('drawCanvas');
@@ -1108,7 +2479,6 @@
           clearAll();
         });
 
-        // Mouse & Touch Events
         canvas.addEventListener('mousedown', startStroke);
         window.addEventListener('mousemove', moveStroke);
         window.addEventListener('mouseup', endStroke);
@@ -1172,7 +2542,6 @@
       switchScreen('lobby');
       setMochiTip(`Your secret room ${state.roomCode} is open! Share the code with friends or add AI Bunny Friends to start right away.`);
 
-      // Initialize PeerJS if available
       if (typeof window.Peer !== 'undefined') {
         try {
           const peer = new window.Peer(state.roomCode);
@@ -1390,7 +2759,6 @@
     function startGameAsHost() {
       if (!state.isHost) return;
       if (state.players.length < 2) {
-        // Automatically add 2 AI Bunny Friends if solo so the game starts seamlessly
         addAIBot();
         addAIBot();
         showToast('🤖 Added 2 AI Bunny Friends so you can play right away!');
@@ -1418,7 +2786,6 @@
       state.game.submissions = {};
       const n = state.players.length;
 
-      // Build assignment for each player
       state.players.forEach((player, idx) => {
         const owner = getAlbumOwnerForPlayerAtRound(idx, roundIdx);
         const chain = state.game.albums[owner.id];
@@ -1431,7 +2798,6 @@
         };
 
         if (player.isBot) {
-          // AI Bunny auto-submits after a short cozy delay
           setTimeout(() => {
             if (mode === 'prompt') {
               const idea = COZY_PROMPTS[(idx + Math.floor(Math.random() * COZY_PROMPTS.length)) % COZY_PROMPTS.length];
@@ -1563,7 +2929,6 @@
       if (state.game.submissions[playerId] !== undefined) return;
       state.game.submissions[playerId] = content;
 
-      // Check if all players have submitted
       if (Object.keys(state.game.submissions).length >= state.players.length) {
         const rIdx = state.game.roundIndex;
         const entryType = rIdx === 0 ? 'prompt' : (rIdx % 2 === 1 ? 'drawing' : 'guess');
@@ -1581,7 +2946,6 @@
         if (nextRound < state.game.totalRounds) {
           beginHostRound(nextRound);
         } else {
-          // Enter Storybook Reveal!
           SoundFX.chime();
           state.game.revealBookIdx = 0;
           state.game.revealPageCount = 1;
@@ -1700,7 +3064,6 @@
       document.getElementById('avatarCaption').textContent =
         `${styleObj.label.replace(/^[^\s]+\s/, '')} • ${colorObj.name} • ${accObj.label.replace(/^[^\s]+\s/, '')}`;
 
-      // Styles
       const styleContainer = document.getElementById('styleOptions');
       styleContainer.innerHTML = BUNNY_STYLES.map(s => `
         <button type="button" class="choice-pill ${state.profile.style === s.id ? 'active' : ''}" data-style="${s.id}">
@@ -1715,7 +3078,6 @@
         });
       });
 
-      // Colors
       const colorContainer = document.getElementById('colorOptions');
       colorContainer.innerHTML = BUNNY_COLORS.map(c => `
         <button type="button" class="color-dot ${state.profile.color === c.id ? 'active' : ''}"
@@ -1729,7 +3091,6 @@
         });
       });
 
-      // Accessories
       const accContainer = document.getElementById('accessoryOptions');
       accContainer.innerHTML = BUNNY_ACCESSORIES.map(a => `
         <button type="button" class="choice-pill ${state.profile.accessory === a.id ? 'active' : ''}" data-acc="${a.id}">
@@ -1746,19 +3107,16 @@
     }
 
     function initApp() {
-      // Render Mochi assistant icon
       document.getElementById('mochiBtn').innerHTML = renderBunnySVG('cloud', 'flower_crown', 46, 'cozy');
 
       renderCustomizer();
       SketchCanvas.initUI();
 
-      // Sound Toggle
       document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
         const isOn = SoundFX.toggle();
         e.currentTarget.textContent = isOn ? '🔔 Chimes: ON' : '🔕 Chimes: OFF';
       });
 
-      // Mochi Encouraging Tips
       const mochiTips = [
         "Tip: Try combining Mecha Robot with the Strawberry Hat—it's super cute! 🍓🤖",
         "Playing solo? Click 'Create Private Room' and add AI Bunny Friends to play anytime!",
@@ -1774,7 +3132,44 @@
       document.getElementById('mochiBtn').addEventListener('click', cycleTip);
       document.getElementById('mochiSpeech').addEventListener('click', cycleTip);
 
-      // Room Controls
+      // Mochi Assistant Visibility Toggle with localStorage persistence
+      const MOCHI_STORAGE_KEY = 'bunnyPhoneHideMochi';
+      const mochiDock = document.getElementById('mochiDock');
+      const mochiToggleBtn = document.getElementById('mochiToggleBtn');
+      const mochiDismissBtn = document.getElementById('mochiDismissBtn');
+
+      function applyMochiVisibility(isHidden, announce = false) {
+        mochiDock.classList.toggle('hidden', isHidden);
+        mochiDock.setAttribute('aria-hidden', String(isHidden));
+        mochiToggleBtn.textContent = isHidden ? '🐰 Show Mochi' : '🐰 Hide Mochi';
+        mochiToggleBtn.setAttribute('aria-pressed', String(!isHidden));
+        try {
+          localStorage.setItem(MOCHI_STORAGE_KEY, isHidden ? '1' : '0');
+        } catch (_) {}
+        if (announce) {
+          SoundFX.click();
+          showToast(isHidden
+            ? '🌙 Mochi went for a nap! Tap "Show Mochi" anytime.'
+            : '🐰 Mochi hopped back to help!');
+        }
+      }
+
+      let initialMochiHidden = false;
+      try {
+        initialMochiHidden = localStorage.getItem(MOCHI_STORAGE_KEY) === '1';
+      } catch (_) {}
+      applyMochiVisibility(initialMochiHidden, false);
+
+      mochiDismissBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyMochiVisibility(true, true);
+      });
+
+      mochiToggleBtn.addEventListener('click', () => {
+        const currentlyHidden = mochiDock.classList.contains('hidden');
+        applyMochiVisibility(!currentlyHidden, true);
+      });
+
       document.getElementById('hostBtn').addEventListener('click', hostPrivateRoom);
       document.getElementById('joinBtn').addEventListener('click', joinPrivateRoom);
       document.getElementById('copyCodeBtn').addEventListener('click', () => {
@@ -1793,7 +3188,6 @@
       document.getElementById('leaveLobbyBtn').addEventListener('click', leaveLobby);
       document.getElementById('startGameBtn').addEventListener('click', startGameAsHost);
 
-      // Round Submissions
       document.getElementById('randomPromptBtn').addEventListener('click', () => {
         SoundFX.click();
         const idea = COZY_PROMPTS[Math.floor(Math.random() * COZY_PROMPTS.length)];
@@ -1803,7 +3197,6 @@
       document.getElementById('submitDrawingBtn').addEventListener('click', submitMyDrawing);
       document.getElementById('submitGuessBtn').addEventListener('click', submitMyGuess);
 
-      // Reveal Controls
       document.getElementById('sendHeartsBtn').addEventListener('click', spawnCelebrationHearts);
       document.getElementById('nextRevealStepBtn').addEventListener('click', advanceRevealPage);
       document.getElementById('nextBookBtn').addEventListener('click', advanceRevealBook);
