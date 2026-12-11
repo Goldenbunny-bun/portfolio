@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bunny Phone 🐰📞 Cozy Sketch &amp; Guess Telephone</title>
+
+  <!-- Resilient PeerJS script (game works seamlessly offline/with AI bots even if CDN is blocked) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+
+  <style>
+    /* ==========================================================================
+       3. COZY PROMPTS & PROCEDURAL AI DOODLE GENERATOR (100% TEXT-FREE ART)
+       ========================================================================== */
+    const COZY_PROMPTS = [
+      "A wizard bunny brewing sparkly strawberry tea",
+      "A mecha robot bunny watering pastel tulips",
+      "Two sleepy bunnies sharing a giant pancake",
+      "A pirate bunny sailing in a teacup",
+      "A space astro bunny bouncing on a cheese moon",
+      "A ghost bunny wearing a tiny frog hat",
+      "A dino kaiju bunny eating rainbow ice cream",
+      "A cyberpunk bunny DJing at a carrot party",
+      "A cozy bunny reading a book inside a mushroom house",
+      "A chef bunny flipping heart-shaped waffles",
+      "A cat and a frog drinking boba tea under a rainbow",
+      "A penguin riding a rocket ship past Saturn"
+    ];
+
+    function generateAIDoodleDataURL(promptText) {
+      const off = document.createElement('canvas');
+      off.width = 640;
+      off.height = 480;
+      const c = off.getContext('2d');
+      const text = (promptText || '').toLowerCase();
+
+      // Deterministic seeded PRNG so each prompt creates a unique, consistent composition
+      let seed = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        seed ^= text.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+      }
+      function rand() {
+        seed += 0x6D2B79F5;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      const jitter = (amt = 2.2) => (rand() - 0.5) * amt;
+
+      // Sketchy double-pass ink helper for authentic hand-drawn feel
+      function sketchStroke(drawPathFn, width = 4.2, color = '#4A4252') {
+        c.save();
+        c.strokeStyle = color;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.lineWidth = width;
+        c.beginPath();
+        drawPathFn(0);
+        c.stroke();
+
+        c.lineWidth = Math.max(1.5, width * 0.45);
+        c.globalAlpha = 0.55;
+        c.beginPath();
+        drawPathFn(1.4);
+        c.stroke();
+        c.restore();
+      }
+
+      function sketchEllipse(cx, cy, rx, ry, fill, rot = 0, strokeW = 4) {
+        c.save();
+        c.translate(cx, cy);
+        c.rotate(rot);
+        if (fill) {
+          c.fillStyle = fill;
+          c.beginPath();
+          c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          c.fill();
+        }
+        sketchStroke((offAmt) => {
+          c.ellipse(offAmt * 0.5, -offAmt * 0.4, rx + offAmt * 0.4, ry - offAmt * 0.3, 0, 0, Math.PI * 2);
+        }, strokeW);
+        c.restore();
+      }
+
+      function sketchRect(x, y, w, h, r, fill, strokeW = 4) {
+        c.save();
+        if (fill) {
+          c.fillStyle = fill;
+          c.beginPath();
+          c.roundRect(x, y, w, h, r);
+          c.fill();
+        }
+        sketchStroke((o) => {
+          c.roundRect(x + o * 0.4, y - o * 0.4, w, h, r);
+        }, strokeW);
+        c.restore();
+      }
+
+      function drawSparkle(x, y, size = 10, color = '#F4CE6A') {
+        c.save();
+        c.fillStyle = color;
+        c.strokeStyle = '#4A4252';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(x, y - size);
+        c.quadraticCurveTo(x, y, x + size, y);
+        c.quadraticCurveTo(x, y, x, y + size);
+        c.quadraticCurveTo(x, y, x - size, y);
+        c.quadraticCurveTo(x, y, x, y - size);
+        c.fill();
+        c.stroke();
+        c.restore();
+      }
+
+      function drawHeart(x, y, s = 12, color = '#FF9EB5') {
+        c.save();
+        c.translate(x, y);
+        c.fillStyle = color;
+        c.strokeStyle = '#4A4252';
+        c.lineWidth = 2.4;
+        c.beginPath();
+        c.moveTo(0, s * 0.35);
+        c.bezierCurveTo(-s, -s * 0.4, -s * 0.5, -s * 1.1, 0, -s * 0.45);
+        c.bezierCurveTo(s * 0.5, -s * 1.1, s, -s * 0.4, 0, s * 0.35);
+        c.fill();
+        c.stroke();
+        c.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // LAYER 1: SETTING / ENVIRONMENT BACKGROUND
+      // -----------------------------------------------------------------------
+      const hasSpace = /(space|moon|star|rocket|ufo|alien|planet|astro|galaxy|cosmic|saturn)/.test(text);
+      const hasOcean = /(ocean|sea|water|boat|sail|whale|octopus|fish|beach|wave|swim|island)/.test(text);
+      const hasNight = /(night|ghost|spooky|witch|wizard|magic|crystal|potion|midnight|bat)/.test(text);
+      const hasWinter = /(snow|snowman|penguin|ice|winter|cold|frost|igloo)/.test(text);
+      const hasVolcano = /(volcano|lava|fire|dragon|dino|kaiju|mountain)/.test(text);
+      const hasRainbow = /(rainbow|sky|cloud|balloon|fly|flying|bird|butterfly|bee)/.test(text);
+
+      c.fillStyle = '#FFFDF9';
+      c.fillRect(0, 0, 640, 480);
+
+      if (hasSpace) {
+        c.fillStyle = '#2E294E';
+        c.fillRect(0, 0, 640, 480);
+        // Stars & ringed planet
+        for (let i = 0; i < 22; i++) {
+          const sx = 30 + rand() * 580;
+          const sy = 25 + rand() * 340;
+          if (i % 4 === 0) drawSparkle(sx, sy, 7 + rand() * 5, '#FFF3C4');
+          else {
+            c.fillStyle = i % 2 === 0 ? '#FFD6E0' : '#D6EEFF';
+            c.beginPath();
+            c.arc(sx, sy, 2 + rand() * 2.5, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+        // Pastel Saturn in background
+        sketchEllipse(525, 88, 34, 34, '#FFD6E0', 0, 3);
+        sketchStroke(() => {
+          c.ellipse(525, 88, 58, 13, -0.28, 0, Math.PI * 2);
+        }, 3.2, '#FFF3C4');
+
+        // Moon crater ground
+        c.fillStyle = '#FFF3C4';
+        c.beginPath();
+        c.ellipse(320, 465, 390, 110, 0, Math.PI, Math.PI * 2);
+        c.fill();
+        sketchStroke(() => {
+          c.ellipse(320, 465, 390, 110, 0, Math.PI, Math.PI * 2);
+        }, 4);
+        sketchEllipse(160, 412, 26, 9, '#F4CE6A', 0, 2.5);
+        sketchEllipse(470, 420, 32, 11, '#F4CE6A', 0, 2.5);
+      } else if (hasOcean) {
+        c.fillStyle = '#E8F6FF';
+        c.fillRect(0, 0, 640, 340);
+        sketchEllipse(535, 76, 34, 34, '#FFF3C4', 0, 3.5);
+        // Layered pastel waves
+        c.fillStyle = '#B8E4FF';
+        c.fillRect(0, 325, 640, 155);
+        for (let row = 0; row < 3; row++) {
+          const yBase = 325 + row * 42;
+          sketchStroke((o) => {
+            c.moveTo(0, yBase + o);
+            for (let wx = 0; wx <= 640; wx += 64) {
+              c.quadraticCurveTo(wx + 32, yBase - 14 + o, wx + 64, yBase + o);
+            }
+          }, 3.5);
+        }
+      } else if (hasNight) {
+        c.fillStyle = '#3D355C';
+        c.fillRect(0, 0, 640, 480);
+        // Crescent Moon
+        c.fillStyle = '#FFF3C4';
+        c.beginPath();
+        c.arc(520, 82, 34, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#3D355C';
+        c.beginPath();
+        c.arc(534, 74, 28, 0, Math.PI * 2);
+        c.fill();
+        for (let i = 0; i < 12; i++) {
+          drawSparkle(40 + rand() * 540, 35 + rand() * 240, 6 + rand() * 6, '#FFF3C4');
+        }
+        // Lavender hillside
+        c.fillStyle = '#C9B8E8';
+        c.beginPath();
+        c.ellipse(320, 470, 410, 115, 0, Math.PI, Math.PI * 2);
+        c.fill();
+        sketchStroke(() => {
+          c.ellipse(320, 470, 410, 115, 0, Math.PI, Math.PI * 2);
+        }, 4);
+      } else if (hasWinter) {
+        c.fillStyle = '#E6F4FF';
+        c.fillRect(0, 0, 640, 480);
+        c.fillStyle = '#FFFFFF';
+        c.beginPath();
+        c.ellipse(320, 470, 420, 115, 0, Math.PI, Math.PI * 2);
+        c.fill();
+        sketchStroke(() => {
+          c.ellipse(320, 470, 420, 115, 0, Math.PI, Math.PI * 2);
+        }, 4);
+        for (let i = 0; i < 16; i++) {
+          c.fillStyle = '#FFFFFF';
+          c.beginPath();
+          c.arc(30 + rand() * 580, 25 + rand() * 340, 4 + rand() * 4, 0, Math.PI * 2);
+          c.fill();
+        }
+      } else {
+        // Cozy Pastel Meadow / Sky
+        const skyTints = ['#FFF9F2', '#F4FBFF', '#FFF6FA', '#F7F5FF'];
+        c.fillStyle = skyTints[Math.floor(rand() * skyTints.length)];
+        c.fillRect(0, 0, 640, 480);
+
+        if (hasRainbow) {
+          const rbColors = ['#FFD6E0', '#FFE0CC', '#FFF3C4', '#D4F5E9', '#D6EEFF', '#E5D9F2'];
+          rbColors.forEach((col, idx) => {
+            c.strokeStyle = col;
+            c.lineWidth = 14;
+            c.beginPath();
+            c.arc(320, 360, 235 - idx * 13, Math.PI, Math.PI * 2);
+            c.stroke();
+          });
+        }
+
+        // Fluffy pastel clouds
+        const drawCloud = (cx, cy, sc = 1) => {
+          c.save();
+          c.translate(cx, cy);
+          c.scale(sc, sc);
+          c.fillStyle = '#FFFFFF';
+          c.beginPath();
+          c.arc(-24, 6, 18, 0, Math.PI * 2);
+          c.arc(0, -4, 24, 0, Math.PI * 2);
+          c.arc(26, 6, 18, 0, Math.PI * 2);
+          c.fill();
+          sketchStroke(() => {
+            c.arc(-24, 6, 18, Math.PI * 0.7, Math.PI * 1.85);
+            c.arc(0, -4, 24, Math.PI * 1.15, Math.PI * 1.9);
+            c.arc(26, 6, 18, Math.PI * 1.3, Math.PI * 0.35);
+          }, 3);
+          c.restore();
+        };
+        drawCloud(115, 74, 0.95);
+        drawCloud(515, 86, 0.85);
+
+        // Soft mint meadow ground
+        c.fillStyle = '#DCF5E7';
+        c.beginPath();
+        c.ellipse(320, 474, 430, 118, 0, Math.PI, Math.PI * 2);
+        c.fill();
+        sketchStroke(() => {
+          c.ellipse(320, 474, 430, 118, 0, Math.PI, Math.PI * 2);
+        }, 4);
+
+        // Little grass tufts & tiny flowers
+        for (let g = 0; g < 6; g++) {
+          const gx = 75 + g * 95 + jitter(20);
+          const gy = 385 + (g % 2) * 24;
+          sketchStroke(() => {
+            c.moveTo(gx - 6, gy);
+            c.lineTo(gx - 9, gy - 11);
+            c.moveTo(gx, gy);
+            c.lineTo(gx, gy - 14);
+            c.moveTo(gx + 6, gy);
+            c.lineTo(gx + 9, gy - 11);
+          }, 2.6, '#5DAE8B');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // LAYER 2: SUBJECT DRAWING ROUTINES (25+ UNIQUE ILLUSTRATED SUBJECTS)
+      // -----------------------------------------------------------------------
+      const Drawers = {
+        bunny(x, y, s = 1, variant = 'cozy') {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          const furColors = ['#FFD6E0', '#FFFDF9', '#E5D9F2', '#FFF3C4', '#D6EEFF'];
+          const fur = variant === 'robot' ? '#DCE3EC' : (variant === 'ghost' ? '#F3EEFF' : furColors[Math.floor(rand() * furColors.length)]);
+
+          // Ears
+          if (variant === 'robot') {
+            sketchRect(-34, -125, 22, 62, 10, fur, 4);
+            sketchRect(12, -125, 22, 62, 10, fur, 4);
+            sketchRect(-28, -115, 10, 40, 5, '#9EE7FF', 2.2);
+            sketchRect(18, -115, 10, 40, 5, '#9EE7FF', 2.2);
+          } else {
+            sketchEllipse(-24, -95, 14, 40, fur, -0.15, 4);
+            sketchEllipse(-24, -93, 7, 25, '#FF9EB5', -0.15, 2);
+            sketchEllipse(24, -95, 14, 40, fur, 0.15, 4);
+            sketchEllipse(24, -93, 7, 25, '#FF9EB5', 0.15, 2);
+          }
+
+          // Paws & Chubby Body
+          sketchEllipse(0, 45, 44, 42, fur, 0, 4);
+          sketchEllipse(-28, 35, 14, 11, fur, -0.3, 3.2);
+          sketchEllipse(28, 35, 14, 11, fur, 0.3, 3.2);
+
+          // Head
+          if (variant === 'robot') {
+            sketchRect(-52, -62, 104, 82, 32, fur, 4);
+            sketchRect(-38, -36, 76, 26, 13, '#2E3440', 3);
+            c.fillStyle = '#64FFDA';
+            c.beginPath();
+            c.arc(-18, -23, 6, 0, Math.PI * 2);
+            c.arc(18, -23, 6, 0, Math.PI * 2);
+            c.fill();
+            // Antenna
+            sketchStroke(() => { c.moveTo(0, -62); c.lineTo(0, -86); }, 3.5);
+            sketchEllipse(0, -91, 8, 8, '#FF7597', 0, 3);
+          } else {
+            sketchEllipse(0, -22, 52, 44, fur, 0, 4);
+            // Cheeks
+            c.fillStyle = '#FF9EB5';
+            c.beginPath();
+            c.ellipse(-28, -12, 9, 5.5, 0, 0, Math.PI * 2);
+            c.ellipse(28, -12, 9, 5.5, 0, 0, Math.PI * 2);
+            c.fill();
+            // Eyes
+            c.fillStyle = '#4A4252';
+            c.beginPath();
+            c.arc(-18, -24, 5.5, 0, Math.PI * 2);
+            c.arc(18, -24, 5.5, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = '#FFFFFF';
+            c.beginPath();
+            c.arc(-20, -26, 2, 0, Math.PI * 2);
+            c.arc(16, -26, 2, 0, Math.PI * 2);
+            c.fill();
+            // Nose & mouth
+            sketchEllipse(0, -14, 4.5, 3, '#FF8FA3', 0, 2);
+            sketchStroke(() => {
+              c.moveTo(-7, -8);
+              c.quadraticCurveTo(0, -2, 0, -8);
+              c.quadraticCurveTo(0, -2, 7, -8);
+            }, 3);
+          }
+
+          // Variant hats / gear
+          if (variant === 'wizard') {
+            sketchEllipse(0, -62, 44, 10, '#B89CE0', 0, 3.5);
+            c.fillStyle = '#E5D9F2';
+            c.beginPath();
+            c.moveTo(-28, -62);
+            c.lineTo(-4, -118);
+            c.lineTo(28, -62);
+            c.closePath();
+            c.fill();
+            sketchStroke(() => {
+              c.moveTo(-28, -62);
+              c.lineTo(-4, -118);
+              c.lineTo(28, -62);
+            }, 3.8);
+            drawSparkle(-2, -84, 8, '#F4CE6A');
+          } else if (variant === 'pirate') {
+            c.fillStyle = '#4A4252';
+            c.beginPath();
+            c.moveTo(-42, -56);
+            c.quadraticCurveTo(0, -96, 42, -56);
+            c.quadraticCurveTo(0, -48, -42, -56);
+            c.fill();
+            c.beginPath();
+            c.arc(18, -24, 9, 0, Math.PI * 2);
+            c.fill();
+          } else if (variant === 'astro') {
+            c.strokeStyle = '#8BC6FC';
+            c.lineWidth = 4;
+            c.beginPath();
+            c.arc(0, -24, 62, 0, Math.PI * 2);
+            c.stroke();
+          } else if (variant === 'chef') {
+            sketchEllipse(-16, -74, 16, 14, '#FFFFFF', 0, 3);
+            sketchEllipse(0, -78, 18, 16, '#FFFFFF', 0, 3);
+            sketchEllipse(16, -74, 16, 14, '#FFFFFF', 0, 3);
+            sketchRect(-24, -68, 48, 14, 4, '#FFFFFF', 3);
+          }
+          c.restore();
+        },
+
+        cat(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          const col = '#FFE0CC';
+          sketchEllipse(0, 42, 40, 38, col, 0, 4);
+          // Pointy ears
+          c.fillStyle = col;
+          c.beginPath();
+          c.moveTo(-44, -36); c.lineTo(-34, -82); c.lineTo(-10, -54); c.closePath(); c.fill();
+          c.beginPath();
+          c.moveTo(44, -36); c.lineTo(34, -82); c.lineTo(10, -54); c.closePath(); c.fill();
+          sketchStroke(() => {
+            c.moveTo(-44, -36); c.lineTo(-34, -82); c.lineTo(-10, -54);
+            c.moveTo(44, -36); c.lineTo(34, -82); c.lineTo(10, -54);
+          }, 4);
+          sketchEllipse(0, -20, 48, 40, col, 0, 4);
+          // Whiskers
+          sketchStroke(() => {
+            c.moveTo(-58, -18); c.lineTo(-36, -15);
+            c.moveTo(-58, -8); c.lineTo(-36, -9);
+            c.moveTo(58, -18); c.lineTo(36, -15);
+            c.moveTo(58, -8); c.lineTo(36, -9);
+          }, 2.6);
+          c.fillStyle = '#4A4252';
+          c.beginPath();
+          c.arc(-17, -22, 5, 0, Math.PI * 2);
+          c.arc(17, -22, 5, 0, Math.PI * 2);
+          c.fill();
+          sketchEllipse(0, -13, 4, 3, '#FF9EB5', 0, 2);
+          c.restore();
+        },
+
+        frog(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          const green = '#BCEAD5';
+          sketchEllipse(0, 38, 42, 34, green, 0, 4);
+          sketchEllipse(-26, -54, 16, 16, green, 0, 4);
+          sketchEllipse(26, -54, 16, 16, green, 0, 4);
+          sketchEllipse(0, -20, 50, 36, green, 0, 4);
+          c.fillStyle = '#4A4252';
+          c.beginPath();
+          c.arc(-26, -54, 6, 0, Math.PI * 2);
+          c.arc(26, -54, 6, 0, Math.PI * 2);
+          c.fill();
+          sketchStroke(() => {
+            c.arc(0, -16, 22, 0.15 * Math.PI, 0.85 * Math.PI);
+          }, 3.5);
+          c.restore();
+        },
+
+        dino(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          const col = '#BCEAD5';
+          // Tail & spikes
+          c.fillStyle = '#FF9EB5';
+          [[-35, -35], [-46, -10], [-48, 18]].forEach(([sx, sy]) => {
+            c.beginPath();
+            c.moveTo(sx, sy - 10); c.lineTo(sx - 18, sy); c.lineTo(sx, sy + 10); c.closePath();
+            c.fill();
+            c.stroke();
+          });
+          sketchEllipse(4, 32, 46, 48, col, -0.1, 4);
+          sketchEllipse(10, -34, 42, 34, col, 0, 4);
+          sketchEllipse(18, 36, 26, 32, '#FFF3C4', 0, 2.5);
+          c.fillStyle = '#4A4252';
+          c.beginPath();
+          c.arc(4, -38, 5, 0, Math.PI * 2);
+          c.arc(28, -38, 5, 0, Math.PI * 2);
+          c.fill();
+          sketchStroke(() => {
+            c.arc(16, -24, 16, 0.1, Math.PI - 0.1);
+          }, 3.2);
+          c.restore();
+        },
+
+        penguin(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          sketchEllipse(0, 12, 46, 62, '#5C5470', 0, 4);
+          sketchEllipse(0, 20, 32, 46, '#FFFFFF', 0, 3);
+          sketchEllipse(-46, 12, 12, 28, '#5C5470', 0.35, 3.5);
+          sketchEllipse(46, 12, 12, 28, '#5C5470', -0.35, 3.5);
+          // Beak & feet
+          c.fillStyle = '#F4CE6A';
+          c.beginPath();
+          c.moveTo(-10, -14); c.lineTo(10, -14); c.lineTo(0, -2); c.closePath();
+          c.fill();
+          c.stroke();
+          sketchEllipse(-18, 72, 15, 8, '#F4CE6A', 0, 3);
+          sketchEllipse(18, 72, 15, 8, '#F4CE6A', 0, 3);
+          c.fillStyle = '#4A4252';
+          c.beginPath();
+          c.arc(-15, -24, 4.5, 0, Math.PI * 2);
+          c.arc(15, -24, 4.5, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        },
+
+        whale(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          sketchEllipse(-8, 10, 68, 42, '#A2D2FF', 0, 4);
+          // Tail fin
+          c.fillStyle = '#A2D2FF';
+          c.beginPath();
+          c.moveTo(56, 8); c.lineTo(86, -18); c.lineTo(78, 8); c.lineTo(88, 30); c.closePath();
+          c.fill();
+          sketchStroke(() => {
+            c.moveTo(56, 8); c.lineTo(86, -18); c.lineTo(78, 8); c.lineTo(88, 30); c.closePath();
+          }, 3.5);
+          // Water spout
+          sketchStroke(() => {
+            c.moveTo(-18, -32); c.quadraticCurveTo(-34, -64, -46, -54);
+            c.moveTo(-18, -32); c.quadraticCurveTo(-4, -64, 10, -54);
+          }, 3.2, '#64DFDF');
+          c.fillStyle = '#4A4252';
+          c.beginPath();
+          c.arc(-44, 8, 5, 0, Math.PI * 2);
+          c.fill();
+          sketchStroke(() => { c.arc(-44, 18, 14, 0.2, Math.PI * 0.85); }, 3);
+          c.restore();
+        },
+
+        cake(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          sketchRect(-58, 16, 116, 44, 10, '#FFD6E0', 4);
+          sketchRect(-42, -22, 84, 38, 10, '#FFF3C4', 4);
+          // Frosting drips
+          sketchStroke(() => {
+            c.moveTo(-56, 22);
+            for (let fx = -56; fx <= 44; fx += 20) {
+              c.quadraticCurveTo(fx + 10, 38, fx + 20, 22);
+            }
+          }, 3.5, '#FF8FA3');
+          // Strawberry on top
+          sketchEllipse(0, -34, 12, 14, '#FF7597', 0, 3.2);
+          sketchEllipse(0, -46, 10, 4, '#7FD8BE', 0, 2.2);
+          c.restore();
+        },
+
+        pancakes(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          sketchEllipse(0, 56, 74, 16, '#E5D9F2', 0, 3.5);
+          for (let i = 0; i < 4; i++) {
+            sketchEllipse(0, 42 - i * 16, 54 - i * 2, 14, '#F6D59E', 0, 3.6);
+          }
+          sketchRect(-12, -16, 24, 12, 4, '#FFF3C4', 2.8);
+          drawHeart(0, -34, 10, '#FF9EB5');
+          c.restore();
+        },
+
+        boba(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          // Wide straw
+          sketchRect(8, -82, 14, 48, 4, '#FF9EB5', 3.2);
+          // Cup
+          c.fillStyle = '#F5E6D3';
+          c.beginPath();
+          c.moveTo(-36, -34); c.lineTo(36, -34); c.lineTo(26, 56); c.lineTo(-26, 56); c.closePath();
+          c.fill();
+          sketchStroke(() => {
+            c.moveTo(-36, -34); c.lineTo(36, -34); c.lineTo(26, 56); c.lineTo(-26, 56); c.closePath();
+          }, 4);
+          sketchEllipse(0, -34, 38, 9, '#FFD6E0', 0, 3.5);
+          // Tapioca pearls
+          c.fillStyle = '#4A4252';
+          [[-12, 42], [0, 45], [13, 41], [-6, 30], [8, 31]].forEach(([bx, by]) => {
+            c.beginPath(); c.arc(bx, by, 5.5, 0, Math.PI * 2); c.fill();
+          });
+          c.restore();
+        },
+
+        icecream(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          // Cone
+          c.fillStyle = '#F4CE6A';
+          c.beginPath();
+          c.moveTo(-32, -4); c.lineTo(32, -4); c.lineTo(0, 68); c.closePath();
+          c.fill();
+          sketchStroke(() => {
+            c.moveTo(-32, -4); c.lineTo(32, -4); c.lineTo(0, 68); c.closePath();
+          }, 4);
+          sketchEllipse(-14, -14, 24, 22, '#D4F5E9', 0, 3.6);
+          sketchEllipse(14, -14, 24, 22, '#D6EEFF', 0, 3.6);
+          sketchEllipse(0, -36, 26, 24, '#FFD6E0', 0, 3.8);
+          sketchEllipse(0, -62, 8, 8, '#FF7597', 0, 2.8);
+          c.restore();
+        },
+
+        carrot(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          sketchEllipse(-12, -52, 9, 24, '#7FD8BE', -0.35, 3.2);
+          sketchEllipse(0, -56, 9, 26, '#7FD8BE', 0, 3.2);
+          sketchEllipse(12, -52, 9, 24, '#7FD8BE', 0.35, 3.2);
+          c.fillStyle = '#FFB385';
+          c.beginPath();
+          c.moveTo(-28, -34);
+          c.quadraticCurveTo(0, -44, 28, -34);
+          c.quadraticCurveTo(18, 34, 0, 66);
+          c.quadraticCurveTo(-18, 34, -28, -34);
+          c.fill();
+          sketchStroke(() => {
+            c.moveTo(-28, -34);
+            c.quadraticCurveTo(0, -44, 28, -34);
+            c.quadraticCurveTo(18, 34, 0, 66);
+            c.quadraticCurveTo(-18, 34, -28, -34);
+          }, 4);
+          c.restore();
+        },
+
+        teacup(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          sketchEllipse(0, 42, 62, 14, '#E5D9F2', 0, 3.5);
+          sketchStroke(() => {
+            c.arc(42, 12, 16, -Math.PI * 0.5, Math.PI * 0.5);
+          }, 5);
+          c.fillStyle = '#FFD6E0';
+          c.beginPath();
+          c.path ? null : null;
+          c.arc(0, 4, 42, 0, Math.PI);
+          c.fill();
+          sketchStroke(() => {
+            c.arc(0, 4, 42, 0, Math.PI);
+            c.lineTo(-42, 4);
+          }, 4);
+          sketchEllipse(0, 4, 42, 10, '#FFF3C4', 0, 3);
+          // Steam curls
+          sketchStroke(() => {
+            c.moveTo(-14, -16); c.quadraticCurveTo(-22, -32, -12, -46);
+            c.moveTo(12, -16); c.quadraticCurveTo(20, -32, 10, -46);
+          }, 2.8, '#B89CE0');
+          c.restore();
+        },
+
+        mushroomHouse(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          sketchRect(-38, -6, 76, 68, 16, '#FFF8EE', 4);
+          // Door & round window
+          c.fillStyle = '#F4CE6A';
+          c.beginPath();
+          c.arc(0, 62, 18, Math.PI, Math.PI * 2);
+          c.fill();
+          sketchStroke(() => { c.arc(0, 62, 18, Math.PI, Math.PI * 2); }, 3.2);
+          // Spotted cap
+          c.fillStyle = '#FF9EB5';
+          c.beginPath();
+          c.ellipse(0, -12, 74, 48, 0, Math.PI, Math.PI * 2);
+          c.quadraticCurveTo(0, 4, -74, -12);
+          c.fill();
+          sketchStroke(() => {
+            c.ellipse(0, -12, 74, 48, 0, Math.PI, Math.PI * 2);
+            c.quadraticCurveTo(0, 4, -74, -12);
+          }, 4);
+          sketchEllipse(-34, -28, 11, 9, '#FFFDF9', 0, 2.5);
+          sketchEllipse(0, -40, 13, 10, '#FFFDF9', 0, 2.5);
+          sketchEllipse(36, -26, 10, 8, '#FFFDF9', 0, 2.5);
+          c.restore();
+        },
+
+        rocket(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.rotate(-0.25);
+          c.scale(s, s);
+          // Flame
+          c.fillStyle = '#F4CE6A';
+          c.beginPath();
+          c.moveTo(-16, 48); c.lineTo(0, 84); c.lineTo(16, 48); c.closePath();
+          c.fill();
+          // Fins
+          c.fillStyle = '#FF9EB5';
+          c.beginPath();
+          c.moveTo(-26, 20); c.lineTo(-48, 52); c.lineTo(-22, 46); c.closePath();
+          c.moveTo(26, 20); c.lineTo(48, 52); c.lineTo(22, 46); c.closePath();
+          c.fill();
+          sketchEllipse(0, 0, 30, 56, '#FFFDF9', 0, 4);
+          sketchEllipse(0, -12, 15, 15, '#8BC6FC', 0, 3.5);
+          c.restore();
+        },
+
+        ufo(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          // Tractor beam
+          c.fillStyle = 'rgba(255, 243, 196, 0.45)';
+          c.beginPath();
+          c.moveTo(-28, 12); c.lineTo(28, 12); c.lineTo(54, 88); c.lineTo(-54, 88); c.closePath();
+          c.fill();
+          sketchEllipse(0, -14, 34, 26, '#D6EEFF', 0, 3.5);
+          sketchEllipse(0, 4, 68, 20, '#E5D9F2', 0, 4);
+          [-36, 0, 36].forEach(lx => sketchEllipse(lx, 4, 7, 5, '#F4CE6A', 0, 2));
+          c.restore();
+        },
+
+        sailboat(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          sketchStroke(() => { c.moveTo(0, -68); c.lineTo(0, 24); }, 4);
+          c.fillStyle = '#FFD6E0';
+          c.beginPath();
+          c.moveTo(0, -64); c.lineTo(48, 14); c.lineTo(0, 14); c.closePath();
+          c.fill();
+          sketchStroke(() => { c.moveTo(0, -64); c.lineTo(48, 14); c.lineTo(0, 14); c.closePath(); }, 3.5);
+          c.fillStyle = '#FFF3C4';
+          c.beginPath();
+          c.moveTo(-54, 24); c.lineTo(54, 24); c.lineTo(38, 54); c.lineTo(-38, 54); c.closePath();
+          c.fill();
+          sketchStroke(() => {
+            c.moveTo(-54, 24); c.lineTo(54, 24); c.lineTo(38, 54); c.lineTo(-38, 54); c.closePath();
+          }, 4);
+          c.restore();
+        },
+
+        hotAirBalloon(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          sketchStroke(() => {
+            c.moveTo(-16, 26); c.lineTo(-12, 46);
+            c.moveTo(16, 26); c.lineTo(12, 46);
+          }, 3);
+          sketchRect(-16, 46, 32, 22, 6, '#E6CCB2', 3.5);
+          sketchEllipse(0, -14, 46, 52, '#FFD6E0', 0, 4);
+          sketchEllipse(0, -14, 22, 52, '#FFF3C4', 0, 3);
+          c.restore();
+        },
+
+        flowers(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          const drawSingleFlower = (fx, fy, petalCol) => {
+            sketchStroke(() => { c.moveTo(fx, fy); c.lineTo(fx, fy + 58); }, 3.5, '#5DAE8B');
+            for (let a = 0; a < 5; a++) {
+              const ang = (a * Math.PI * 2) / 5;
+              sketchEllipse(fx + Math.cos(ang) * 14, fy + Math.sin(ang) * 14, 10, 10, petalCol, 0, 2.5);
+            }
+            sketchEllipse(fx, fy, 9, 9, '#F4CE6A', 0, 2.5);
+          };
+          drawSingleFlower(-28, -10, '#FFD6E0');
+          drawSingleFlower(24, 2, '#E5D9F2');
+          c.restore();
+        },
+
+        musicDJ(x, y, s = 1) {
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          sketchRect(-64, 10, 128, 44, 10, '#E5D9F2', 4);
+          sketchEllipse(-30, 32, 18, 18, '#4A4252', 0, 2.5);
+          sketchEllipse(30, 32, 18, 18, '#4A4252', 0, 2.5);
+          sketchEllipse(-30, 32, 5, 5, '#FF9EB5', 0, 1.5);
+          sketchEllipse(30, 32, 5, 5, '#8BC6FC', 0, 1.5);
+          // Floating music note
+          sketchEllipse(-10, -24, 9, 7, '#FF7597', -0.3, 2.5);
+          sketchStroke(() => {
+            c.moveTo(-2, -24); c.lineTo(-2, -52); c.lineTo(14, -46);
+          }, 3.5);
+          c.restore();
+        }
+      };
+
+      // -----------------------------------------------------------------------
+      // LAYER 3: COMPOSE SCENE FROM PROMPT KEYWORDS (OR VARIED ORGANIC SCENE)
+      // -----------------------------------------------------------------------
+      const matched = [];
+
+      // Character detection
+      if (/(robot|mecha|cyborg)/.test(text)) matched.push(() => Drawers.bunny(215, 275, 1.05, 'robot'));
+      else if (/(wizard|witch|magic|spell|potion)/.test(text)) matched.push(() => Drawers.bunny(215, 280, 1.05, 'wizard'));
+      else if (/(pirate|captain|treasure)/.test(text)) matched.push(() => Drawers.bunny(215, 280, 1.05, 'pirate'));
+      else if (/(astro|space|moon|rocket)/.test(text)) matched.push(() => Drawers.bunny(215, 280, 1.05, 'astro'));
+      else if (/(chef|cook|bake|baking|flipping|kitchen)/.test(text)) matched.push(() => Drawers.bunny(215, 280, 1.05, 'chef'));
+      else if (/(dino|kaiju|dragon|monster)/.test(text)) matched.push(() => Drawers.dino(215, 275, 1.05));
+      else if (/(cat|kitten|kitty)/.test(text)) matched.push(() => Drawers.cat(215, 280, 1.05));
+      else if (/(frog|toad)/.test(text)) matched.push(() => Drawers.frog(215, 285, 1.05));
+      else if (/(penguin)/.test(text)) matched.push(() => Drawers.penguin(215, 275, 1.05));
+      else if (/(whale)/.test(text)) matched.push(() => Drawers.whale(225, 275, 1.05));
+      else if (/(bunny|rabbit|bunnies|ghost)/.test(text)) {
+        matched.push(() => Drawers.bunny(215, 280, 1.05, /ghost/.test(text) ? 'ghost' : 'cozy'));
+      }
+
+      // Secondary / prop / food / vehicle detection
+      if (/(cake|strawberry|cupcake|bakery)/.test(text)) matched.push(() => Drawers.cake(445, 300, 1.05));
+      if (/(pancake|waffle|breakfast|syrup)/.test(text)) matched.push(() => Drawers.pancakes(445, 300, 1.05));
+      if (/(boba|bubble tea|milk tea)/.test(text)) matched.push(() => Drawers.boba(450, 295, 1.05));
+      if (/(ice cream|cone|gelato)/.test(text)) matched.push(() => Drawers.icecream(450, 295, 1.05));
+      if (/(carrot|garden|veggie)/.test(text)) matched.push(() => Drawers.carrot(455, 295, 1.05));
+      if (/(tea|teacup|coffee|mug)/.test(text)) matched.push(() => Drawers.teacup(445, 305, 1.05));
+      if (/(mushroom|house|cottage|home)/.test(text)) matched.push(() => Drawers.mushroomHouse(450, 285, 1.05));
+      if (/(rocket|spaceship)/.test(text)) matched.push(() => Drawers.rocket(455, 230, 1.05));
+      if (/(ufo|alien|saucer)/.test(text)) matched.push(() => Drawers.ufo(455, 215, 1.05));
+      if (/(boat|sail|ship|pirate)/.test(text)) matched.push(() => Drawers.sailboat(450, 285, 1.05));
+      if (/(balloon)/.test(text)) matched.push(() => Drawers.hotAirBalloon(455, 215, 1.05));
+      if (/(flower|tulip|water|watering|meadow)/.test(text)) matched.push(() => Drawers.flowers(450, 295, 1.05));
+      if (/(dj|music|party|dance|sing)/.test(text)) matched.push(() => Drawers.musicDJ(445, 300, 1.05));
+
+      if (matched.length > 0) {
+        // Draw up to 3 matched elements cleanly composed across the canvas
+        matched.slice(0, 3).forEach(fn => fn());
+      } else {
+        // Deterministic fallback composition (never a generic circle, never any text!)
+        const allKeys = Object.keys(Drawers);
+        const leftPick = allKeys[Math.floor(rand() * 5)];
+        const rightPick = allKeys[5 + Math.floor(rand() * (allKeys.length - 5))];
+        Drawers[leftPick](215, 280, 1.05);
+        Drawers[rightPick](445, 295, 1.0);
+      }
+
+      // Finishing hand-drawn floating sparkles/hearts accent
+      if (rand() > 0.35) drawHeart(335 + jitter(30), 145 + jitter(20), 11, '#FF9EB5');
+      if (rand() > 0.35) drawSparkle(120 + jitter(25), 160 + jitter(25), 10, '#F4CE6A');
+
+      return off.toDataURL('image/png');
+    }
+
+    /* ==========================================================================
+       4. APPLICATION STATE & HELPERS
+       ========================================================================== */
+    const state = {
+      screen: 'home',
+      isHost: false,
+      roomCode: '',
+      myId: 'bun-' + Math.random().toString(36).slice(2, 8),
+      profile: {
+        name: 'MochiBun',
+        style: 'cozy',
+        color: 'blush',
+        accessory: 'flower_crown'
+      },
+      peer: null,
+      hostConn: null,
+      clientConns: {},
+      players: [],
+      game: {
+        roundIndex: 0,
+        totalRounds: 0,
+        albums: {},         // ownerId -> Array<{ type: 'prompt'|'drawing'|'guess', authorId, content }>
+        submissions: {},    // playerId -> submitted content for current round
+        timerId: null,
+        secondsLeft: 0,
+        revealBookIdx: 0,
+        revealPageCount: 1
+      }
+    };
+
+    const AI_BOT_PRESETS = [
+      { name: 'Mecha-Bun', style: 'robot', color: 'silver', accessory: 'robot_antenna' },
+      { name: 'Astro-Hop', style: 'astro', color: 'babyblue', accessory: 'space_visor' },
+      { name: 'Wiz-Clover', style: 'wizard', color: 'lavender', accessory: 'wizard_hat' },
+      { name: 'Cyber-Pip', style: 'cyber', color: 'cybermint', accessory: 'cyber_visor' },
+      { name: 'Boo-Mallow', style: 'ghost', color: 'ghostlav', accessory: 'frog_hat' },
+      { name: 'Capn-Puff', style: 'pirate', color: 'peach', accessory: 'pirate_hat' },
+      { name: 'Rex-Sprout', style: 'dino', color: 'matcha', accessory: 'crown' }
+    ];
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function setMochiTip(text) {
+      document.getElementById('mochiSpeech').textContent = text;
+    }
+
+    function switchScreen(name) {
+      state.screen = name;
+      document.querySelectorAll('.screen').forEach(sec => sec.classList.remove('active'));
+      const map = {
+        home: 'screenHome',
+        lobby: 'screenLobby',
+        prompt: 'screenPrompt',
+        draw: 'screenDraw',
+        guess: 'screenGuess',
+        reveal: 'screenReveal'
+      };
+      const target = document.getElementById(map[name]);
+      if (target) target.classList.add('active');
+
+      // Crucial: Resize & initialize canvas immediately after draw screen becomes visible
+      if (name === 'draw') {
+        requestAnimationFrame(() => {
+          SketchCanvas.resizeAndPreserve(true);
+        });
+      }
+    }
+
+    /* ==========================================================================
+       5. ROCK-SOLID HIGH-DPI DRAWING CANVAS ENGINE (ZERO OFFSET / RESIZE BUGS)
+       ========================================================================== */
+    const SketchCanvas = (() => {
+      const canvas = document.getElementById('drawCanvas');
+      const ctx = canvas.getContext('2d');
+      let isDrawing = false;
+      let brushColor = '#4A4252';
+      let brushSize = 4;
+      let isEraser = false;
+      let history = [];
+      let lastX = 0;
+      let lastY = 0;
+
+      const PALETTE_COLORS = [
+        '#4A4252', '#FFFFFF', '#FF7597', '#FF9EB5',
+        '#F4CE6A', '#7FD8BE', '#64DFDF', '#8BC6FC',
+        '#B89CE0', '#FFB5A7', '#C89F7D', '#95D5B2'
+      ];
+
+      function fillWhiteBackground() {
+        const rect = canvas.getBoundingClientRect();
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+        if (rect.width > 0 && rect.height > 0) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, rect.width, rect.height);
+        }
+      }
+
+      function saveSnapshot() {
+        try {
+          if (canvas.width > 0 && canvas.height > 0) {
+            history.push(canvas.toDataURL('image/png'));
+            if (history.length > 20) history.shift();
+          }
+        } catch (_) {}
+      }
+
+      function resizeAndPreserve(resetClean = false) {
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(300, Math.floor(rect.width || 640));
+        const height = Math.max(225, Math.floor(rect.height || 480));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        let prevData = null;
+        if (!resetClean && canvas.width > 0 && canvas.height > 0) {
+          try { prevData = canvas.toDataURL('image/png'); } catch (_) {}
+        }
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        fillWhiteBackground();
+
+        if (resetClean) {
+          history = [];
+          saveSnapshot();
+        } else if (prevData) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0, width, height);
+          };
+          img.src = prevData;
+        }
+      }
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function startStroke(e) {
+        if (e.cancelable) e.preventDefault();
+        isDrawing = true;
+        const pt = getCanvasPoint(e);
+        lastX = pt.x;
+        lastY = pt.y;
+
+        ctx.beginPath();
+        ctx.fillStyle = isEraser ? '#FFFFFF' : brushColor;
+        ctx.arc(lastX, lastY, (isEraser ? brushSize * 1.5 : brushSize) / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function moveStroke(e) {
+        if (!isDrawing) return;
+        if (e.cancelable) e.preventDefault();
+        const pt = getCanvasPoint(e);
+
+        ctx.beginPath();
+        ctx.strokeStyle = isEraser ? '#FFFFFF' : brushColor;
+        ctx.lineWidth = isEraser ? brushSize * 1.5 : brushSize;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+
+        lastX = pt.x;
+        lastY = pt.y;
+      }
+
+      function endStroke() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        saveSnapshot();
+      }
+
+      function undo() {
+        if (history.length <= 1) {
+          fillWhiteBackground();
+          return;
+        }
+        history.pop();
+        const prev = history[history.length - 1];
+        const rect = canvas.getBoundingClientRect();
+        const img = new Image();
+        img.onload = () => {
+          fillWhiteBackground();
+          ctx.drawImage(img, 0, 0, rect.width || 640, rect.height || 480);
+        };
+        img.src = prev;
+      }
+
+      function clearAll() {
+        fillWhiteBackground();
+        saveSnapshot();
+      }
+
+      function exportImage() {
+        return canvas.toDataURL('image/png');
+      }
+
+      function initUI() {
+        const palEl = document.getElementById('brushPalette');
+        palEl.innerHTML = PALETTE_COLORS.map((hex, idx) => `
+          <button type="button" class="brush-color ${idx === 0 ? 'active' : ''}"
+            style="background: ${hex};" data-color="${hex}" aria-label="Color ${hex}"></button>
+        `).join('');
+
+        palEl.querySelectorAll('.brush-color').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            isEraser = false;
+            document.getElementById('eraserBtn').classList.remove('btn-pink');
+            brushColor = btn.dataset.color;
+            palEl.querySelectorAll('.brush-color').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+          });
+        });
+
+        document.querySelectorAll('.size-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            brushSize = Number(btn.dataset.size) || 4;
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+          });
+        });
+
+        document.getElementById('eraserBtn').addEventListener('click', (e) => {
+          SoundFX.click();
+          isEraser = !isEraser;
+          e.currentTarget.classList.toggle('btn-pink', isEraser);
+        });
+
+        document.getElementById('undoBtn').addEventListener('click', () => {
+          SoundFX.click();
+          undo();
+        });
+
+        document.getElementById('clearCanvasBtn').addEventListener('click', () => {
+          SoundFX.click();
+          clearAll();
+        });
+
+        // Mouse & Touch Events
+        canvas.addEventListener('mousedown', startStroke);
+        window.addEventListener('mousemove', moveStroke);
+        window.addEventListener('mouseup', endStroke);
+
+        canvas.addEventListener('touchstart', startStroke, { passive: false });
+        canvas.addEventListener('touchmove', moveStroke, { passive: false });
+        window.addEventListener('touchend', endStroke);
+
+        window.addEventListener('resize', () => {
+          if (state.screen === 'draw') resizeAndPreserve(false);
+        });
+      }
+
+      return { initUI, resizeAndPreserve, exportImage };
+    })();
+
+    /* ==========================================================================
+       6. PRIVATE ROOM MULTIPLAYER (PEERJS + INSTANT LOCAL/AI SUPPORT)
+       ========================================================================== */
+    function generateRoomCode() {
+      const digits = Math.floor(1000 + Math.random() * 9000);
+      return `BUN-${digits}`;
+    }
+
+    function syncProfileFromInputs() {
+      const raw = document.getElementById('nicknameInput').value.trim();
+      state.profile.name = raw || 'MochiBun';
+    }
+
+    function broadcastToGuests(payload) {
+      if (!state.isHost) return;
+      Object.values(state.clientConns).forEach(conn => {
+        if (conn && conn.open) {
+          try { conn.send(payload); } catch (_) {}
+        }
+      });
+    }
+
+    function hostPrivateRoom() {
+      SoundFX.pop();
+      syncProfileFromInputs();
+      cleanupNetwork();
+
+      state.isHost = true;
+      state.roomCode = generateRoomCode();
+      state.players = [{
+        id: state.myId,
+        name: state.profile.name,
+        style: state.profile.style,
+        color: state.profile.color,
+        accessory: state.profile.accessory,
+        isBot: false
+      }];
+
+      document.getElementById('lobbyRoomCode').textContent = state.roomCode;
+      document.getElementById('addBotBtn').style.display = 'inline-flex';
+      document.getElementById('startGameBtn').style.display = 'inline-flex';
+      document.getElementById('connectionStatusBadge').textContent = '🏡 Private Burrow Open';
+
+      renderLobby();
+      switchScreen('lobby');
+      setMochiTip(`Your secret room ${state.roomCode} is open! Share the code with friends or add AI Bunny Friends to start right away.`);
+
+      // Initialize PeerJS if available
+      if (typeof window.Peer !== 'undefined') {
+        try {
+          const peer = new window.Peer(state.roomCode);
+          state.peer = peer;
+
+          peer.on('open', () => {
+            document.getElementById('connectionStatusBadge').textContent = '🌐 Online & Ready';
+          });
+
+          peer.on('connection', (conn) => {
+            conn.on('data', (msg) => handleHostReceived(conn, msg));
+            conn.on('close', () => {
+              delete state.clientConns[conn.peer];
+              state.players = state.players.filter(p => p.id !== conn.peer);
+              renderLobby();
+              broadcastToGuests({ type: 'lobby_sync', players: state.players });
+            });
+          });
+
+          peer.on('error', () => {
+            document.getElementById('connectionStatusBadge').textContent = '🐰 Local & AI Mode Ready';
+          });
+        } catch (_) {
+          document.getElementById('connectionStatusBadge').textContent = '🐰 Local & AI Mode Ready';
+        }
+      } else {
+        document.getElementById('connectionStatusBadge').textContent = '🐰 Local & AI Mode Ready';
+      }
+    }
+
+    function joinPrivateRoom() {
+      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+      if (!code) {
+        showToast('🐰 Please enter a room code like BUN-4829!');
+        return;
+      }
+      if (typeof window.Peer === 'undefined') {
+        showToast('⚠️ Online peer service unavailable—try Hosting with AI Bunny Friends!');
+        return;
+      }
+
+      SoundFX.click();
+      syncProfileFromInputs();
+      cleanupNetwork();
+
+      state.isHost = false;
+      state.roomCode = code;
+      document.getElementById('lobbyRoomCode').textContent = code;
+      document.getElementById('addBotBtn').style.display = 'none';
+      document.getElementById('startGameBtn').style.display = 'none';
+      document.getElementById('connectionStatusBadge').textContent = '🔄 Hopping into room...';
+
+      try {
+        const peer = new window.Peer();
+        state.peer = peer;
+
+        peer.on('open', () => {
+          const conn = peer.connect(code, { reliable: true });
+          state.hostConn = conn;
+
+          conn.on('open', () => {
+            SoundFX.pop();
+            document.getElementById('connectionStatusBadge').textContent = '✨ Connected to Host';
+            conn.send({ type: 'join_request', profile: state.profile });
+            switchScreen('lobby');
+            setMochiTip(`You hopped into ${code}! Waiting for the host to start Bunny Phone.`);
+          });
+
+          conn.on('data', handleGuestReceived);
+          conn.on('close', () => {
+            showToast('🚪 Host closed the room.');
+            leaveLobby();
+          });
+        });
+
+        peer.on('error', () => {
+          showToast('❌ Could not find that room code. Double-check or host your own!');
+        });
+      } catch (_) {
+        showToast('❌ Could not connect to room.');
+      }
+    }
+
+    function handleHostReceived(conn, msg) {
+      if (!msg || !msg.type) return;
+      if (msg.type === 'join_request') {
+        if (state.players.length >= 8) return;
+        state.clientConns[conn.peer] = conn;
+        const incoming = {
+          id: conn.peer,
+          name: (msg.profile && msg.profile.name) || 'GuestBun',
+          style: (msg.profile && msg.profile.style) || 'cozy',
+          color: (msg.profile && msg.profile.color) || 'mint',
+          accessory: (msg.profile && msg.profile.accessory) || 'sprout',
+          isBot: false
+        };
+        state.players = state.players.filter(p => p.id !== conn.peer);
+        state.players.push(incoming);
+        SoundFX.pop();
+        showToast(`🐰 ${incoming.name} hopped in!`);
+        renderLobby();
+        broadcastToGuests({ type: 'lobby_sync', players: state.players });
+      } else if (msg.type === 'round_submit') {
+        recordRoundSubmission(msg.playerId, msg.content);
+      }
+    }
+
+    function handleGuestReceived(msg) {
+      if (!msg || !msg.type) return;
+      if (msg.type === 'lobby_sync') {
+        state.players = msg.players || [];
+        renderLobby();
+      } else if (msg.type === 'start_round') {
+        state.game.roundIndex = msg.roundIndex;
+        state.game.totalRounds = msg.totalRounds;
+        enterRoundForMe(msg.assignedPayload);
+      } else if (msg.type === 'start_reveal') {
+        state.game.albums = msg.albums;
+        state.game.revealBookIdx = 0;
+        state.game.revealPageCount = 1;
+        switchScreen('reveal');
+        renderRevealBook();
+      } else if (msg.type === 'reveal_sync') {
+        state.game.revealBookIdx = msg.revealBookIdx;
+        state.game.revealPageCount = msg.revealPageCount;
+        renderRevealBook();
+      }
+    }
+
+    function addAIBot() {
+      if (!state.isHost) return;
+      if (state.players.length >= 8) {
+        showToast('🐰 The burrow is full (8 bunnies max)!');
+        return;
+      }
+      SoundFX.pop();
+      const usedNames = state.players.map(p => p.name);
+      const preset = AI_BOT_PRESETS.find(p => !usedNames.includes(p.name)) || {
+        name: `Bunny-${state.players.length + 1}`,
+        style: BUNNY_STYLES[state.players.length % BUNNY_STYLES.length].id,
+        color: BUNNY_COLORS[state.players.length % BUNNY_COLORS.length].id,
+        accessory: BUNNY_ACCESSORIES[(state.players.length + 1) % BUNNY_ACCESSORIES.length].id
+      };
+
+      state.players.push({
+        id: 'bot-' + Math.random().toString(36).slice(2, 7),
+        name: preset.name,
+        style: preset.style,
+        color: preset.color,
+        accessory: preset.accessory,
+        isBot: true
+      });
+
+      renderLobby();
+      broadcastToGuests({ type: 'lobby_sync', players: state.players });
+    }
+
+    function removeBot(botId) {
+      if (!state.isHost) return;
+      SoundFX.click();
+      state.players = state.players.filter(p => p.id !== botId);
+      renderLobby();
+      broadcastToGuests({ type: 'lobby_sync', players: state.players });
+    }
+
+    function cleanupNetwork() {
+      clearInterval(state.game.timerId);
+      if (state.hostConn) {
+        try { state.hostConn.close(); } catch (_) {}
+        state.hostConn = null;
+      }
+      Object.values(state.clientConns).forEach(c => {
+        try { c.close(); } catch (_) {}
+      });
+      state.clientConns = {};
+      if (state.peer) {
+        try { state.peer.destroy(); } catch (_) {}
+        state.peer = null;
+      }
+    }
+
+    function leaveLobby() {
+      SoundFX.click();
+      cleanupNetwork();
+      switchScreen('home');
+      setMochiTip('Welcome back! Tweak your bunny look anytime before hopping into a room.');
+    }
+
+    function renderLobby() {
+      document.getElementById('playerCountText').textContent = state.players.length;
+      const grid = document.getElementById('lobbyPlayersGrid');
+      grid.innerHTML = state.players.map(p => `
+        <div class="player-card">
+          <div class="player-info">
+            <div style="width: 48px; height: 48px; flex-shrink: 0;">
+              ${renderBunnySVG(p.color, p.accessory, 48, p.style)}
+            </div>
+            <div style="min-width: 0;">
+              <div class="player-name">${escapeHTML(p.name)}</div>
+              <div class="player-tag">${p.isBot ? '🤖 AI Bunny' : (p.id === state.myId ? '✨ You' : '🐰 Friend')}</div>
+            </div>
+          </div>
+          ${(state.isHost && p.isBot) ? `<button type="button" class="remove-bot-btn" data-bot="${p.id}" title="Remove AI Bunny">×</button>` : ''}
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.remove-bot-btn').forEach(btn => {
+        btn.addEventListener('click', () => removeBot(btn.dataset.bot));
+      });
+    }
+
+    /* ==========================================================================
+       7. GARTIC PHONE ("BUNNY PHONE") TELEPHONE CHAIN ENGINE
+       ========================================================================== */
+    function startGameAsHost() {
+      if (!state.isHost) return;
+      if (state.players.length < 2) {
+        // Automatically add 2 AI Bunny Friends if solo so the game starts seamlessly
+        addAIBot();
+        addAIBot();
+        showToast('🤖 Added 2 AI Bunny Friends so you can play right away!');
+      }
+
+      SoundFX.chime();
+      state.game.roundIndex = 0;
+      state.game.totalRounds = state.players.length;
+      state.game.albums = {};
+      state.players.forEach(p => {
+        state.game.albums[p.id] = [];
+      });
+
+      beginHostRound(0);
+    }
+
+    function getAlbumOwnerForPlayerAtRound(playerIdx, roundIdx) {
+      const n = state.players.length;
+      const ownerIdx = (playerIdx - roundIdx + n) % n;
+      return state.players[ownerIdx];
+    }
+
+    function beginHostRound(roundIdx) {
+      state.game.roundIndex = roundIdx;
+      state.game.submissions = {};
+      const n = state.players.length;
+
+      // Build assignment for each player
+      state.players.forEach((player, idx) => {
+        const owner = getAlbumOwnerForPlayerAtRound(idx, roundIdx);
+        const chain = state.game.albums[owner.id];
+        const prevEntry = chain.length > 0 ? chain[chain.length - 1] : null;
+        const mode = roundIdx === 0 ? 'prompt' : (roundIdx % 2 === 1 ? 'draw' : 'guess');
+
+        const payload = {
+          mode,
+          prevContent: prevEntry ? prevEntry.content : ''
+        };
+
+        if (player.isBot) {
+          // AI Bunny auto-submits after a short cozy delay
+          setTimeout(() => {
+            if (mode === 'prompt') {
+              const idea = COZY_PROMPTS[(idx + Math.floor(Math.random() * COZY_PROMPTS.length)) % COZY_PROMPTS.length];
+              recordRoundSubmission(player.id, idea);
+            } else if (mode === 'draw') {
+              const doodle = generateAIDoodleDataURL(payload.prevContent || 'Cozy bunny');
+              recordRoundSubmission(player.id, doodle);
+            } else {
+              const guesses = [
+                'A happy bunny in a pastel meadow',
+                'A cozy bunny drinking strawberry milk',
+                'A magical bunny floating on a cloud',
+                'A sleepy bunny with rosy cheeks'
+              ];
+              recordRoundSubmission(player.id, guesses[(idx + roundIdx) % guesses.length]);
+            }
+          }, 900 + idx * 350);
+        } else if (player.id === state.myId) {
+          enterRoundForMe(payload);
+        } else if (state.clientConns[player.id]) {
+          state.clientConns[player.id].send({
+            type: 'start_round',
+            roundIndex: roundIdx,
+            totalRounds: n,
+            assignedPayload: payload
+          });
+        }
+      });
+    }
+
+    function enterRoundForMe(payload) {
+      clearInterval(state.game.timerId);
+      const stepNum = state.game.roundIndex + 1;
+      const total = state.game.totalRounds;
+
+      if (payload.mode === 'prompt') {
+        document.getElementById('promptStepLabel').textContent = `Step ${stepNum} of ${total} • Write a Prompt`;
+        document.getElementById('promptInput').value = '';
+        document.getElementById('submitPromptBtn').disabled = false;
+        document.getElementById('promptWaitNote').style.display = 'none';
+        switchScreen('prompt');
+        setMochiTip('Write a fun, imaginative prompt! Another bunny will draw it next.');
+        startCountdown('promptTimer', 45, () => submitMyPrompt());
+      } else if (payload.mode === 'draw') {
+        document.getElementById('drawStepLabel').textContent = `Step ${stepNum} of ${total} • Draw It!`;
+        document.getElementById('targetPromptDisplay').textContent = `"${payload.prevContent}"`;
+        document.getElementById('submitDrawingBtn').disabled = false;
+        document.getElementById('drawWaitNote').style.display = 'none';
+        switchScreen('draw');
+        setMochiTip('Use the pastel swatches & brushes to sketch the prompt! Tap Finish Drawing when ready.');
+        startCountdown('drawTimer', 60, () => submitMyDrawing());
+      } else {
+        document.getElementById('guessStepLabel').textContent = `Step ${stepNum} of ${total} • Guess the Drawing!`;
+        document.getElementById('guessTargetImage').src = payload.prevContent;
+        document.getElementById('guessInput').value = '';
+        document.getElementById('submitGuessBtn').disabled = false;
+        document.getElementById('guessWaitNote').style.display = 'none';
+        switchScreen('guess');
+        setMochiTip('What story is this doodle telling? Type your best guess!');
+        startCountdown('guessTimer', 45, () => submitMyGuess());
+      }
+    }
+
+    function startCountdown(elementId, seconds, onExpire) {
+      state.game.secondsLeft = seconds;
+      const el = document.getElementById(elementId);
+      el.textContent = `⏳ ${seconds}s`;
+      state.game.timerId = setInterval(() => {
+        state.game.secondsLeft -= 1;
+        el.textContent = `⏳ ${Math.max(0, state.game.secondsLeft)}s`;
+        if (state.game.secondsLeft <= 0) {
+          clearInterval(state.game.timerId);
+          onExpire();
+        }
+      }, 1000);
+    }
+
+    function submitMyPrompt() {
+      const btn = document.getElementById('submitPromptBtn');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      clearInterval(state.game.timerId);
+      SoundFX.pop();
+
+      const text = document.getElementById('promptInput').value.trim()
+        || COZY_PROMPTS[Math.floor(Math.random() * COZY_PROMPTS.length)];
+      document.getElementById('promptWaitNote').style.display = 'block';
+      sendSubmission(text);
+    }
+
+    function submitMyDrawing() {
+      const btn = document.getElementById('submitDrawingBtn');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      clearInterval(state.game.timerId);
+      SoundFX.pop();
+
+      const imgData = SketchCanvas.exportImage();
+      document.getElementById('drawWaitNote').style.display = 'block';
+      sendSubmission(imgData);
+    }
+
+    function submitMyGuess() {
+      const btn = document.getElementById('submitGuessBtn');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      clearInterval(state.game.timerId);
+      SoundFX.pop();
+
+      const text = document.getElementById('guessInput').value.trim() || 'A mysterious cozy bunny adventure';
+      document.getElementById('guessWaitNote').style.display = 'block';
+      sendSubmission(text);
+    }
+
+    function sendSubmission(content) {
+      if (state.isHost) {
+        recordRoundSubmission(state.myId, content);
+      } else if (state.hostConn && state.hostConn.open) {
+        state.hostConn.send({
+          type: 'round_submit',
+          playerId: state.myId,
+          content
+        });
+      }
+    }
+
+    function recordRoundSubmission(playerId, content) {
+      if (!state.isHost) return;
+      if (state.game.submissions[playerId] !== undefined) return;
+      state.game.submissions[playerId] = content;
+
+      // Check if all players have submitted
+      if (Object.keys(state.game.submissions).length >= state.players.length) {
+        const rIdx = state.game.roundIndex;
+        const entryType = rIdx === 0 ? 'prompt' : (rIdx % 2 === 1 ? 'drawing' : 'guess');
+
+        state.players.forEach((player, idx) => {
+          const owner = getAlbumOwnerForPlayerAtRound(idx, rIdx);
+          state.game.albums[owner.id].push({
+            type: entryType,
+            authorId: player.id,
+            content: state.game.submissions[player.id]
+          });
+        });
+
+        const nextRound = rIdx + 1;
+        if (nextRound < state.game.totalRounds) {
+          beginHostRound(nextRound);
+        } else {
+          // Enter Storybook Reveal!
+          SoundFX.chime();
+          state.game.revealBookIdx = 0;
+          state.game.revealPageCount = 1;
+          broadcastToGuests({
+            type: 'start_reveal',
+            albums: state.game.albums
+          });
+          switchScreen('reveal');
+          renderRevealBook();
+          setMochiTip('Storybook Reveal time! Tap "Reveal Next Page" to see how the prompt evolved!');
+        }
+      }
+    }
+
+    /* ==========================================================================
+       8. STORYBOOK REVEAL & CELEBRATION HEARTS
+       ========================================================================== */
+    function renderRevealBook() {
+      const owner = state.players[state.game.revealBookIdx] || state.players[0];
+      const pages = state.game.albums[owner.id] || [];
+      const visiblePages = pages.slice(0, state.game.revealPageCount);
+
+      document.getElementById('revealOwnerAvatar').innerHTML = renderBunnySVG(owner.color, owner.accessory, 46, owner.style);
+      document.getElementById('revealOwnerTitle').textContent = `${owner.name}'s Sketchbook`;
+      document.getElementById('revealBookCounter').textContent = `Book ${state.game.revealBookIdx + 1} of ${state.players.length}`;
+
+      const feed = document.getElementById('storybookFeed');
+      feed.innerHTML = visiblePages.map(page => {
+        const author = state.players.find(p => p.id === page.authorId) || owner;
+        const badgeText = page.type === 'prompt' ? '✍️ Original Prompt' : (page.type === 'drawing' ? '🎨 Drew It' : '🔍 Guessed');
+
+        return `
+          <div class="story-step">
+            <div class="story-step-top">
+              <div class="story-author">
+                ${renderBunnySVG(author.color, author.accessory, 36, author.style)}
+                <span>${escapeHTML(author.name)}</span>
+              </div>
+              <span class="story-badge">${badgeText}</span>
+            </div>
+            ${page.type === 'drawing'
+              ? `<img class="story-drawing" src="${page.content}" alt="Bunny drawing" />`
+              : `<div class="story-quote">"${escapeHTML(page.content)}"</div>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      feed.scrollTop = feed.scrollHeight;
+
+      const hasMorePages = state.game.revealPageCount < pages.length;
+      const hasMoreBooks = state.game.revealBookIdx + 1 < state.players.length;
+
+      const nextPageBtn = document.getElementById('nextRevealStepBtn');
+      const nextBookBtn = document.getElementById('nextBookBtn');
+
+      if (!state.isHost) {
+        nextPageBtn.style.display = 'none';
+        nextBookBtn.style.display = 'none';
+      } else {
+        nextPageBtn.style.display = hasMorePages ? 'inline-flex' : 'none';
+        nextBookBtn.style.display = (!hasMorePages && hasMoreBooks) ? 'inline-flex' : 'none';
+      }
+    }
+
+    function advanceRevealPage() {
+      if (!state.isHost) return;
+      SoundFX.pop();
+      state.game.revealPageCount += 1;
+      renderRevealBook();
+      broadcastToGuests({
+        type: 'reveal_sync',
+        revealBookIdx: state.game.revealBookIdx,
+        revealPageCount: state.game.revealPageCount
+      });
+    }
+
+    function advanceRevealBook() {
+      if (!state.isHost) return;
+      SoundFX.chime();
+      state.game.revealBookIdx += 1;
+      state.game.revealPageCount = 1;
+      renderRevealBook();
+      broadcastToGuests({
+        type: 'reveal_sync',
+        revealBookIdx: state.game.revealBookIdx,
+        revealPageCount: state.game.revealPageCount
+      });
+    }
+
+    function spawnCelebrationHearts() {
+      SoundFX.pop();
+      const emojis = ['💖', '🌸', '✨', '🐰', '🍓'];
+      for (let i = 0; i < 8; i++) {
+        const span = document.createElement('span');
+        span.className = 'floating-heart';
+        span.textContent = emojis[i % emojis.length];
+        span.style.left = (20 + Math.random() * 60) + 'vw';
+        span.style.bottom = (18 + Math.random() * 20) + 'vh';
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 1350);
+      }
+    }
+
+    /* ==========================================================================
+       9. INITIALIZE CUSTOMIZER & WIRE ALL CONTROLS
+       ========================================================================== */
+    function renderCustomizer() {
+      const styleObj = BUNNY_STYLES.find(s => s.id === state.profile.style) || BUNNY_STYLES[0];
+      const colorObj = BUNNY_COLORS.find(c => c.id === state.profile.color) || BUNNY_COLORS[0];
+      const accObj = BUNNY_ACCESSORIES.find(a => a.id === state.profile.accessory) || BUNNY_ACCESSORIES[0];
+
+      document.getElementById('avatarPreview').innerHTML = renderBunnySVG(
+        state.profile.color, state.profile.accessory, 128, state.profile.style
+      );
+      document.getElementById('avatarCaption').textContent =
+        `${styleObj.label.replace(/^[^\s]+\s/, '')} • ${colorObj.name} • ${accObj.label.replace(/^[^\s]+\s/, '')}`;
+
+      // Styles
+      const styleContainer = document.getElementById('styleOptions');
+      styleContainer.innerHTML = BUNNY_STYLES.map(s => `
+        <button type="button" class="choice-pill ${state.profile.style === s.id ? 'active' : ''}" data-style="${s.id}">
+          ${s.label}
+        </button>
+      `).join('');
+      styleContainer.querySelectorAll('.choice-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          state.profile.style = btn.dataset.style;
+          renderCustomizer();
+        });
+      });
+
+      // Colors
+      const colorContainer = document.getElementById('colorOptions');
+      colorContainer.innerHTML = BUNNY_COLORS.map(c => `
+        <button type="button" class="color-dot ${state.profile.color === c.id ? 'active' : ''}"
+          style="background: ${c.body};" data-color="${c.id}" title="${c.name}" aria-label="${c.name}"></button>
+      `).join('');
+      colorContainer.querySelectorAll('.color-dot').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          state.profile.color = btn.dataset.color;
+          renderCustomizer();
+        });
+      });
+
+      // Accessories
+      const accContainer = document.getElementById('accessoryOptions');
+      accContainer.innerHTML = BUNNY_ACCESSORIES.map(a => `
+        <button type="button" class="choice-pill ${state.profile.accessory === a.id ? 'active' : ''}" data-acc="${a.id}">
+          ${a.label}
+        </button>
+      `).join('');
+      accContainer.querySelectorAll('.choice-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          state.profile.accessory = btn.dataset.acc;
+          renderCustomizer();
+        });
+      });
+    }
+
+    function initApp() {
+      // Render Mochi assistant icon
+      document.getElementById('mochiBtn').innerHTML = renderBunnySVG('cloud', 'flower_crown', 46, 'cozy');
+
+      renderCustomizer();
+      SketchCanvas.initUI();
+
+      // Sound Toggle
+      document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+        const isOn = SoundFX.toggle();
+        e.currentTarget.textContent = isOn ? '🔔 Chimes: ON' : '🔕 Chimes: OFF';
+      });
+
+      // Mochi Encouraging Tips
+      const mochiTips = [
+        "Tip: Try combining Mecha Robot with the Strawberry Hat—it's super cute! 🍓🤖",
+        "Playing solo? Click 'Create Private Room' and add AI Bunny Friends to play anytime!",
+        "Your sketches don't have to be perfect—silly doodles make the funniest guesses! 🎨",
+        "Don't forget you can use Undo or the Eraser while drawing!"
+      ];
+      let tipIndex = 0;
+      const cycleTip = () => {
+        SoundFX.click();
+        setMochiTip(mochiTips[tipIndex % mochiTips.length]);
+        tipIndex += 1;
+      };
+      document.getElementById('mochiBtn').addEventListener('click', cycleTip);
+      document.getElementById('mochiSpeech').addEventListener('click', cycleTip);
+
+      // Room Controls
+      document.getElementById('hostBtn').addEventListener('click', hostPrivateRoom);
+      document.getElementById('joinBtn').addEventListener('click', joinPrivateRoom);
+      document.getElementById('copyCodeBtn').addEventListener('click', () => {
+        const code = state.roomCode;
+        const temp = document.createElement('textarea');
+        temp.value = code;
+        document.body.appendChild(temp);
+        temp.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        temp.remove();
+        SoundFX.pop();
+        showToast(`📋 Copied room code ${code}!`);
+      });
+
+      document.getElementById('addBotBtn').addEventListener('click', addAIBot);
+      document.getElementById('leaveLobbyBtn').addEventListener('click', leaveLobby);
+      document.getElementById('startGameBtn').addEventListener('click', startGameAsHost);
+
+      // Round Submissions
+      document.getElementById('randomPromptBtn').addEventListener('click', () => {
+        SoundFX.click();
+        const idea = COZY_PROMPTS[Math.floor(Math.random() * COZY_PROMPTS.length)];
+        document.getElementById('promptInput').value = idea;
+      });
+      document.getElementById('submitPromptBtn').addEventListener('click', submitMyPrompt);
+      document.getElementById('submitDrawingBtn').addEventListener('click', submitMyDrawing);
+      document.getElementById('submitGuessBtn').addEventListener('click', submitMyGuess);
+
+      // Reveal Controls
+      document.getElementById('sendHeartsBtn').addEventListener('click', spawnCelebrationHearts);
+      document.getElementById('nextRevealStepBtn').addEventListener('click', advanceRevealPage);
+      document.getElementById('nextBookBtn').addEventListener('click', advanceRevealBook);
+      document.getElementById('backToLobbyBtn').addEventListener('click', () => {
+        SoundFX.click();
+        switchScreen('lobby');
+        renderLobby();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
