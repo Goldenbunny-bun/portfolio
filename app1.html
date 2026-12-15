@@ -915,7 +915,7 @@
   </div>
 
   <!-- =========================================================
-       APPLICATION JAVASCRIPT (Cloud Persistence + Interactive Typewriter)
+       APPLICATION JAVASCRIPT (Cloud + Offline Persistence & Interactive Typewriter)
        ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -924,6 +924,8 @@
 
     (function () {
       'use strict';
+
+      const STORAGE_KEY = 'newsletter_cozy_board_notes_v1';
 
       const PIN_STYLES = {
         pink:     { bg: '#ffd6e0', label: 'Blush Pink' },
@@ -1044,12 +1046,31 @@
         if (status === 'saving') {
           saveStatusIcon.textContent = '⏳';
           saveStatusLabel.textContent = 'Saving...';
-        } else if (status === 'saved') {
+        } else if (status === 'saved' || status === 'local') {
           saveStatusIcon.textContent = '✅';
           saveStatusLabel.textContent = 'Saved';
         } else {
           saveStatusIcon.textContent = '🐰';
-          saveStatusLabel.textContent = 'Session Ready';
+          saveStatusLabel.textContent = 'Saved';
+        }
+      }
+
+      function persistNotesLocally() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+        } catch (e) {
+          // Ignore storage quota or sandboxed iframe restrictions gracefully
+        }
+      }
+
+      function loadNotesLocally() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : null;
+        } catch (e) {
+          return null;
         }
       }
 
@@ -1337,8 +1358,11 @@
       }
 
       async function saveSingleNoteToCloud(noteObj) {
+        // Always persist immediately to browser storage as well
+        persistNotesLocally();
+
         if (!db || !currentUser) {
-          updateSaveIndicator('local');
+          updateSaveIndicator('saved');
           return;
         }
         try {
@@ -1361,26 +1385,33 @@
           });
           updateSaveIndicator('saved');
         } catch (e) {
-          console.warn('Unable to save note to cloud:', e);
-          updateSaveIndicator('local');
+          console.warn('Cloud sync skipped, saved locally:', e);
+          updateSaveIndicator('saved');
         }
       }
 
       async function deleteNoteFromCloud(noteId) {
-        if (!db || !currentUser) return;
+        persistNotesLocally();
+
+        if (!db || !currentUser) {
+          updateSaveIndicator('saved');
+          return;
+        }
         try {
           updateSaveIndicator('saving');
           const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'newsletter_notes', noteId);
           await deleteDoc(noteRef);
           updateSaveIndicator('saved');
         } catch (e) {
-          console.warn('Unable to delete note from cloud:', e);
+          console.warn('Cloud delete skipped, updated locally:', e);
+          updateSaveIndicator('saved');
         }
       }
 
       async function seedWelcomeNotesToCloud() {
         const starters = getStarterWelcomeNotes();
         notes = starters;
+        persistNotesLocally();
         renderBulletinBoard();
         for (const item of starters) {
           await saveSingleNoteToCloud(item);
@@ -1388,10 +1419,24 @@
       }
 
       async function initCloudStorage() {
-        if (!auth || !db) {
-          notes = getStarterWelcomeNotes();
-          updateSaveIndicator('local');
+        // Immediately load any locally saved notes so there's zero wait time
+        const localSaved = loadNotesLocally();
+        if (localSaved && localSaved.length > 0) {
+          notes = localSaved;
+          notes.forEach(n => {
+            if ((n.zIndex || 0) > topZIndex) topZIndex = n.zIndex;
+          });
+          updateSaveIndicator('saved');
           renderBulletinBoard();
+        }
+
+        if (!auth || !db) {
+          if (!localSaved) {
+            notes = getStarterWelcomeNotes();
+            persistNotesLocally();
+            renderBulletinBoard();
+          }
+          updateSaveIndicator('saved');
           return;
         }
 
@@ -1402,10 +1447,13 @@
             await signInAnonymously(auth);
           }
         } catch (authErr) {
-          console.warn('Auth fallback:', authErr);
-          notes = getStarterWelcomeNotes();
-          updateSaveIndicator('local');
-          renderBulletinBoard();
+          console.warn('Auth fallback to local storage:', authErr);
+          if (!localSaved) {
+            notes = getStarterWelcomeNotes();
+            persistNotesLocally();
+            renderBulletinBoard();
+          }
+          updateSaveIndicator('saved');
           return;
         }
 
@@ -1422,7 +1470,13 @@
             async (snapshot) => {
               if (snapshot.empty && !hasSeededInitialNotes) {
                 hasSeededInitialNotes = true;
-                await seedWelcomeNotesToCloud();
+                if (localSaved && localSaved.length > 0) {
+                  for (const item of localSaved) {
+                    await saveSingleNoteToCloud(item);
+                  }
+                } else {
+                  await seedWelcomeNotesToCloud();
+                }
                 return;
               }
               hasSeededInitialNotes = true;
@@ -1439,12 +1493,13 @@
               // Sort newest first in memory
               loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
               notes = loaded;
+              persistNotesLocally();
               updateSaveIndicator('saved');
               renderBulletinBoard();
             },
             (error) => {
-              console.warn('Snapshot listener error:', error);
-              updateSaveIndicator('local');
+              console.warn('Snapshot listener fallback to local:', error);
+              updateSaveIndicator('saved');
             }
           );
         });
