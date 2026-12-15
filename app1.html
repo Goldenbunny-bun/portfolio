@@ -3,34 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#5e3820" />
+  <meta name="theme-color" content="#7d563c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Newsletter" />
-  <title>Newsletter — Cozy Typewriter &amp; Bulletin Board</title>
-  <!-- Google Fonts for authentic vintage typewriter typography -->
+  <title>Newsletter — Cozy Typewriter Bulletin Board</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Quicksand:wght@500;600;700&family=Special+Elite&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --walnut-deep: #3b2212;
-      --walnut-mid: #5e3820;
-      --walnut-warm: #7d4e2d;
-      --cork-base: #b88354;
-      --cork-highlight: #cfa073;
-      --cork-shadow: #966438;
-      --paper-ivory: #fcfaf4;
-      --paper-cream: #f5efe2;
-      --ink-brown: #2d211b;
-      --pastel-pink: #ffd6e0;
-      --pastel-mint: #d4f4e7;
-      --pastel-lavender: #e5d9f2;
-      --pastel-butter: #fff3c4;
-      --pastel-sky: #d6efff;
+      --wood-dark: #4e311d;
+      --wood-mid: #7d563c;
+      --wood-light: #a87b59;
+      --cork-base: #c89d72;
+      --paper-cream: #fcfaf4;
+      --paper-ink: #2c241e;
+      --pastel-pink: #f8c8dc;
+      --pastel-mint: #c6ebd9;
+      --pastel-lavender: #dfd3f8;
+      --pastel-butter: #fdf0b8;
+      --pastel-blue: #c8e4fb;
     }
 
     * {
@@ -39,282 +34,252 @@
 
     body {
       margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      font-family: 'Courier Prime', monospace;
-      color: var(--ink-brown);
-      background-color: #2f1b0e;
+      font-family: 'Quicksand', sans-serif;
+      background-color: #f3eae0;
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(145, 95, 58, 0.28) 0%, transparent 65%),
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 255, 255, 0.015) 0px,
-          rgba(255, 255, 255, 0.015) 2px,
-          transparent 2px,
-          transparent 14px
-        );
+        radial-gradient(rgba(125, 86, 60, 0.08) 1px, transparent 1px),
+        linear-gradient(180deg, #f8f1e9 0%, #ede0d1 100%);
+      background-size: 20px 20px, 100% 100%;
+      color: #3d281a;
       overflow-x: hidden;
     }
 
-    .font-special {
+    /* Typewriter Typography */
+    .font-typewriter-display {
       font-family: 'Special Elite', 'Courier Prime', monospace;
+      letter-spacing: 0.03em;
     }
 
     .font-typewriter {
-      font-family: 'Courier Prime', monospace;
+      font-family: 'Courier Prime', 'Courier New', monospace;
     }
 
-    /* =========================================================
-       TOP SECTION: WALNUT WOOD FRAME & CORK BULLETIN BOARD
-       ========================================================= */
-    .wood-frame {
-      border: 14px solid var(--walnut-mid);
-      border-image: linear-gradient(145deg, #875533, #4a2b17, #734527, #381f0f) 1;
-      box-shadow:
-        0 20px 45px rgba(0, 0, 0, 0.55),
-        inset 0 2px 6px rgba(255, 236, 214, 0.25);
-    }
-
-    @media (max-width: 640px) {
-      .wood-frame {
-        border-width: 9px;
-      }
-    }
-
+    /* Realistic Cork Bulletin Board Texture */
     .cork-surface {
-      background-color: var(--cork-base);
+      background-color: #c59668;
       background-image:
-        radial-gradient(rgba(68, 41, 22, 0.16) 1px, transparent 0),
-        radial-gradient(rgba(255, 245, 228, 0.24) 1px, transparent 0),
-        radial-gradient(rgba(92, 56, 30, 0.12) 2px, transparent 0),
-        linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(58, 34, 16, 0.16) 100%);
-      background-size: 20px 20px, 15px 15px, 29px 29px, 100% 100%;
-      background-position: 0 0, 8px 10px, 4px 14px, 0 0;
-      box-shadow: inset 0 0 46px rgba(42, 22, 9, 0.48);
-    }
-
-    /* Decorative Brass Corner Brackets on the Corkboard */
-    .brass-corner {
-      width: 24px;
-      height: 24px;
-      position: absolute;
-      pointer-events: none;
-      z-index: 15;
-      border-color: #e6c68a;
-      opacity: 0.85;
-    }
-
-    /* =========================================================
-       TYPEWRITER PAPER SHEET STYLING & PASTEL TINTS
-       ========================================================= */
-    .typewriter-paper {
-      background-color: var(--paper-ivory);
-      background-image:
-        linear-gradient(to bottom, transparent 95%, rgba(165, 194, 219, 0.18) 96%),
-        radial-gradient(rgba(130, 106, 78, 0.05) 1px, transparent 0);
-      background-size: 100% 24px, 12px 12px;
-      border: 1px solid #e4dbc7;
+        radial-gradient(rgba(82, 47, 21, 0.14) 1px, transparent 0),
+        radial-gradient(rgba(255, 236, 210, 0.24) 1.5px, transparent 0),
+        radial-gradient(rgba(110, 68, 36, 0.1) 2px, transparent 0),
+        linear-gradient(135deg, rgba(255, 245, 230, 0.12) 0%, rgba(92, 54, 26, 0.14) 100%);
+      background-size: 16px 16px, 23px 23px, 31px 31px, 100% 100%;
+      background-position: 0 0, 7px 9px, 13px 4px, 0 0;
       box-shadow:
-        0 10px 22px rgba(40, 23, 11, 0.28),
-        0 2px 5px rgba(40, 23, 11, 0.18),
-        inset 0 0 18px rgba(235, 223, 202, 0.55);
+        inset 0 6px 18px rgba(45, 24, 10, 0.36),
+        inset 0 -4px 12px rgba(45, 24, 10, 0.2);
+    }
+
+    /* Rich Wooden Bulletin Board Frame */
+    .wood-frame {
+      background: linear-gradient(145deg, #8a5e3f 0%, #633e25 50%, #4d2e19 100%);
+      box-shadow:
+        0 18px 36px -10px rgba(56, 31, 15, 0.42),
+        0 4px 10px rgba(56, 31, 15, 0.2),
+        inset 0 2px 3px rgba(255, 235, 215, 0.28);
+      border: 2px solid #3c2211;
+    }
+
+    /* Typewriter Paper Sheet Styling */
+    .typewriter-paper {
+      background-color: #fcfaf4;
+      background-image:
+        linear-gradient(to bottom, transparent 27px, rgba(169, 198, 224, 0.34) 28px),
+        radial-gradient(rgba(92, 68, 46, 0.045) 1px, transparent 0);
+      background-size: 100% 28px, 14px 14px;
+      color: #2b211a;
+      box-shadow:
+        0 8px 20px rgba(43, 25, 12, 0.2),
+        0 2px 5px rgba(43, 25, 12, 0.12),
+        inset 0 0 24px rgba(226, 210, 184, 0.35);
+      border: 1px solid #e7decb;
+    }
+
+    .paper-tint-cream {
+      background-color: #fcfaf4;
+    }
+    .paper-tint-pink {
+      background-color: #fff6fa;
+    }
+    .paper-tint-mint {
+      background-color: #f4fcf8;
+    }
+    .paper-tint-lavender {
+      background-color: #f8f5ff;
+    }
+    .paper-tint-butter {
+      background-color: #fffdf2;
+    }
+
+    /* Carriage Well & Rising Paper Feed */
+    .paper-feed-well {
       position: relative;
-      transition: background-color 0.25s ease;
-    }
-
-    .paper-tint-ivory    { background-color: #fcfaf4; }
-    .paper-tint-blush    { background-color: #fff3f6; }
-    .paper-tint-mint     { background-color: #f2fbf7; }
-    .paper-tint-lavender { background-color: #f7f3fc; }
-    .paper-tint-butter   { background-color: #fffdf0; }
-
-    .paper-perforation::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: repeating-linear-gradient(
-        90deg,
-        transparent,
-        transparent 6px,
-        rgba(165, 146, 118, 0.24) 6px,
-        rgba(165, 146, 118, 0.24) 8px
-      );
-    }
-
-    /* =========================================================
-       BOTTOM SECTION: RISING PAPER & VINTAGE TYPEWRITER
-       ========================================================= */
-    /* Viewport slot directly above the platen roller: clips bottom of sheet so it rises out! */
-    .paper-feed-viewport {
+      height: 235px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
       overflow: hidden;
-      position: relative;
-      padding-top: 26px;
-      margin-bottom: -15px;
-      z-index: 15;
+      padding: 12px 12px 0 12px;
+      background: radial-gradient(ellipse at bottom, rgba(78, 49, 29, 0.12) 0%, transparent 72%);
+      border-radius: 1.25rem 1.25rem 0 0;
     }
 
     .rising-paper-sheet {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
-      transform-origin: bottom center;
+      width: 100%;
+      max-width: 94%;
+      min-height: 215px;
+      transform: translateY(108px);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
       will-change: transform;
+      position: relative;
+      z-index: 10;
     }
 
-    /* Metallic Paper Bail Bar & Rubber Pinch Rollers */
-    .paper-bail-bar {
-      position: absolute;
-      bottom: 24px;
-      left: 7%;
-      right: 7%;
-      height: 5px;
-      background: linear-gradient(180deg, #ede5db 0%, #a39586 55%, #5c5045 100%);
-      border-radius: 9999px;
-      box-shadow: 0 3px 5px rgba(32, 18, 8, 0.38);
-      z-index: 25;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14%;
-    }
-
-    .bail-roller {
-      width: 14px;
-      height: 11px;
-      border-radius: 3px;
-      background: linear-gradient(180deg, #4d413a 0%, #241d19 100%);
-      border: 1px solid #7d6d61;
-      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
-    }
-
-    /* Center Print-Head Ribbon Strike Guide */
-    .ribbon-guide {
-      position: absolute;
-      bottom: 13px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 26px;
-      height: 14px;
-      border-left: 2px solid #c26478;
-      border-right: 2px solid #c26478;
-      border-top: 2px solid rgba(194, 100, 120, 0.45);
-      border-radius: 3px 3px 0 0;
-      z-index: 26;
-      pointer-events: none;
-      transition: transform 0.08s ease, border-color 0.08s ease;
-    }
-
-    .ribbon-guide.striking {
-      transform: translateX(-50%) translateY(-3px) scale(1.08);
-      border-color: #ff7593;
-    }
-
-    /* Animation when user clicks "Add": Paper lifts UPWARD toward the bulletin board! */
-    @keyframes flyUpToBoard {
-      0% {
-        opacity: 1;
-        transform: translateY(var(--current-feed-y, 0px)) scale(1);
-      }
-      45% {
-        opacity: 1;
-        transform: translateY(-110px) scale(0.96) rotate(-1.5deg);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(-270px) scale(0.68) rotate(1.5deg);
-      }
-    }
-
-    .paper-flying-up {
-      animation: flyUpToBoard 0.52s cubic-bezier(0.32, 1.28, 0.58, 1) forwards !important;
-    }
-
-    /* Vintage Brown & Cream Typewriter Chassis */
-    .typewriter-chassis {
-      background: linear-gradient(180deg, #f7f0e6 0%, #e6d7c1 46%, #cfa982 100%);
-      border: 2px solid #7d583c;
+    /* Typewriter Platen Roller & Paper Bail Bar */
+    .platen-roller {
+      background: linear-gradient(180deg, #4b3d35 0%, #241b17 48%, #140f0c 100%);
       box-shadow:
-        0 18px 36px rgba(20, 11, 5, 0.55),
-        inset 0 3px 6px rgba(255, 255, 255, 0.85),
-        inset 0 -6px 12px rgba(92, 60, 36, 0.35);
+        0 5px 10px rgba(0, 0, 0, 0.38),
+        inset 0 2px 3px rgba(255, 255, 255, 0.18);
     }
 
-    .typewriter-platen {
-      background: linear-gradient(180deg, #3d322c 0%, #5c4d44 35%, #29211d 100%);
-      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.42), inset 0 2px 3px rgba(255, 255, 255, 0.22);
+    .paper-bail-rod {
+      background: linear-gradient(180deg, #f3ece4 0%, #b5a698 55%, #7d6f63 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
     }
 
-    .typewriter-key {
-      background: radial-gradient(circle at 35% 35%, #fffdf9, #e5d8c3);
-      border: 2px solid #755842;
-      box-shadow: 0 3px 0 #573f2e, 0 4px 6px rgba(0, 0, 0, 0.22);
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    /* Vintage Cream & Tan Typewriter Chassis (matching reference screenshot) */
+    .typewriter-chassis {
+      background: linear-gradient(180deg, #f5eadb 0%, #ebd9c3 62%, #dec6aa 100%);
+      border: 3px solid #593a24;
+      box-shadow:
+        0 18px 34px -8px rgba(45, 24, 10, 0.45),
+        inset 0 3px 4px rgba(255, 255, 255, 0.8),
+        inset 0 -5px 10px rgba(125, 86, 60, 0.22);
     }
 
-    .typewriter-key:active,
-    .key-pressed {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #573f2e, 0 2px 3px rgba(0, 0, 0, 0.2);
+    .typewriter-keybed {
+      background: linear-gradient(180deg, #d7c4ae 0%, #ccb69c 100%);
+      border: 1.5px solid #b59d82;
+      box-shadow: inset 0 3px 8px rgba(61, 40, 26, 0.16);
     }
 
-    /* =========================================================
-       PASTEL PUSHPINS & PINNED NOTE CARDS
-       ========================================================= */
+    /* Classic Ringed Cream Typewriter Keys */
+    .key-cap {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 38% 32%, #ffffff 0%, #f6ede0 75%, #e3d2bc 100%);
+      border: 2.5px solid #593a24;
+      box-shadow:
+        0 3px 0 #593a24,
+        0 5px 7px rgba(45, 24, 10, 0.24),
+        inset 0 0 0 2px #d7c2a8;
+      font-family: 'Courier Prime', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4e311d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+
+    .key-cap:hover {
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #fdf0b8 85%);
+    }
+
+    .key-cap:active,
+    .key-cap.is-pressed {
+      transform: translateY(2.5px) scale(0.96);
+      box-shadow:
+        0 0.5px 0 #593a24,
+        0 1px 2px rgba(0, 0, 0, 0.25);
+      background: radial-gradient(circle at 40% 40%, #f8c8dc 0%, #f3acc9 100%);
+    }
+
+    .key-cap-wide {
+      min-width: 44px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      font-size: 11px;
+    }
+
+    .key-cap-space {
+      width: 240px;
+      max-width: 68%;
+      height: 30px;
+      border-radius: 9999px;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+    }
+
+    /* Pastel Pushpin */
     .pushpin {
       width: 22px;
       height: 22px;
       border-radius: 9999px;
       position: relative;
       box-shadow:
-        0 5px 8px rgba(35, 20, 10, 0.42),
+        0 4px 6px rgba(38, 20, 8, 0.36),
         inset -3px -3px 5px rgba(0, 0, 0, 0.16),
-        inset 3px 3px 5px rgba(255, 255, 255, 0.8);
-      border: 1.5px solid rgba(90, 62, 43, 0.35);
+        inset 3px 3px 5px rgba(255, 255, 255, 0.72);
       transition: transform 0.18s ease;
     }
 
     .pushpin::after {
-      content: "";
+      content: '';
       position: absolute;
       top: 4px;
       left: 5px;
       width: 6px;
       height: 6px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.85);
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.75);
     }
 
+    .pin-pink { background-color: #f6b6d2; border: 1.5px solid #df8fb2; }
+    .pin-mint { background-color: #b5e7cf; border: 1.5px solid #86c7a8; }
+    .pin-lavender { background-color: #d5c5f7; border: 1.5px solid #ab96db; }
+    .pin-butter { background-color: #fce99f; border: 1.5px solid #dfc56c; }
+    .pin-blue { background-color: #b7dcfb; border: 1.5px solid #88b8e2; }
+
+    /* Pinned Note Card on Cork Board */
     .pinned-note {
-      transition: box-shadow 0.2s ease, transform 0.18s ease;
-      touch-action: none;
+      position: absolute;
+      width: 245px;
+      min-height: 175px;
+      cursor: grab;
       user-select: none;
+      touch-action: none;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
     }
 
     .pinned-note:hover {
       box-shadow:
-        0 16px 30px rgba(36, 20, 9, 0.38),
-        0 4px 8px rgba(36, 20, 9, 0.24);
-      z-index: 35 !important;
+        0 14px 26px rgba(43, 25, 12, 0.28),
+        0 4px 10px rgba(43, 25, 12, 0.16);
+      z-index: 40 !important;
     }
 
-    .pinned-note.dragging {
-      cursor: grabbing !important;
+    .pinned-note.is-dragging {
+      cursor: grabbing;
       transform: scale(1.04) rotate(0deg) !important;
-      box-shadow: 0 24px 44px rgba(25, 14, 6, 0.48);
-      z-index: 50 !important;
+      box-shadow: 0 22px 38px rgba(38, 20, 8, 0.38);
+      z-index: 999 !important;
       transition: none;
     }
 
-    @keyframes pinLand {
+    @keyframes pinPopIn {
       0% {
         opacity: 0;
-        transform: scale(1.18) translateY(26px);
+        transform: scale(0.76) translateY(24px);
       }
       70% {
         opacity: 1;
-        transform: scale(0.97) translateY(-3px);
+        transform: scale(1.03) translateY(-3px);
       }
       100% {
         opacity: 1;
@@ -322,764 +287,767 @@
       }
     }
 
-    .animate-pin-land {
-      animation: pinLand 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .note-pop-in {
+      animation: pinPopIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* =========================================================
-       PIP THE NEWSBOY BUNNY ANIMATIONS
-       ========================================================= */
-    @keyframes earWiggle {
+    /* Blinking Typewriter Cursor */
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .typewriter-caret {
+      display: inline-block;
+      width: 8px;
+      height: 1.05em;
+      background-color: #7d563c;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: caretBlink 0.9s infinite;
+    }
+
+    /* Floppy Bunny Ear Sway & Hop */
+    @keyframes floppyEarSwayLeft {
       0%, 100% { transform: rotate(0deg); }
-      25% { transform: rotate(7deg); }
-      75% { transform: rotate(-6deg); }
+      50% { transform: rotate(4deg); }
     }
 
-    @keyframes bunnyHappyHop {
-      0%, 100% { transform: translateY(0) scale(1); }
-      35% { transform: translateY(-14px) scale(1.05, 0.96); }
-      65% { transform: translateY(2px) scale(0.97, 1.03); }
+    @keyframes floppyEarSwayRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-4deg); }
     }
 
-    @keyframes bunnyBlink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      95% { transform: scaleY(0.1); }
+    @keyframes bunnyHop {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-9px) rotate(-2deg); }
+      70% { transform: translateY(-3px) rotate(1deg); }
     }
 
-    .bunny-mascot:hover .bunny-ear-left,
-    .bunny-mascot.wiggling .bunny-ear-left {
-      transform-origin: 35px 51px;
-      animation: earWiggle 0.5s ease-in-out;
+    .bunny-ear-left {
+      transform-origin: 42px 46px;
+      animation: floppyEarSwayLeft 3.4s ease-in-out infinite;
     }
 
-    .bunny-mascot:hover .bunny-ear-right,
-    .bunny-mascot.wiggling .bunny-ear-right {
-      transform-origin: 89px 51px;
-      animation: earWiggle 0.5s ease-in-out 0.08s;
+    .bunny-ear-right {
+      transform-origin: 88px 46px;
+      animation: floppyEarSwayRight 3.4s ease-in-out infinite 0.3s;
     }
 
-    .bunny-mascot.hopping {
-      animation: bunnyHappyHop 0.55s cubic-bezier(0.28, 0.84, 0.42, 1);
+    .bunny-typing .bunny-ear-left {
+      animation-duration: 0.42s;
     }
 
-    .bunny-eyes {
-      transform-origin: 60px 61px;
-      animation: bunnyBlink 4.8s infinite;
+    .bunny-typing .bunny-ear-right {
+      animation-duration: 0.42s;
     }
 
-    /* Cozy Custom Scrollbar */
+    .bunny-hop {
+      animation: bunnyHop 0.5s ease-out;
+    }
+
+    /* Pastel Swatch Selection Ring */
+    .swatch-btn.active {
+      outline: 2.5px solid #4e311d;
+      outline-offset: 2px;
+      transform: scale(1.12);
+    }
+
+    /* Custom Scrollbars */
     ::-webkit-scrollbar {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #3b2212;
+      background: rgba(125, 86, 60, 0.08);
+      border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb {
-      background: #8c5c3c;
+      background: rgba(125, 86, 60, 0.32);
       border-radius: 9999px;
-      border: 2px solid #3b2212;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #b88354;
     }
   </style>
 </head>
-<body class="p-2 sm:p-4 md:p-6 flex flex-col items-center">
+<body class="min-h-screen flex flex-col">
 
-  <div class="w-full max-w-7xl flex flex-col gap-5 sm:gap-7">
-
-    <!-- =========================================================
-         1. TOP SECTION: WOOD-FRAMED CORK BULLETIN BOARD
-         ========================================================= -->
-    <section aria-label="Cork Bulletin Board"
-      class="w-full wood-frame cork-surface rounded-2xl relative overflow-hidden flex flex-col min-h-[430px] sm:min-h-[480px]">
-
-      <!-- Decorative Brass Corner Brackets -->
-      <span class="brass-corner top-2 left-2 border-t-4 border-l-4 rounded-tl-md" aria-hidden="true"></span>
-      <span class="brass-corner top-2 right-2 border-t-4 border-r-4 rounded-tr-md" aria-hidden="true"></span>
-      <span class="brass-corner bottom-2 left-2 border-b-4 border-l-4 rounded-bl-md" aria-hidden="true"></span>
-      <span class="brass-corner bottom-2 right-2 border-b-4 border-r-4 rounded-br-md" aria-hidden="true"></span>
-
-      <!-- Top Header Plaque Pinned Onto the Bulletin Board -->
-      <header class="w-full px-4 sm:px-8 pt-4 pb-2 flex flex-col lg:flex-row items-center justify-between gap-3 z-20">
-        <!-- Brand Plaque with Newsboy Bunny Assistant Emblem -->
-        <div class="bg-[#fcfaf4] border-2 border-[#734527] rounded-2xl px-4 sm:px-5 py-2.5 shadow-lg flex items-center gap-3.5 relative transform -rotate-1">
-          <!-- Pastel corner pins -->
-          <span class="pushpin bg-[#ffd6e0] !w-4 !h-4 absolute -top-2 -left-2"></span>
-          <span class="pushpin bg-[#d4f4e7] !w-4 !h-4 absolute -top-2 -right-2"></span>
-
-          <!-- Newsboy Bunny Assistant Emblem (wearing pastel-brown tweed newsboy cap + soft floppy ears!) -->
-          <div class="w-12 h-12 rounded-full bg-[#ffd6e0]/75 border border-[#d694a5] flex items-center justify-center shrink-0">
-            <svg viewBox="0 0 110 110" class="w-10 h-10" aria-hidden="true">
-              <!-- Long Drooping Floppy Bunny Ears hanging softly beside cheeks -->
-              <path d="M33 46 C18 52, 13 78, 22 92 C28 98, 36 86, 36 66 Z" fill="#ffffff" stroke="#573b2e" stroke-width="3.2" stroke-linejoin="round" />
-              <path d="M31 53 C22 59, 19 77, 24 86 C28 90, 32 80, 33 66 Z" fill="#ffd6e0" />
-              <path d="M77 46 C92 52, 97 78, 88 92 C82 98, 74 86, 74 66 Z" fill="#ffffff" stroke="#573b2e" stroke-width="3.2" stroke-linejoin="round" />
-              <path d="M79 53 C88 59, 91 77, 86 86 C82 90, 78 80, 77 66 Z" fill="#ffd6e0" />
-
-              <!-- Head -->
-              <ellipse cx="55" cy="65" rx="25" ry="21" fill="#ffffff" stroke="#573b2e" stroke-width="3.2" />
-
-              <!-- Newspaper Boy Hat (Puffy Tweed Crown + Top Button + Visor Brim) -->
-              <path d="M30 47 C28 24, 82 24, 80 47 C71 43, 39 43, 30 47 Z" fill="#b88863" stroke="#573b2e" stroke-width="3.2" stroke-linejoin="round" />
-              <!-- Hat Panel Seam Lines -->
-              <path d="M55 28 C46 33, 43 40, 42 45" fill="none" stroke="#855a3c" stroke-width="2" stroke-linecap="round" />
-              <path d="M55 28 C64 33, 67 40, 68 45" fill="none" stroke="#855a3c" stroke-width="2" stroke-linecap="round" />
-              <!-- Pastel Buttercream Top Hat Button -->
-              <circle cx="55" cy="27" r="3.5" fill="#fff3c4" stroke="#573b2e" stroke-width="2.2" />
-              <!-- Curved Newsboy Hat Brim -->
-              <path d="M32 47 Q55 39 78 47 Q82 52 74 52 Q55 46 36 52 Q28 52 32 47 Z" fill="#8c5c3c" stroke="#573b2e" stroke-width="2.8" stroke-linejoin="round" />
-
-              <!-- Rosy Cheeks -->
-              <ellipse cx="39" cy="69" rx="5" ry="3.2" fill="#ffb8c9" opacity="0.85" />
-              <ellipse cx="71" cy="69" rx="5" ry="3.2" fill="#ffb8c9" opacity="0.85" />
-              <!-- Eyes -->
-              <circle cx="46" cy="62" r="3.1" fill="#472f23" />
-              <circle cx="47" cy="61" r="1.1" fill="#ffffff" />
-              <circle cx="64" cy="62" r="3.1" fill="#472f23" />
-              <circle cx="65" cy="61" r="1.1" fill="#ffffff" />
-              <!-- Nose & Smile -->
-              <path d="M52 68 Q55 66 58 68 Q55 71 52 68 Z" fill="#ff9eb5" />
-              <path d="M50 72 Q55 76 60 72" fill="none" stroke="#573b2e" stroke-width="2.3" stroke-linecap="round" />
-            </svg>
-          </div>
-
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="font-special text-2xl sm:text-3xl tracking-wider text-[#381f0f] leading-none">
-                Newsletter
-              </h1>
-              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#e5d9f2] text-[#473161] font-bold border border-[#bda4db]">
-                PRESS EDITION
-              </span>
-            </div>
-            <p class="text-xs text-[#694833] mt-1">
-              Drag pinned notes to arrange • Click any note to edit
-            </p>
-          </div>
+  <!-- Top Wooden Header Banner with Pip the Newsboy Bunny Emblem -->
+  <header class="w-full px-4 sm:px-6 pt-4 pb-2">
+    <div class="max-w-7xl mx-auto wood-frame rounded-2xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-[#fcfaf4]">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <!-- Mini Newsboy Floppy-Eared Chubby Bunny Emblem -->
+        <div class="w-12 h-12 rounded-2xl bg-[#fcfaf4] border-2 border-[#f8c8dc] flex items-center justify-center shadow-md shrink-0">
+          <svg viewBox="0 0 110 110" class="w-10 h-10" aria-hidden="true">
+            <!-- Long Floppy Bunny Ears Hugging Chubby Cheeks -->
+            <path d="M29 45 C7 54, 5 89, 20 102 C31 109, 41 94, 40 71 C39 57, 35 48, 29 45 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
+            <path d="M28 54 C14 62, 12 87, 21 96 C28 102, 35 91, 34 72 Z" fill="#f9bed6" />
+            <path d="M81 45 C103 54, 105 89, 90 102 C79 109, 69 94, 70 71 C71 57, 75 48, 81 45 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
+            <path d="M82 54 C96 62, 98 87, 89 96 C82 102, 75 91, 76 72 Z" fill="#f9bed6" />
+            <!-- Chubby Squishy Mochi Bunny Head -->
+            <path d="M26 65 C26 48, 39 41, 55 41 C71 41, 84 48, 84 65 C84 82, 73 89, 55 89 C37 89, 26 82, 26 65 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" />
+            <!-- Tall Domed Corduroy Newsboy Cap -->
+            <path d="M30 43 C30 17, 80 17, 80 43 Z" fill="#9e7150" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
+            <path d="M47 20 C43 27, 42 35, 42 39" fill="none" stroke="#4a2e1b" stroke-width="2.4" />
+            <path d="M63 20 C67 27, 68 35, 68 39" fill="none" stroke="#4a2e1b" stroke-width="2.4" />
+            <!-- Top Buttercream Button -->
+            <circle cx="55" cy="15.5" r="5.2" fill="#fcf0b8" stroke="#4a2e1b" stroke-width="3.8" />
+            <!-- Pastel Baby-Blue Hatband & Smooth Curved Brown Brim -->
+            <path d="M31 38.5 Q55 33 79 38.5 L79 42.5 Q55 37 31 42.5 Z" fill="#cbe5fa" stroke="#4a2e1b" stroke-width="2" />
+            <path d="M30 42.5 Q55 37 80 42.5 Q79 49.5 55 47.5 Q31 49.5 30 42.5 Z" fill="#6d472b" stroke="#4a2e1b" stroke-width="3.8" stroke-linejoin="round" />
+            <!-- Sparkly Eyes, Extra Rosy Chubby Cheeks & Cute Smile -->
+            <circle cx="44" cy="60.5" r="3.9" fill="#3b2618" />
+            <circle cx="66" cy="60.5" r="3.9" fill="#3b2618" />
+            <circle cx="42.8" cy="59.1" r="1.45" fill="#ffffff" />
+            <circle cx="64.8" cy="59.1" r="1.45" fill="#ffffff" />
+            <ellipse cx="35" cy="68.5" rx="6.5" ry="4.2" fill="#f7a8c4" />
+            <ellipse cx="75" cy="68.5" rx="6.5" ry="4.2" fill="#f7a8c4" />
+            <ellipse cx="55" cy="65.5" rx="2.8" ry="1.7" fill="#f7a8c4" />
+            <path d="M49 71 Q55 76.5 61 71" fill="none" stroke="#4a2e1b" stroke-width="3.4" stroke-linecap="round" />
+          </svg>
         </div>
 
-        <!-- Bulletin Board Controls & Search Filter -->
-        <div class="flex flex-wrap items-center justify-center gap-2">
-          <!-- Search Notes Input -->
-          <div class="relative">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-typewriter-display text-xl sm:text-2xl tracking-wide text-[#fcfaf4]">Newsletter</h1>
+            <span class="hidden sm:inline-block px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#f8c8dc] text-[#4e311d] shadow-xs">
+              Cozy Edition
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-[#ead8c6]">Type your dispatches &amp; pin them onto your cork bulletin board</p>
+        </div>
+      </div>
+
+      <!-- Header Status & Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Live Save Badge -->
+        <div id="saveStatusBadge" class="px-3 py-1.5 rounded-xl bg-[#fcfaf4]/15 border border-[#fcfaf4]/25 text-xs font-semibold flex items-center gap-1.5">
+          <span id="saveStatusIcon">✅</span>
+          <span id="saveStatusLabel">Saved</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#fcfaf4]/15 hover:bg-[#fcfaf4]/25 border border-[#fcfaf4]/25 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">Sound On</span>
+        </button>
+
+        <!-- Press Pass Account Button -->
+        <button id="accountBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#fdf0b8] hover:bg-[#fce588] text-[#3d281a] border border-[#dfc56c] text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+          <span id="accountBtnIcon">🪪</span>
+          <span id="accountBtnLabel">Sign In / Create Account</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Top Cork Bulletin Board + Bottom Typewriter Desk -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-6 items-center">
+
+    <!-- TOP SECTION: Cork Bulletin Board -->
+    <section class="w-full flex flex-col">
+      <div class="wood-frame rounded-3xl p-3 sm:p-4 flex flex-col">
+        <!-- Cork Board Top Toolbar -->
+        <div class="bg-[#fcfaf4] rounded-2xl px-3.5 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 border border-[#d8c4ae] shadow-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-base">📌</span>
+            <h2 class="font-typewriter-display text-sm sm:text-base text-[#4e311d]">Pinned Bulletin Board</h2>
+            <span id="noteCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#c6ebd9] text-[#2c3e35] text-xs font-bold">
+              0 notes
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Board Size Presets -->
+            <div class="flex items-center gap-1 bg-[#f7f1e7] border border-[#cbb398] rounded-xl p-1" title="Adjust bulletin board height">
+              <button
+                type="button"
+                data-board-size="340"
+                class="board-size-btn px-2 py-0.5 rounded-lg text-[11px] font-bold text-[#6e472b] hover:bg-[#ede0d1] transition cursor-pointer"
+              >
+                Cozy
+              </button>
+              <button
+                type="button"
+                data-board-size="430"
+                class="board-size-btn active px-2 py-0.5 rounded-lg text-[11px] font-bold bg-[#f8c8dc] text-[#3d281a] shadow-2xs transition cursor-pointer"
+              >
+                Medium
+              </button>
+              <button
+                type="button"
+                data-board-size="600"
+                class="board-size-btn px-2 py-0.5 rounded-lg text-[11px] font-bold text-[#6e472b] hover:bg-[#ede0d1] transition cursor-pointer"
+              >
+                Giant
+              </button>
+            </div>
+
+            <!-- Search Pinned Notes -->
             <input
               id="searchNotesInput"
               type="search"
               placeholder="Search notes..."
-              aria-label="Search pinned notes"
-              class="bg-[#fcfaf4] focus:bg-[#fffdf9] text-[#381f0f] placeholder-[#8c725c] border-2 border-[#734527] rounded-xl pl-8 pr-3 py-1.5 text-xs font-bold shadow-md outline-none w-36 sm:w-44 transition focus:w-48"
+              class="px-3 py-1.5 rounded-xl bg-[#f7f1e7] border border-[#cbb398] text-xs text-[#2b211a] placeholder-[#9e8772] focus:outline-none focus:border-[#7d563c] w-32 sm:w-40"
             />
-            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none">🔍</span>
-          </div>
-
-          <button id="soundToggleBtn" type="button"
-            class="bg-[#fcfaf4] hover:bg-[#fff3c4] text-[#472c1a] border-2 border-[#734527] rounded-xl px-3.5 py-2 text-xs font-bold shadow-md flex items-center gap-1.5 transition cursor-pointer"
-            title="Toggle typewriter key clacks and carriage bell">
-            <span id="soundIcon">🔊</span>
-            <span id="soundLabel">Sound: ON</span>
-          </button>
-
-          <button id="tidyBoardBtn" type="button"
-            class="bg-[#d4f4e7] hover:bg-[#bcebd8] text-[#244737] border-2 border-[#54826d] rounded-xl px-3.5 py-2 text-xs font-bold shadow-md flex items-center gap-1.5 transition cursor-pointer"
-            title="Line up all pinned notes neatly">
-            <span>✨</span>
-            <span>Tidy Board</span>
-          </button>
-
-          <button id="installAppBtn" type="button"
-            class="bg-[#fff3c4] hover:bg-[#ffe999] text-[#574219] border-2 border-[#a88943] rounded-xl px-3.5 py-2 text-xs font-bold shadow-md flex items-center gap-1.5 transition cursor-pointer"
-            title="Install Newsletter as a standalone app on your device">
-            <span>📲</span>
-            <span>Install App</span>
-          </button>
-
-          <div class="bg-[#ffd6e0] text-[#572734] border-2 border-[#b57485] rounded-xl px-3.5 py-2 text-xs font-bold shadow-md flex items-center gap-1.5">
-            <span>📌</span>
-            <span id="noteCountLabel">0 Notes</span>
-          </div>
-
-          <!-- Live Save Status Indicator -->
-          <div id="saveStatusBadge"
-            class="bg-[#e5d9f2] text-[#432b5e] border-2 border-[#9d83bf] rounded-xl px-3.5 py-2 text-xs font-bold shadow-md flex items-center gap-1.5 transition"
-            title="Your pinned notes and board positions are saved automatically">
-            <span id="saveStatusIcon">☁️</span>
-            <span id="saveStatusLabel">Connecting...</span>
-          </div>
-        </div>
-      </header>
-
-      <!-- Pinned Notes Canvas Area -->
-      <main id="bulletinBoardArea" class="relative w-full flex-1 p-4 sm:p-6 overflow-hidden">
-        <!-- Empty State (Shown when all notes are removed or no search matches) -->
-        <div id="emptyBoardState" class="hidden w-full h-full min-h-[280px] flex flex-col items-center justify-center text-center p-4">
-          <div class="bg-[#fcfaf4]/95 border-2 border-dashed border-[#7d4e2d] rounded-3xl p-6 max-w-md shadow-lg">
-            <div class="text-4xl mb-2">🐰📰</div>
-            <h2 id="emptyStateTitle" class="font-special text-xl text-[#3b2212] mb-1.5">Your cork board is clear!</h2>
-            <p id="emptyStateSubtitle" class="text-xs sm:text-sm text-[#694833] mb-4">
-              Type a note in the typewriter below and watch the paper rise up—then click <strong>Add</strong> to pin it here.
-            </p>
-            <button id="restoreSamplesBtn" type="button"
-              class="bg-[#e5d9f2] hover:bg-[#d7c4eb] text-[#432b5e] border border-[#9d83bf] rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer">
-              Restore Welcome Notes
+            <!-- Tidy Board Button -->
+            <button
+              id="tidyBoardBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-[#dfd3f8] hover:bg-[#d0bff5] text-[#3a2c54] border border-[#b39ee0] text-xs font-bold transition cursor-pointer"
+            >
+              ✨ Tidy Board
             </button>
           </div>
         </div>
 
-        <!-- Container for Pinned Typewriter Notes -->
-        <div id="notesContainer" class="relative w-full h-full min-h-[340px]"></div>
-      </main>
+        <!-- Draggable Cork Surface Canvas -->
+        <div id="corkBoard" style="height: 430px;" class="cork-surface relative w-full rounded-2xl overflow-hidden border-2 border-[#593a24] transition-[height] duration-150">
+          <!-- Empty State Message -->
+          <div id="emptyBoardState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-6 pointer-events-none">
+            <div class="bg-[#fcfaf4]/92 border-2 border-[#7d563c] rounded-2xl px-6 py-4 shadow-md max-w-xs">
+              <p class="text-2xl mb-1">🐰📌</p>
+              <p class="font-typewriter-display text-sm text-[#4e311d]">Your cork board is ready!</p>
+              <p class="font-typewriter text-xs text-[#6e472b] mt-1">Type a dispatch below and click Add to pin it here.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Drag-to-Resize Wooden Handle -->
+        <div
+          id="boardResizeHandle"
+          role="separator"
+          aria-orientation="horizontal"
+          title="Drag up or down to resize the cork board"
+          class="mt-2 py-1 rounded-xl bg-[#fcfaf4]/15 hover:bg-[#fcfaf4]/25 active:bg-[#f8c8dc]/35 flex items-center justify-center gap-2 cursor-ns-resize select-none touch-none transition"
+        >
+          <span class="w-8 h-1 rounded-full bg-[#f8c8dc]/80"></span>
+          <span class="font-typewriter text-[10px] font-bold tracking-wider uppercase text-[#f3eae0]">↕ Drag to resize board</span>
+          <span class="w-8 h-1 rounded-full bg-[#f8c8dc]/80"></span>
+        </div>
+      </div>
     </section>
 
-    <!-- =========================================================
-         2. BOTTOM SECTION: TYPEWRITER DESK WITH RISING PAPER
-         ========================================================= -->
-    <section aria-label="Typewriter Desk Station" class="w-full max-w-3xl mx-auto px-2 sm:px-6 pb-6 flex flex-col items-center relative">
+    <!-- BOTTOM SECTION: Pip the Newsboy Bunny & Classic Cream Typewriter -->
+    <section class="w-full max-w-3xl flex flex-col items-center pb-8">
 
-      <!-- Helper Banner Guiding the Eye Between Typewriter and Board -->
-      <div class="mb-1 bg-[#fcfaf4]/95 border border-[#875533] text-[#472c1a] px-4 py-1 rounded-full text-xs font-bold shadow flex items-center gap-2">
-        <span>⬆️</span>
-        <span>Type below — paper rises from the roller, then pins onto your board above!</span>
-      </div>
-
-      <!-- Paper Slot Viewport: Clips bottom edge so the sheet physically rises out of the roller -->
-      <div id="paperFeedViewport" class="paper-feed-viewport w-full max-w-xl px-4 sm:px-8">
-
-        <!-- Live Rising Typewriter Paper Sheet -->
-        <div id="risingPaperSheet"
-          class="typewriter-paper paper-perforation paper-tint-ivory rising-paper-sheet rounded-t-xl px-5 sm:px-7 pt-5 pb-12 h-[320px] flex flex-col justify-start cursor-text shadow-2xl">
-
-          <!-- Paper Header Row -->
-          <div class="flex items-center justify-between border-b border-dashed border-[#cbbba0] pb-2 mb-2.5 text-xs text-[#7a614a] shrink-0">
-            <div class="flex items-center gap-2">
-              <span id="previewPinDot" class="pushpin bg-[#ffd6e0] !w-4 !h-4 inline-block"></span>
-              <span class="uppercase tracking-widest font-bold">FRESH SHEET</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span id="liveDateDisplay"></span>
-              <span id="liveStampBadge" class="px-2 py-0.5 rounded-full bg-[#ffd6e0]/75 text-[#572734] font-bold">
-                🐰 Press Stamp
-              </span>
-            </div>
-          </div>
-
-          <!-- Optional Note Title Input -->
-          <input
-            id="noteTitleInput"
-            type="text"
-            maxlength="60"
-            placeholder="Headline (optional)..."
-            class="w-full bg-transparent border-none outline-none font-special text-lg sm:text-xl text-[#2d211b] placeholder-[#a89882] mb-1.5 tracking-wide shrink-0"
-          />
-
-          <!-- Main Note Body Textarea -->
-          <textarea
-            id="noteBodyInput"
-            rows="6"
-            placeholder="Extra! Extra! Start typing here and watch this paper feed upward out of the typewriter..."
-            class="w-full flex-1 bg-transparent border-none outline-none resize-none font-typewriter text-sm sm:text-base leading-[24px] text-[#2d211b] placeholder-[#9c8c76]"
-          ></textarea>
-
-          <!-- Paper Footer Metadata -->
-          <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-dotted border-[#d6c7b0] text-[11px] text-[#876e57] shrink-0">
-            <span id="charCounter">0 chars • Line 1</span>
-            <span class="italic">Tip: Ctrl+Enter to Add</span>
-          </div>
-        </div>
-
-        <!-- Metallic Paper Guide Bail Bar & Rubber Pinch Rollers -->
-        <div class="paper-bail-bar" aria-hidden="true">
-          <span class="bail-roller"></span>
-          <span class="bail-roller"></span>
-          <span class="bail-roller"></span>
-        </div>
-
-        <!-- Ribbon Strike / Print-Head Alignment Guide -->
-        <div id="ribbonGuide" class="ribbon-guide" aria-hidden="true"></div>
-      </div>
-
-      <!-- Vintage Brown & Cream Typewriter Body + Pip the Newsboy Bunny Mascot -->
-      <div class="w-full max-w-2xl relative z-20">
-
-        <!-- Pip the Cozy Newsboy Bunny Mascot Sitting on the Right Side of the Typewriter -->
-        <div id="bunnyMascot"
-          class="bunny-mascot absolute -top-24 right-0 sm:right-2 w-28 h-28 sm:w-32 sm:h-32 z-30 cursor-pointer select-none"
-          title="Click Pip the Newsboy Bunny for a cozy press tip!">
-          <!-- Bunny Speech Bubble -->
-          <div id="bunnySpeech"
-            class="hidden sm:block absolute -top-8 -left-32 bg-[#fcfaf4] border-2 border-[#734527] rounded-2xl px-3 py-1 text-[11px] font-bold text-[#472c1a] shadow-md whitespace-nowrap">
+      <!-- Rising Typewriter Paper Feed Well + Pip Perched on Right Carriage -->
+      <div class="w-full relative pt-6">
+        <!-- Pip's Speech Bubble Floating Right Above Pip -->
+        <div class="absolute right-2 sm:right-6 top-16 z-30 max-w-[235px] sm:max-w-[265px] bg-[#fcfaf4] border-2 border-[#593a24] rounded-2xl px-3.5 py-2 shadow-md">
+          <p id="bunnySpeech" class="font-typewriter text-[11px] sm:text-xs font-bold text-[#4e311d] leading-snug">
             Extra! Extra! Ready to type! 📰
-            <div class="w-2.5 h-2.5 bg-[#fcfaf4] border-r-2 border-b-2 border-[#734527] transform rotate-45 absolute -bottom-1.5 right-6"></div>
-          </div>
-
-          <svg viewBox="0 0 124 128" class="w-full h-full drop-shadow-md">
-            <!-- Long Soft Floppy Left Ear drooping gracefully past the newsboy cap -->
-            <g class="bunny-ear-left">
-              <path d="M35 50 C17 57, 12 87, 22 103 C28 110, 38 96, 38 72 Z" fill="#fffdf9" stroke="#573b2e" stroke-width="3.2" stroke-linejoin="round" />
-              <path d="M33 58 C22 65, 19 86, 25 96 C29 101, 34 89, 35 72 Z" fill="#ffd6e0" />
-            </g>
-
-            <!-- Long Soft Floppy Right Ear drooping gracefully past the newsboy cap -->
-            <g class="bunny-ear-right">
-              <path d="M89 50 C107 57, 112 87, 102 103 C96 110, 86 96, 86 72 Z" fill="#fffdf9" stroke="#573b2e" stroke-width="3.2" stroke-linejoin="round" />
-              <path d="M91 58 C102 65, 105 86, 99 96 C95 101, 90 89, 89 72 Z" fill="#ffd6e0" />
-            </g>
-
-            <!-- Bunny Body -->
-            <ellipse cx="62" cy="100" rx="25" ry="20" fill="#fffdf9" stroke="#573b2e" stroke-width="3.2" />
-
-            <!-- Pastel Mint Collar & Little Bowtie -->
-            <path d="M44 85 Q62 93 80 85 L77 92 Q62 99 47 92 Z" fill="#d4f4e7" stroke="#573b2e" stroke-width="2.5" />
-            <polygon points="62,91 54,87 54,95" fill="#ffd6e0" stroke="#573b2e" stroke-width="1.8" stroke-linejoin="round" />
-            <polygon points="62,91 70,87 70,95" fill="#ffd6e0" stroke="#573b2e" stroke-width="1.8" stroke-linejoin="round" />
-            <circle cx="62" cy="91" r="2.3" fill="#fff3c4" stroke="#573b2e" stroke-width="1.6" />
-
-            <!-- Bunny Head -->
-            <ellipse cx="62" cy="68" rx="27" ry="22" fill="#fffdf9" stroke="#573b2e" stroke-width="3.2" />
-
-            <!-- Corduroy / Tweed Newspaper Boy Hat (Newsboy Cap) -->
-            <g class="newsboy-hat">
-              <!-- Puffy 8-Panel Crown -->
-              <path d="M33 50 C29 22, 95 22, 91 50 C80 45, 44 45, 33 50 Z" fill="#b88863" stroke="#573b2e" stroke-width="3.2" stroke-linejoin="round" />
-              <!-- Subtle Tweed Stitching Seams -->
-              <path d="M62 28 C50 33, 46 42, 45 48" fill="none" stroke="#855a3c" stroke-width="2" stroke-linecap="round" />
-              <path d="M62 28 C74 33, 78 42, 79 48" fill="none" stroke="#855a3c" stroke-width="2" stroke-linecap="round" />
-              <path d="M62 28 L62 47" fill="none" stroke="#855a3c" stroke-width="1.8" stroke-linecap="round" />
-              <!-- Pastel Buttercream Covered Button on Crown -->
-              <circle cx="62" cy="27" r="4" fill="#fff3c4" stroke="#573b2e" stroke-width="2.3" />
-              <!-- Curved Newsboy Visor Brim -->
-              <path d="M34 50 Q62 40 90 50 Q94 56 85 56 Q62 48 39 56 Q30 56 34 50 Z" fill="#8c5c3c" stroke="#573b2e" stroke-width="2.9" stroke-linejoin="round" />
-              <!-- Pastel Sky Blue Hatband Accent -->
-              <path d="M36 48.5 Q62 42.5 88 48.5" fill="none" stroke="#d6efff" stroke-width="2.4" stroke-linecap="round" />
-            </g>
-
-            <!-- Pastel Pink Cheeks -->
-            <ellipse cx="44" cy="72" rx="5.5" ry="3.5" fill="#ffb8c9" opacity="0.85" />
-            <ellipse cx="80" cy="72" rx="5.5" ry="3.5" fill="#ffb8c9" opacity="0.85" />
-
-            <!-- Eyes (with gentle blink animation) -->
-            <g class="bunny-eyes">
-              <circle cx="51" cy="65" r="3.4" fill="#472f23" />
-              <circle cx="52" cy="63.8" r="1.2" fill="#ffffff" />
-              <circle cx="73" cy="65" r="3.4" fill="#472f23" />
-              <circle cx="74" cy="63.8" r="1.2" fill="#ffffff" />
-            </g>
-
-            <!-- Nose & Smile -->
-            <path d="M59 70 Q62 68 65 70 Q62 73.5 59 70 Z" fill="#ff9eb5" />
-            <path d="M57 74 Q62 78 67 74" fill="none" stroke="#573b2e" stroke-width="2.5" stroke-linecap="round" />
-
-            <!-- Little Paws Resting on the Typewriter Carriage -->
-            <ellipse cx="47" cy="102" rx="7" ry="5" fill="#fffdf9" stroke="#573b2e" stroke-width="2.5" />
-            <ellipse cx="77" cy="102" rx="7" ry="5" fill="#fffdf9" stroke="#573b2e" stroke-width="2.5" />
-          </svg>
+          </p>
+          <div class="w-2.5 h-2.5 bg-[#fcfaf4] border-r-2 border-b-2 border-[#593a24] rotate-45 absolute -bottom-1.5 right-10"></div>
         </div>
 
-        <!-- Typewriter Platen Roller Cylinder -->
-        <div id="typewriterCarriage" class="w-[92%] mx-auto h-7 typewriter-platen rounded-full flex items-center justify-between px-3 relative transition-transform duration-100">
-          <!-- Left Carriage Return Lever -->
-          <div class="w-5 h-9 bg-[#694127] border-2 border-[#381f0f] rounded-md -ml-5 shadow flex items-center justify-center">
-            <div class="w-2 h-2 rounded-full bg-[#ffd6e0]"></div>
-          </div>
-          <!-- Roller Paper Slot Line -->
-          <div class="w-full h-[3px] bg-[#17110e] border-b border-white/20 mx-2 rounded-full"></div>
-          <!-- Right Platen Knob -->
-          <div class="w-5 h-9 bg-[#694127] border-2 border-[#381f0f] rounded-md -mr-5 shadow flex items-center justify-center">
-            <div class="w-2 h-2 rounded-full bg-[#d4f4e7]"></div>
-          </div>
-        </div>
-
-        <!-- Main Typewriter Body -->
-        <div class="typewriter-chassis rounded-3xl px-4 sm:px-6 pt-4 pb-5 -mt-2">
-          <!-- Decorative Ribbon Spools & Vintage Nameplate -->
-          <div class="flex items-center justify-between mb-3 px-2">
-            <div class="hidden sm:flex items-center gap-1.5">
-              <div class="w-6 h-6 rounded-full bg-[#573b2e] border-2 border-[#d4c0a5] flex items-center justify-center">
-                <div class="w-2 h-2 rounded-full bg-[#ffd6e0]"></div>
-              </div>
-              <span class="text-[10px] uppercase tracking-widest text-[#6b4d36] font-bold">Spool L</span>
-            </div>
-
-            <div class="mx-auto bg-[#573b2e] text-[#fcfaf4] px-4 py-1 rounded-full border border-[#d9b88f] shadow-inner flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-[#ffd6e0]"></span>
-              <span class="font-special text-xs tracking-[0.2em] uppercase">Newsletter Deluxe</span>
-              <span class="w-2 h-2 rounded-full bg-[#d4f4e7]"></span>
-            </div>
-
-            <div class="hidden sm:flex items-center gap-1.5">
-              <span class="text-[10px] uppercase tracking-widest text-[#6b4d36] font-bold">Spool R</span>
-              <div class="w-6 h-6 rounded-full bg-[#573b2e] border-2 border-[#d4c0a5] flex items-center justify-center">
-                <div class="w-2 h-2 rounded-full bg-[#d4f4e7]"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Full Interactive Vintage Typewriter Keyboard (All Numbers, Letters, Backspace, Return & Spacebar) -->
-          <div id="decorativeKeyRow" class="flex flex-col items-center gap-1.5 mb-4 py-2 px-1.5 sm:px-3 bg-[#3d2618]/15 rounded-2xl border border-[#b89774]/60 shadow-inner select-none" aria-label="Interactive Typewriter Keys">
-            <!-- Number Row -->
-            <div class="flex justify-center gap-1 sm:gap-1.5 w-full">
-              <button type="button" data-key="1" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">1</button>
-              <button type="button" data-key="2" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">2</button>
-              <button type="button" data-key="3" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">3</button>
-              <button type="button" data-key="4" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">4</button>
-              <button type="button" data-key="5" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">5</button>
-              <button type="button" data-key="6" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">6</button>
-              <button type="button" data-key="7" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">7</button>
-              <button type="button" data-key="8" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">8</button>
-              <button type="button" data-key="9" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">9</button>
-              <button type="button" data-key="0" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">0</button>
-            </div>
-
-            <!-- Top Letter Row: Q - P -->
-            <div class="flex justify-center gap-1 sm:gap-1.5 w-full">
-              <button type="button" data-key="Q" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">Q</button>
-              <button type="button" data-key="W" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">W</button>
-              <button type="button" data-key="E" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">E</button>
-              <button type="button" data-key="R" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">R</button>
-              <button type="button" data-key="T" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">T</button>
-              <button type="button" data-key="Y" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">Y</button>
-              <button type="button" data-key="U" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">U</button>
-              <button type="button" data-key="I" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">I</button>
-              <button type="button" data-key="O" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">O</button>
-              <button type="button" data-key="P" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">P</button>
-            </div>
-
-            <!-- Home Letter Row: A - L + Backspace -->
-            <div class="flex justify-center gap-1 sm:gap-1.5 w-full">
-              <button type="button" data-key="A" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">A</button>
-              <button type="button" data-key="S" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">S</button>
-              <button type="button" data-key="D" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">D</button>
-              <button type="button" data-key="F" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">F</button>
-              <button type="button" data-key="G" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">G</button>
-              <button type="button" data-key="H" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">H</button>
-              <button type="button" data-key="J" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">J</button>
-              <button type="button" data-key="K" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">K</button>
-              <button type="button" data-key="L" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">L</button>
-              <button type="button" data-key="BACKSPACE" title="Backspace" class="typewriter-key px-2 h-6 sm:h-8 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold text-[#7d3648] bg-[#ffd6e0] cursor-pointer">⌫</button>
-            </div>
-
-            <!-- Bottom Letter Row: Z - M + Punctuation + Return -->
-            <div class="flex justify-center gap-1 sm:gap-1.5 w-full">
-              <button type="button" data-key="Z" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">Z</button>
-              <button type="button" data-key="X" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">X</button>
-              <button type="button" data-key="C" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">C</button>
-              <button type="button" data-key="V" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">V</button>
-              <button type="button" data-key="B" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">B</button>
-              <button type="button" data-key="N" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">N</button>
-              <button type="button" data-key="M" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">M</button>
-              <button type="button" data-key="," class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">,</button>
-              <button type="button" data-key="." class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">.</button>
-              <button type="button" data-key="!" class="typewriter-key w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#472f23] cursor-pointer">!</button>
-              <button type="button" data-key="ENTER" title="Carriage Return (New Line)" class="typewriter-key px-2.5 h-6 sm:h-8 rounded-full flex items-center justify-center text-[10px] font-bold text-[#244737] bg-[#d4f4e7] cursor-pointer">RET</button>
-            </div>
-
-            <!-- Pastel Spacebar Row -->
-            <div class="flex justify-center w-full pt-0.5">
-              <button type="button" data-key=" " aria-label="Spacebar" class="typewriter-key w-44 sm:w-64 h-6 sm:h-7 rounded-full flex items-center justify-center text-[10px] tracking-[0.25em] uppercase font-bold text-[#6b4d36] cursor-pointer">
-                SPACE
-              </button>
-            </div>
-          </div>
-
-          <!-- Typewriter Control Deck: Pastel Pushpin Picker + Paper Tint + Bunny Stamp + ADD Button -->
-          <div class="bg-[#fcfaf4]/95 border border-[#bda486] rounded-2xl p-3 flex flex-col gap-3 shadow-inner">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <!-- Pastel Pushpin Color Selector -->
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-[#573b2e]">Pin:</span>
-                <div id="pinColorPicker" class="flex items-center gap-2" role="radiogroup" aria-label="Choose pastel pushpin color">
-                  <button type="button" data-pin="pink" aria-label="Blush Pink Pin"
-                    class="pin-choice pushpin bg-[#ffd6e0] cursor-pointer ring-2 ring-offset-2 ring-[#573b2e] scale-110"></button>
-                  <button type="button" data-pin="mint" aria-label="Pastel Mint Pin"
-                    class="pin-choice pushpin bg-[#d4f4e7] cursor-pointer hover:scale-105"></button>
-                  <button type="button" data-pin="lavender" aria-label="Soft Lavender Pin"
-                    class="pin-choice pushpin bg-[#e5d9f2] cursor-pointer hover:scale-105"></button>
-                  <button type="button" data-pin="butter" aria-label="Buttercream Yellow Pin"
-                    class="pin-choice pushpin bg-[#fff3c4] cursor-pointer hover:scale-105"></button>
-                  <button type="button" data-pin="sky" aria-label="Baby Blue Pin"
-                    class="pin-choice pushpin bg-[#d6efff] cursor-pointer hover:scale-105"></button>
+        <!-- Rising Sheet of Typewriter Paper (Direct Typing Right on the Paper!) -->
+        <div class="w-full paper-feed-well !h-[260px]">
+          <div id="activePaperSheet" class="rising-paper-sheet typewriter-paper paper-tint-cream rounded-t-2xl p-4 sm:p-6 flex flex-col justify-between !max-w-[88%]">
+            <div>
+              <!-- Sheet Top Header Row -->
+              <div class="flex items-center justify-between border-b border-dashed border-[#cbb398] pb-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span id="livePinDot" class="w-3.5 h-3.5 rounded-full pushpin pin-pink inline-block"></span>
+                  <span class="font-typewriter text-xs font-bold uppercase tracking-widest text-[#6e472b]">FRESH SHEET</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <span id="livePaperDate" class="font-typewriter text-xs text-[#6e472b]">Today</span>
+                  <span id="liveStampBadge" class="px-2.5 py-0.5 rounded-full bg-[#f8c8dc]/75 border border-[#e3a3be] font-typewriter text-[11px] font-bold text-[#5e2a40]">
+                    🐰 Press Stamp
+                  </span>
                 </div>
               </div>
 
-              <!-- Pastel Paper Sheet Tint Selector -->
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-[#573b2e]">Paper:</span>
-                <div id="paperTintPicker" class="flex items-center gap-1.5" role="radiogroup" aria-label="Choose typewriter paper tint">
-                  <button type="button" data-tint="ivory" title="Classic Ivory Paper"
-                    class="tint-choice w-5 h-5 rounded-full bg-[#fcfaf4] border border-[#8c725c] cursor-pointer ring-2 ring-offset-1 ring-[#573b2e]"></button>
-                  <button type="button" data-tint="blush" title="Pastel Blush Paper"
-                    class="tint-choice w-5 h-5 rounded-full bg-[#ffe3ea] border border-[#b57485] cursor-pointer hover:scale-105"></button>
-                  <button type="button" data-tint="mint" title="Pastel Mint Paper"
-                    class="tint-choice w-5 h-5 rounded-full bg-[#dcf7ec] border border-[#54826d] cursor-pointer hover:scale-105"></button>
-                  <button type="button" data-tint="lavender" title="Pastel Lavender Paper"
-                    class="tint-choice w-5 h-5 rounded-full bg-[#ece2f7] border border-[#876ca6] cursor-pointer hover:scale-105"></button>
-                  <button type="button" data-tint="butter" title="Pastel Buttercream Paper"
-                    class="tint-choice w-5 h-5 rounded-full bg-[#fff6d1] border border-[#a8924c] cursor-pointer hover:scale-105"></button>
-                </div>
-              </div>
+              <!-- Direct Editable Headline on Paper -->
+              <input
+                id="titleInput"
+                type="text"
+                maxlength="48"
+                placeholder="Headline (optional)..."
+                class="w-full bg-transparent border-none focus:outline-none font-typewriter-display text-lg sm:text-xl text-[#4e311d] placeholder-[#9e8772] mb-1.5"
+              />
 
-              <!-- Optional Newsboy Bunny Stamp Toggle -->
-              <button id="stampToggleBtn" type="button"
-                class="bg-[#ffd6e0]/70 hover:bg-[#ffd6e0] text-[#572734] border border-[#c78798] rounded-xl px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
-                title="Toggle cute newsboy bunny stamp on your note">
-                <span id="stampToggleIcon">🐰</span>
-                <span id="stampToggleLabel">Press Stamp: ON</span>
-              </button>
+              <!-- Direct Editable Message on Paper -->
+              <textarea
+                id="bodyInput"
+                rows="4"
+                maxlength="360"
+                placeholder="Extra! Extra! Start typing here and watch the paper feed upward out of the typewriter..."
+                class="w-full bg-transparent border-none focus:outline-none font-typewriter text-sm sm:text-base text-[#3d281a] placeholder-[#9e8772] resize-none leading-relaxed"
+              ></textarea>
             </div>
 
-            <!-- Bottom Row: Clear & Add Buttons -->
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-[#dfd2bc]">
-              <span class="text-[11px] text-[#785942] hidden sm:inline">
-                Pip says: <em>"Click Add to pin your edition!"</em>
-              </span>
-              <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                <button id="clearDraftBtn" type="button"
-                  class="px-3.5 py-2 rounded-xl text-xs font-bold text-[#785942] hover:bg-[#efe4d4] border border-transparent hover:border-[#cbb59b] transition cursor-pointer">
-                  Clear
-                </button>
-                <button id="addNoteBtn" type="button"
-                  class="flex-1 sm:flex-initial bg-[#ffd6e0] hover:bg-[#ffc2d1] active:translate-y-0.5 text-[#4a202b] font-special text-base tracking-wider px-6 py-2.5 rounded-xl border-2 border-[#8c4f5f] shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
-                  <span>📌</span>
-                  <span>Add</span>
-                </button>
+            <!-- Paper Bail Guide Bar Visual -->
+            <div class="pt-2">
+              <div class="paper-bail-rod h-1.5 w-full rounded-full flex items-center justify-around px-6 opacity-85">
+                <span class="w-3 h-2.5 rounded-xs bg-[#4e311d]"></span>
+                <span class="w-3 h-2.5 rounded-xs bg-[#4e311d]"></span>
+                <span class="w-3 h-2.5 rounded-xs bg-[#4e311d]"></span>
               </div>
+              <div class="flex justify-between items-center mt-1.5 text-[10px] font-typewriter text-[#9e8772]">
+                <span id="liveCharCount">0 chars</span>
+                <span>Ctrl/Cmd + Enter to pin</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Platen Carriage Bar with End Knobs & Pip Perched on Right -->
+        <div class="relative z-20 mx-2 sm:mx-4 -mb-3 flex items-center">
+          <!-- Left Carriage Knob -->
+          <div class="w-5 h-11 rounded-md bg-[#6b4428] border-2 border-[#3d2211] shadow-md flex flex-col justify-between items-center py-1.5 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-[#f8c8dc]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#3d2211]"></span>
+          </div>
+          <!-- Dark Rubber Platen Roller -->
+          <div class="platen-roller h-8 flex-1 rounded-sm border-y-2 border-[#3d2211] flex items-center justify-center px-4">
+            <div class="w-full h-0.5 bg-[#6e5a4f]/50 rounded-full"></div>
+          </div>
+          <!-- Right Carriage Knob -->
+          <div class="w-5 h-11 rounded-md bg-[#6b4428] border-2 border-[#3d2211] shadow-md flex flex-col justify-between items-center py-1.5 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-[#c6ebd9]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#3d2211]"></span>
+          </div>
+
+          <!-- Pip the Newsboy Bunny Perched on Right Side of Carriage -->
+          <button id="bunnyMascot" type="button" title="Click Pip for a cheer!" class="absolute right-4 sm:right-7 -top-[78px] z-30 focus:outline-none cursor-pointer group">
+            <svg viewBox="0 0 140 140" class="w-26 h-26 sm:w-28 sm:h-28 drop-shadow-md transition-transform group-hover:scale-105" aria-label="Pip the Chubby Newsboy Bunny">
+              <!-- Stubby Chubby Little Bunny Feet at Bottom -->
+              <ellipse cx="47" cy="127" rx="11" ry="6.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" />
+              <ellipse cx="93" cy="127" rx="11" ry="6.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" />
+              <!-- Extra Plump Chubby Mochi Bunny Tummy -->
+              <ellipse cx="70" cy="105" rx="33" ry="26" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5" />
+              <!-- Soft Pastel Blush Patch on Chubby Tummy -->
+              <ellipse cx="70" cy="108" rx="17" ry="12" fill="#fff4f8" />
+              <!-- Pastel Mint Collar Band & Center Pink/Brown Bowtie -->
+              <path d="M43 83 Q70 92 97 83 L94 92 Q70 100 46 92 Z" fill="#cbe9dc" stroke="#4a2e1b" stroke-width="3.8" stroke-linejoin="round" />
+              <polygon points="60,88 69,92.5 60,97" fill="#f9bed6" stroke="#4a2e1b" stroke-width="2.2" stroke-linejoin="round" />
+              <polygon points="80,88 71,92.5 80,97" fill="#f9bed6" stroke="#4a2e1b" stroke-width="2.2" stroke-linejoin="round" />
+              <rect x="67.5" y="89.5" width="5" height="5.5" rx="1.5" fill="#9e7150" stroke="#4a2e1b" stroke-width="2" />
+              <!-- Squishy Round Chubby Paws Resting on Belly -->
+              <ellipse cx="52" cy="106" rx="10.5" ry="8.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.4" />
+              <ellipse cx="88" cy="106" rx="10.5" ry="8.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.4" />
+              <!-- Left Long Floppy Ear Hugging Chubby Cheek -->
+              <g class="bunny-ear-left">
+                <path d="M38 46 C10 56, 6 97, 22 116 C34 125, 45 109, 44 84 C44 67, 42 52, 38 46 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5" stroke-linejoin="round" />
+                <path d="M35 56 C18 65, 14 96, 25 109 C33 115, 39 104, 39 85 Z" fill="#f9bed6" />
+              </g>
+              <!-- Right Long Floppy Ear Hugging Chubby Cheek -->
+              <g class="bunny-ear-right">
+                <path d="M102 46 C130 56, 134 97, 118 116 C106 125, 95 109, 96 84 C96 67, 98 52, 102 46 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5" stroke-linejoin="round" />
+                <path d="M105 56 C122 65, 126 96, 115 109 C107 115, 101 104, 101 85 Z" fill="#f9bed6" />
+              </g>
+              <!-- Chubby Squishy Mochi Bunny Head -->
+              <path d="M35 64 C35 45, 50 38, 70 38 C90 38, 105 45, 105 64 C105 83, 92 90, 70 90 C48 90, 35 83, 35 64 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5" />
+              <!-- Tall Domed Corduroy Newsboy Cap -->
+              <path d="M40 42.5 C40 14, 100 14, 100 42.5 Z" fill="#9e7150" stroke="#4a2e1b" stroke-width="5" stroke-linejoin="round" />
+              <path d="M60 17 C55 25, 54 33, 54 38.5" fill="none" stroke="#4a2e1b" stroke-width="2.6" />
+              <path d="M80 17 C85 25, 86 33, 86 38.5" fill="none" stroke="#4a2e1b" stroke-width="2.6" />
+              <circle cx="70" cy="12" r="5.8" fill="#fcf0b8" stroke="#4a2e1b" stroke-width="4.2" />
+              <path d="M41 37.5 Q70 32 99 37.5 L99 42 Q70 36.5 41 42 Z" fill="#cbe5fa" stroke="#4a2e1b" stroke-width="2.4" />
+              <path d="M40 42.5 Q70 37 100 42.5 Q98 50 70 48 Q42 50 40 42.5 Z" fill="#6d472b" stroke="#4a2e1b" stroke-width="4.4" stroke-linejoin="round" />
+              <!-- Eyes, Big Rosy Chubby Cheeks, Nose & Smile -->
+              <circle cx="56" cy="60.5" r="4.5" fill="#3b2618" />
+              <circle cx="84" cy="60.5" r="4.5" fill="#3b2618" />
+              <circle cx="54.6" cy="58.9" r="1.7" fill="#ffffff" />
+              <circle cx="82.6" cy="58.9" r="1.7" fill="#ffffff" />
+              <ellipse cx="45.5" cy="69" rx="7.5" ry="4.6" fill="#f7a8c4" />
+              <ellipse cx="94.5" cy="69" rx="7.5" ry="4.6" fill="#f7a8c4" />
+              <ellipse cx="70" cy="66" rx="3.2" ry="1.9" fill="#f7a8c4" />
+              <path d="M63 71.5 Q70 77.5 77 71.5" fill="none" stroke="#4a2e1b" stroke-width="3.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Vintage Cream & Tan Typewriter Chassis -->
+      <div class="w-full typewriter-chassis rounded-3xl p-4 sm:p-6 pt-6 relative z-10">
+        <!-- Top Spools & NEWSLETTER DELUXE Nameplate -->
+        <div class="flex items-center justify-between gap-2 mb-4 px-2">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-[#6b4428] border-2 border-[#3d2211] flex items-center justify-center shadow-xs">
+              <span class="w-2 h-2 rounded-full bg-[#f8c8dc]"></span>
+            </span>
+            <span class="font-typewriter text-[11px] font-bold tracking-widest text-[#6e472b]">SPOOL L</span>
+          </div>
+
+          <div class="px-4 sm:px-6 py-1.5 rounded-full bg-[#593a24] border-2 border-[#3d2211] shadow-inner flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-[#f8c8dc]"></span>
+            <span class="font-typewriter-display text-xs sm:text-sm tracking-[0.18em] text-[#fcfaf4]">
+              NEWSLETTER DELUXE
+            </span>
+            <span class="w-2 h-2 rounded-full bg-[#c6ebd9]"></span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="font-typewriter text-[11px] font-bold tracking-widest text-[#6e472b]">SPOOL R</span>
+            <span class="w-5 h-5 rounded-full bg-[#6b4428] border-2 border-[#3d2211] flex items-center justify-center shadow-xs">
+              <span class="w-2 h-2 rounded-full bg-[#c6ebd9]"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Recessed Typewriter Keybed -->
+        <div class="typewriter-keybed rounded-2xl p-3 sm:p-4 space-y-2">
+          <!-- Row 1: Numbers -->
+          <div class="flex justify-center gap-1.5 flex-wrap">
+            <button type="button" data-key="1" class="key-cap">1</button>
+            <button type="button" data-key="2" class="key-cap">2</button>
+            <button type="button" data-key="3" class="key-cap">3</button>
+            <button type="button" data-key="4" class="key-cap">4</button>
+            <button type="button" data-key="5" class="key-cap">5</button>
+            <button type="button" data-key="6" class="key-cap">6</button>
+            <button type="button" data-key="7" class="key-cap">7</button>
+            <button type="button" data-key="8" class="key-cap">8</button>
+            <button type="button" data-key="9" class="key-cap">9</button>
+            <button type="button" data-key="0" class="key-cap">0</button>
+          </div>
+          <!-- Row 2: QWERTY -->
+          <div class="flex justify-center gap-1.5 flex-wrap">
+            <button type="button" data-key="Q" class="key-cap">Q</button>
+            <button type="button" data-key="W" class="key-cap">W</button>
+            <button type="button" data-key="E" class="key-cap">E</button>
+            <button type="button" data-key="R" class="key-cap">R</button>
+            <button type="button" data-key="T" class="key-cap">T</button>
+            <button type="button" data-key="Y" class="key-cap">Y</button>
+            <button type="button" data-key="U" class="key-cap">U</button>
+            <button type="button" data-key="I" class="key-cap">I</button>
+            <button type="button" data-key="O" class="key-cap">O</button>
+            <button type="button" data-key="P" class="key-cap">P</button>
+          </div>
+          <!-- Row 3: ASDFGH + Backspace -->
+          <div class="flex justify-center gap-1.5 flex-wrap">
+            <button type="button" data-key="A" class="key-cap">A</button>
+            <button type="button" data-key="S" class="key-cap">S</button>
+            <button type="button" data-key="D" class="key-cap">D</button>
+            <button type="button" data-key="F" class="key-cap">F</button>
+            <button type="button" data-key="G" class="key-cap">G</button>
+            <button type="button" data-key="H" class="key-cap">H</button>
+            <button type="button" data-key="J" class="key-cap">J</button>
+            <button type="button" data-key="K" class="key-cap">K</button>
+            <button type="button" data-key="L" class="key-cap">L</button>
+            <button type="button" data-key="Backspace" class="key-cap">⌫</button>
+          </div>
+          <!-- Row 4: ZXCVBN + RET -->
+          <div class="flex justify-center gap-1.5 flex-wrap">
+            <button type="button" data-key="Z" class="key-cap">Z</button>
+            <button type="button" data-key="X" class="key-cap">X</button>
+            <button type="button" data-key="C" class="key-cap">C</button>
+            <button type="button" data-key="V" class="key-cap">V</button>
+            <button type="button" data-key="B" class="key-cap">B</button>
+            <button type="button" data-key="N" class="key-cap">N</button>
+            <button type="button" data-key="M" class="key-cap">M</button>
+            <button type="button" data-key="," class="key-cap">,</button>
+            <button type="button" data-key="." class="key-cap">.</button>
+            <button type="button" data-key="!" class="key-cap">!</button>
+            <button type="button" data-key="Enter" class="key-cap key-cap-wide">RET</button>
+          </div>
+          <!-- Row 5: Wide Spacebar -->
+          <div class="pt-1 flex justify-center">
+            <button type="button" data-key=" " class="key-cap key-cap-space">SPACE</button>
+          </div>
+        </div>
+
+        <!-- Bottom Tray: Pin/Paper Swatches, Press Stamp Toggle, Clear & Add Button -->
+        <div class="mt-4 bg-[#fbf4ea] rounded-2xl p-3.5 sm:p-4 border-2 border-[#b59d82] shadow-inner">
+          <!-- Top Control Row -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-dashed border-[#cbb398]">
+            <!-- Pushpin Colors -->
+            <div class="flex items-center gap-2">
+              <span class="font-typewriter text-xs font-bold text-[#593a24]">Pin:</span>
+              <button type="button" data-pin="pink" aria-label="Pink Pin" class="swatch-btn active w-6 h-6 rounded-full pin-pink cursor-pointer"></button>
+              <button type="button" data-pin="mint" aria-label="Mint Pin" class="swatch-btn w-6 h-6 rounded-full pin-mint cursor-pointer"></button>
+              <button type="button" data-pin="lavender" aria-label="Lavender Pin" class="swatch-btn w-6 h-6 rounded-full pin-lavender cursor-pointer"></button>
+              <button type="button" data-pin="butter" aria-label="Butter Pin" class="swatch-btn w-6 h-6 rounded-full pin-butter cursor-pointer"></button>
+              <button type="button" data-pin="blue" aria-label="Blue Pin" class="swatch-btn w-6 h-6 rounded-full pin-blue cursor-pointer"></button>
+            </div>
+
+            <!-- Paper Tints -->
+            <div class="flex items-center gap-2">
+              <span class="font-typewriter text-xs font-bold text-[#593a24]">Paper:</span>
+              <button type="button" data-tint="cream" aria-label="Cream Paper" class="swatch-btn active w-6 h-6 rounded-full bg-[#fcfaf4] border-2 border-[#7d563c] cursor-pointer"></button>
+              <button type="button" data-tint="pink" aria-label="Pastel Pink Paper" class="swatch-btn w-6 h-6 rounded-full bg-[#f8c8dc] border border-[#c984a2] cursor-pointer"></button>
+              <button type="button" data-tint="mint" aria-label="Pastel Mint Paper" class="swatch-btn w-6 h-6 rounded-full bg-[#c6ebd9] border border-[#7eb89c] cursor-pointer"></button>
+              <button type="button" data-tint="lavender" aria-label="Pastel Lavender Paper" class="swatch-btn w-6 h-6 rounded-full bg-[#dfd3f8] border border-[#9f8bc9] cursor-pointer"></button>
+              <button type="button" data-tint="butter" aria-label="Pastel Butter Paper" class="swatch-btn w-6 h-6 rounded-full bg-[#fdf0b8] border border-[#cbb45e] cursor-pointer"></button>
+            </div>
+
+            <!-- Press Stamp Toggle -->
+            <button
+              id="pressStampToggleBtn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-[#f8c8dc]/70 hover:bg-[#f8c8dc] border border-[#d883a6] font-typewriter text-xs font-bold text-[#5e2a40] transition cursor-pointer"
+            >
+              🐰 Press Stamp: ON
+            </button>
+          </div>
+
+          <!-- Bottom Action Row -->
+          <div class="pt-3 flex items-center justify-between gap-3">
+            <p class="font-typewriter italic text-xs text-[#7d563c]">
+              Pip says: "Click Add to pin your edition!"
+            </p>
+
+            <div class="flex items-center gap-3">
+              <button id="clearDraftBtn" type="button" class="font-typewriter text-xs font-bold text-[#6e472b] hover:text-[#3d281a] px-2 py-1 cursor-pointer">
+                Clear
+              </button>
+              <button
+                id="addNoteBtn"
+                type="button"
+                class="px-6 py-2.5 rounded-2xl bg-[#f8c8dc] hover:bg-[#f5b3cf] active:translate-y-0.5 text-[#3d281a] font-typewriter font-bold text-base border-2 border-[#7d563c] shadow-sm flex items-center gap-2 transition cursor-pointer"
+              >
+                <span>📌</span>
+                <span>Add</span>
+              </button>
             </div>
           </div>
         </div>
       </div>
     </section>
+  </main>
 
-  </div>
-
-  <!-- =========================================================
-       COZY TOAST BANNER (Replaces alert())
-       ========================================================= -->
-  <div id="toastBanner"
-    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-[#fcfaf4] border-2 border-[#734527] text-[#381f0f] px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-bold">
-    <span id="toastEmoji">🐰</span>
-    <span id="toastMessage">Pinned to your bulletin board!</span>
-  </div>
-
-  <!-- =========================================================
-       NOTE INSPECTOR / EDIT MODAL
-       ========================================================= -->
-  <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
-    <div id="modalPaperCard" class="typewriter-paper paper-perforation paper-tint-ivory w-full max-w-lg rounded-2xl p-6 sm:p-8 shadow-2xl border-2 border-[#734527] relative animate-pin-land">
-
-      <div id="modalPinBadge" class="pushpin bg-[#ffd6e0] mx-auto -mt-9 mb-4"></div>
-
-      <div class="flex items-center justify-between border-b border-dashed border-[#cbbba0] pb-2 mb-4 text-xs text-[#7a614a]">
-        <span id="modalDateText">Date</span>
-        <span id="modalStampText" class="px-2.5 py-0.5 rounded-full bg-[#ffd6e0]/70 font-bold text-[#472c1a]">🐰 Press Edition</span>
+  <!-- Note Edit / Inspect Modal -->
+  <div id="noteModal" class="hidden fixed inset-0 z-50 bg-[#2b190d]/55 backdrop-blur-xs items-center justify-center p-4">
+    <div class="typewriter-paper rounded-3xl max-w-md w-full p-5 sm:p-6 border-2 border-[#7d563c] shadow-2xl relative">
+      <div class="flex items-center justify-between border-b border-[#dfd3c3] pb-2.5 mb-3">
+        <span class="font-typewriter-display text-base text-[#4e311d]">Edit Pinned Note</span>
+        <button id="modalCloseBtn" type="button" class="w-8 h-8 rounded-full bg-[#f3eae0] hover:bg-[#f8c8dc] text-[#4e311d] font-bold cursor-pointer">✕</button>
       </div>
 
-      <label class="block text-xs font-bold uppercase tracking-wider text-[#6b4d36] mb-1">Headline</label>
-      <input id="modalTitleInput" type="text" maxlength="60"
-        class="w-full bg-white/75 border border-[#cbbba0] rounded-xl px-3 py-2 font-special text-lg text-[#2d211b] mb-3 outline-none focus:border-[#734527]" />
-
-      <label class="block text-xs font-bold uppercase tracking-wider text-[#6b4d36] mb-1">Note Text</label>
-      <textarea id="modalBodyInput" rows="6"
-        class="w-full bg-white/75 border border-[#cbbba0] rounded-xl p-3 font-typewriter text-sm leading-relaxed text-[#2d211b] mb-4 outline-none focus:border-[#734527] resize-none"></textarea>
-
-      <!-- Swap Pushpin Color -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 bg-white/60 p-2.5 rounded-xl border border-[#dfd2bc]">
-        <span class="text-xs font-bold text-[#573b2e]">Change Pushpin:</span>
-        <div class="flex items-center gap-2">
-          <button type="button" data-pin="pink" class="modal-pin-choice pushpin bg-[#ffd6e0] cursor-pointer"></button>
-          <button type="button" data-pin="mint" class="modal-pin-choice pushpin bg-[#d4f4e7] cursor-pointer"></button>
-          <button type="button" data-pin="lavender" class="modal-pin-choice pushpin bg-[#e5d9f2] cursor-pointer"></button>
-          <button type="button" data-pin="butter" class="modal-pin-choice pushpin bg-[#fff3c4] cursor-pointer"></button>
-          <button type="button" data-pin="sky" class="modal-pin-choice pushpin bg-[#d6efff] cursor-pointer"></button>
+      <div class="space-y-3">
+        <div>
+          <label for="modalTitleInput" class="block text-xs font-bold text-[#6e472b] mb-1">Headline</label>
+          <input id="modalTitleInput" type="text" maxlength="48" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] font-typewriter text-sm text-[#2b211a]" />
+        </div>
+        <div>
+          <label for="modalBodyInput" class="block text-xs font-bold text-[#6e472b] mb-1">Message</label>
+          <textarea id="modalBodyInput" rows="5" maxlength="360" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] font-typewriter text-sm text-[#2b211a] resize-none"></textarea>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <span class="text-xs font-bold text-[#6e472b]">Change Pin:</span>
+          <button type="button" data-modal-pin="pink" class="w-6 h-6 rounded-full pin-pink cursor-pointer"></button>
+          <button type="button" data-modal-pin="mint" class="w-6 h-6 rounded-full pin-mint cursor-pointer"></button>
+          <button type="button" data-modal-pin="lavender" class="w-6 h-6 rounded-full pin-lavender cursor-pointer"></button>
+          <button type="button" data-modal-pin="butter" class="w-6 h-6 rounded-full pin-butter cursor-pointer"></button>
+          <button type="button" data-modal-pin="blue" class="w-6 h-6 rounded-full pin-blue cursor-pointer"></button>
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-2">
-        <button id="modalDeleteBtn" type="button"
-          class="bg-[#ffd6e0] hover:bg-[#ffb8c9] text-[#5c202f] border border-[#b56b7d] rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer">
-          🗑️ Unpin &amp; Delete
+      <div class="mt-5 flex items-center justify-between gap-2">
+        <button id="modalDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-[#f8c8dc] hover:bg-[#f3acc9] text-[#4e311d] text-xs font-bold cursor-pointer">
+          🗑️ Unpin Note
         </button>
-
-        <div class="flex items-center gap-2">
-          <button id="modalCloseBtn" type="button"
-            class="bg-[#efe4d4] hover:bg-[#e3d3bc] text-[#472c1a] border border-[#b59c80] rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer">
-            Cancel
-          </button>
-          <button id="modalSaveBtn" type="button"
-            class="bg-[#d4f4e7] hover:bg-[#b5e8d3] text-[#214534] border border-[#56876f] rounded-xl px-5 py-2 text-xs sm:text-sm font-bold shadow transition cursor-pointer">
-            💾 Save
-          </button>
-        </div>
+        <button id="modalSaveBtn" type="button" class="px-5 py-2 rounded-xl bg-[#c6ebd9] hover:bg-[#aee0c8] text-[#2c3e35] text-xs font-bold border border-[#8ec4aa] cursor-pointer">
+          📌 Save &amp; Re-Pin
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       APPLICATION JAVASCRIPT (Cloud + Offline Persistence & Interactive Typewriter)
-       ========================================================= -->
+  <!-- Press Pass Account Modal -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-[#2b190d]/55 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-[#fcfaf4] rounded-3xl max-w-md w-full p-5 sm:p-6 border-2 border-[#7d563c] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#e5d7c6] pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🪪</span>
+          <h3 class="font-typewriter-display text-lg text-[#4e311d]">Press Pass Account</h3>
+        </div>
+        <button id="accountCancelBtn" type="button" class="w-8 h-8 rounded-full bg-[#f3eae0] hover:bg-[#f8c8dc] text-[#4e311d] font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Logged-In View -->
+      <div id="accountLoggedInView" class="hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-[#c6ebd9]/45 border border-[#8ec4aa] text-center">
+          <div class="text-3xl mb-1">🐰📰</div>
+          <p class="text-xs font-bold uppercase tracking-wider text-[#4e311d]">Signed In As</p>
+          <p id="activeAccountEmail" class="font-typewriter text-sm font-bold text-[#2b211a] mt-1"></p>
+          <p class="text-xs text-[#6e472b] mt-1">All your pinned notes are synced to your Press Pass!</p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="accountSignOutBtn" type="button" class="px-4 py-2 rounded-xl bg-[#f8c8dc] hover:bg-[#f3acc9] text-[#4e311d] text-xs font-bold cursor-pointer">
+            🚪 Log Out
+          </button>
+          <button id="accountLoggedInCloseBtn" type="button" class="px-4 py-2 rounded-xl bg-[#e8dccb] text-[#4e311d] text-xs font-bold cursor-pointer">
+            Done
+          </button>
+        </div>
+      </div>
+
+      <!-- Sign Up / Log In Form -->
+      <form id="accountAuthForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#ede0d1]">
+          <button id="tabSignupBtn" type="button" class="py-1.5 rounded-lg text-xs font-bold bg-[#fcfaf4] text-[#381f0f] shadow-xs border border-[#bda486] cursor-pointer transition">
+            Create Account
+          </button>
+          <button id="tabLoginBtn" type="button" class="py-1.5 rounded-lg text-xs font-bold text-[#694833] hover:text-[#381f0f] cursor-pointer transition">
+            Log In
+          </button>
+        </div>
+
+        <p id="authHelperNote" class="text-xs text-[#6e472b] bg-[#fdf0b8]/60 p-2.5 rounded-xl border border-[#e6d28a]">
+          🐰 Creating an account keeps your current board notes and saves every future note to your Press Pass!
+        </p>
+
+        <div id="authErrorBanner" class="hidden p-2.5 rounded-xl bg-[#f8c8dc] border border-[#df8fb2] text-xs font-bold text-[#5e1f39]"></div>
+
+        <div id="penNameFieldGroup">
+          <label for="authPenNameInput" class="block text-xs font-bold text-[#6e472b] mb-1">Pen Name</label>
+          <input id="authPenNameInput" type="text" placeholder="e.g., Clover Bunny" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] text-sm text-[#2b211a]" />
+        </div>
+
+        <div>
+          <label for="authEmailInput" class="block text-xs font-bold text-[#6e472b] mb-1">Email</label>
+          <input id="authEmailInput" type="email" required placeholder="you@example.com" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] text-sm text-[#2b211a]" />
+        </div>
+
+        <div>
+          <label for="authPasswordInput" class="block text-xs font-bold text-[#6e472b] mb-1">Password (6+ chars)</label>
+          <input id="authPasswordInput" type="password" required minlength="6" placeholder="••••••" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] text-sm text-[#2b211a]" />
+        </div>
+
+        <button id="accountSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-[#c6ebd9] hover:bg-[#aee0c8] text-[#2c3e35] font-bold text-sm border border-[#8ec4aa] shadow-xs cursor-pointer transition">
+          ✨ Create My Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cozy Toast Notification -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-[#4e311d] text-[#fcfaf4] border-2 border-[#f8c8dc] rounded-2xl px-4 py-2.5 shadow-xl flex items-center gap-2 text-xs sm:text-sm font-semibold">
+    <span id="toastIcon">🐰</span>
+    <span id="toastMessage">Pinned to your board!</span>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      EmailAuthProvider,
+      linkWithCredential,
+      updateProfile,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     (function () {
-      'use strict';
-
-      const STORAGE_KEY = 'newsletter_cozy_board_notes_v1';
-
-      const PIN_STYLES = {
-        pink:     { bg: '#ffd6e0', label: 'Blush Pink' },
-        mint:     { bg: '#d4f4e7', label: 'Pastel Mint' },
-        lavender: { bg: '#e5d9f2', label: 'Soft Lavender' },
-        butter:   { bg: '#fff3c4', label: 'Buttercream Yellow' },
-        sky:      { bg: '#d6efff', label: 'Baby Blue' }
-      };
-
+      // =========================================================
+      // 1. STATE & CONSTANTS
+      // =========================================================
       const PAPER_TINT_CLASSES = [
-        'paper-tint-ivory',
-        'paper-tint-blush',
+        'paper-tint-cream',
+        'paper-tint-pink',
         'paper-tint-mint',
         'paper-tint-lavender',
         'paper-tint-butter'
       ];
 
-      // Inline mini SVG badge of Pip the Newsboy Bunny with Floppy Ears for pinned notes
-      const MINI_NEWSBOY_BUNNY_SVG = `
-        <svg viewBox="0 0 110 110" class="w-4 h-4 inline-block shrink-0" aria-hidden="true">
-          <path d="M33 46 C18 52, 13 78, 22 92 C28 98, 36 86, 36 66 Z" fill="#ffffff" stroke="#573b2e" stroke-width="5" stroke-linejoin="round" />
-          <path d="M31 54 C22 60, 20 77, 24 85 C28 89, 32 79, 33 66 Z" fill="#ffd6e0" />
-          <path d="M77 46 C92 52, 97 78, 88 92 C82 98, 74 86, 74 66 Z" fill="#ffffff" stroke="#573b2e" stroke-width="5" stroke-linejoin="round" />
-          <path d="M79 54 C88 60, 90 77, 86 85 C82 89, 78 79, 77 66 Z" fill="#ffd6e0" />
-          <ellipse cx="55" cy="65" rx="25" ry="21" fill="#ffffff" stroke="#573b2e" stroke-width="5" />
-          <path d="M30 47 C28 24, 82 24, 80 47 C71 43, 39 43, 30 47 Z" fill="#b88863" stroke="#573b2e" stroke-width="5" />
-          <path d="M32 47 Q55 39 78 47 Q82 52 74 52 Q55 46 36 52 Q28 52 32 47 Z" fill="#8c5c3c" stroke="#573b2e" stroke-width="4.5" />
-          <circle cx="46" cy="62" r="4" fill="#472f23" />
-          <circle cx="64" cy="62" r="4" fill="#472f23" />
-          <path d="M52 68 Q55 66 58 68 Q55 71 52 68 Z" fill="#ff9eb5" />
-        </svg>
-      `;
+      const BUNNY_QUOTES = [
+        "Extra! Extra! Read all about your wonderful ideas! 📰",
+        "Click any key right on the typewriter or use your keyboard! ⌨️",
+        "Drag your pinned notes anywhere across the cork board! 📌",
+        "Pastel pushpins make every headline look extra cozy! 🌸",
+        "Don't forget to create a Press Pass to keep your board synced! 🪪"
+      ];
 
-      // Cloud Storage Setup
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-      const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-      let db = null;
-      let auth = null;
-      let currentUser = null;
-      let unsubscribeNotes = null;
-      let hasSeededInitialNotes = false;
-
-      if (firebaseConfig) {
-        try {
-          const app = initializeApp(firebaseConfig);
-          db = getFirestore(app);
-          auth = getAuth(app);
-        } catch (err) {
-          console.warn('Cloud initialization fallback:', err);
-        }
-      }
-
-      // Application State
       let notes = [];
-      let selectedPin = 'pink';
-      let selectedPaperTint = 'ivory';
-      let bunnyStampEnabled = true;
-      let soundEnabled = true;
+      let selectedPinColor = 'pink';
+      let selectedPaperTint = 'cream';
+      let pressStampEnabled = true;
       let searchQuery = '';
+      let soundEnabled = true;
+      let topZIndex = 10;
       let editingNoteId = null;
-      let modalSelectedPin = 'pink';
-      let topZIndex = 20;
-      let isPinningAnimation = false;
+      let modalSelectedPinColor = 'pink';
+      let authMode = 'signup';
+      let audioCtx = null;
+      let typingTimeout = null;
+      let toastTimeout = null;
 
-      // DOM References
-      const noteTitleInput = document.getElementById('noteTitleInput');
-      const noteBodyInput = document.getElementById('noteBodyInput');
-      const risingPaperSheet = document.getElementById('risingPaperSheet');
-      const typewriterCarriage = document.getElementById('typewriterCarriage');
-      const ribbonGuide = document.getElementById('ribbonGuide');
-      const liveDateDisplay = document.getElementById('liveDateDisplay');
+      // =========================================================
+      // 2. DOM REFERENCES
+      // =========================================================
+      const bunnyMascot = document.getElementById('bunnyMascot');
+      const bunnySpeech = document.getElementById('bunnySpeech');
+      const activePaperSheet = document.getElementById('activePaperSheet');
+      const livePaperDate = document.getElementById('livePaperDate');
+      const livePinDot = document.getElementById('livePinDot');
       const liveStampBadge = document.getElementById('liveStampBadge');
-      const previewPinDot = document.getElementById('previewPinDot');
-      const charCounter = document.getElementById('charCounter');
-      const stampToggleBtn = document.getElementById('stampToggleBtn');
-      const stampToggleIcon = document.getElementById('stampToggleIcon');
-      const stampToggleLabel = document.getElementById('stampToggleLabel');
+      const pressStampToggleBtn = document.getElementById('pressStampToggleBtn');
+      const liveCharCount = document.getElementById('liveCharCount');
+      const titleInput = document.getElementById('titleInput');
+      const bodyInput = document.getElementById('bodyInput');
       const addNoteBtn = document.getElementById('addNoteBtn');
       const clearDraftBtn = document.getElementById('clearDraftBtn');
-      const notesContainer = document.getElementById('notesContainer');
-      const emptyBoardState = document.getElementById('emptyBoardState');
-      const emptyStateTitle = document.getElementById('emptyStateTitle');
-      const emptyStateSubtitle = document.getElementById('emptyStateSubtitle');
-      const restoreSamplesBtn = document.getElementById('restoreSamplesBtn');
-      const noteCountLabel = document.getElementById('noteCountLabel');
-      const saveStatusIcon = document.getElementById('saveStatusIcon');
-      const saveStatusLabel = document.getElementById('saveStatusLabel');
-      const searchNotesInput = document.getElementById('searchNotesInput');
       const soundToggleBtn = document.getElementById('soundToggleBtn');
       const soundIcon = document.getElementById('soundIcon');
       const soundLabel = document.getElementById('soundLabel');
-      const tidyBoardBtn = document.getElementById('tidyBoardBtn');
-      const installAppBtn = document.getElementById('installAppBtn');
-      const decorativeKeys = document.querySelectorAll('#decorativeKeyRow .typewriter-key');
-      const bunnyMascot = document.getElementById('bunnyMascot');
-      const bunnySpeech = document.getElementById('bunnySpeech');
+      const saveStatusIcon = document.getElementById('saveStatusIcon');
+      const saveStatusLabel = document.getElementById('saveStatusLabel');
 
-      // Modal Elements
+      const pinColorButtons = document.querySelectorAll('[data-pin]');
+      const paperTintButtons = document.querySelectorAll('[data-tint]');
+      const typewriterKeys = document.querySelectorAll('.key-cap[data-key]');
+
+      const corkBoard = document.getElementById('corkBoard');
+      const boardResizeHandle = document.getElementById('boardResizeHandle');
+      const boardSizeButtons = document.querySelectorAll('.board-size-btn[data-board-size]');
+      const emptyBoardState = document.getElementById('emptyBoardState');
+      const noteCountBadge = document.getElementById('noteCountBadge');
+      const searchNotesInput = document.getElementById('searchNotesInput');
+      const tidyBoardBtn = document.getElementById('tidyBoardBtn');
+
+      // Note Modal Elements
       const noteModal = document.getElementById('noteModal');
-      const modalPaperCard = document.getElementById('modalPaperCard');
-      const modalPinBadge = document.getElementById('modalPinBadge');
-      const modalDateText = document.getElementById('modalDateText');
-      const modalStampText = document.getElementById('modalStampText');
       const modalTitleInput = document.getElementById('modalTitleInput');
       const modalBodyInput = document.getElementById('modalBodyInput');
+      const modalPinButtons = document.querySelectorAll('[data-modal-pin]');
+      const modalSaveBtn = document.getElementById('modalSaveBtn');
       const modalDeleteBtn = document.getElementById('modalDeleteBtn');
       const modalCloseBtn = document.getElementById('modalCloseBtn');
-      const modalSaveBtn = document.getElementById('modalSaveBtn');
+
+      // Account Modal Elements
+      const accountBtn = document.getElementById('accountBtn');
+      const accountBtnIcon = document.getElementById('accountBtnIcon');
+      const accountBtnLabel = document.getElementById('accountBtnLabel');
+      const accountModal = document.getElementById('accountModal');
+      const accountLoggedInView = document.getElementById('accountLoggedInView');
+      const activeAccountEmail = document.getElementById('activeAccountEmail');
+      const accountSignOutBtn = document.getElementById('accountSignOutBtn');
+      const accountLoggedInCloseBtn = document.getElementById('accountLoggedInCloseBtn');
+      const accountAuthForm = document.getElementById('accountAuthForm');
+      const tabSignupBtn = document.getElementById('tabSignupBtn');
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const authHelperNote = document.getElementById('authHelperNote');
+      const authErrorBanner = document.getElementById('authErrorBanner');
+      const penNameFieldGroup = document.getElementById('penNameFieldGroup');
+      const authPenNameInput = document.getElementById('authPenNameInput');
+      const authEmailInput = document.getElementById('authEmailInput');
+      const authPasswordInput = document.getElementById('authPasswordInput');
+      const accountSubmitBtn = document.getElementById('accountSubmitBtn');
+      const accountCancelBtn = document.getElementById('accountCancelBtn');
 
       // Toast Elements
       const toastBanner = document.getElementById('toastBanner');
-      const toastEmoji = document.getElementById('toastEmoji');
+      const toastIcon = document.getElementById('toastIcon');
       const toastMessage = document.getElementById('toastMessage');
-      let toastTimer = null;
-
-      function updateSaveIndicator(status) {
-        if (!saveStatusIcon || !saveStatusLabel) return;
-        if (status === 'saving') {
-          saveStatusIcon.textContent = '⏳';
-          saveStatusLabel.textContent = 'Saving...';
-        } else if (status === 'saved' || status === 'local') {
-          saveStatusIcon.textContent = '✅';
-          saveStatusLabel.textContent = 'Saved';
-        } else {
-          saveStatusIcon.textContent = '🐰';
-          saveStatusLabel.textContent = 'Saved';
-        }
-      }
-
-      function persistNotesLocally() {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-        } catch (e) {
-          // Ignore storage quota or sandboxed iframe restrictions gracefully
-        }
-      }
-
-      function loadNotesLocally() {
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : null;
-        } catch (e) {
-          return null;
-        }
-      }
 
       // =========================================================
-      // 1. WEB AUDIO API: TYPEWRITER KEY CLACKS & BELL DING
+      // 3. WEB AUDIO TYPEWRITER SOUNDS
       // =========================================================
-      let audioCtx = null;
-
-      function getAudioContext() {
+      function ensureAudioContext() {
         if (!audioCtx) {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (AudioContextClass) {
@@ -1087,1064 +1055,1027 @@
           }
         }
         if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
+          audioCtx.resume();
         }
-        return audioCtx;
       }
 
-      function playKeyClack() {
+      function playTypewriterClack(isReturn = false) {
         if (!soundEnabled) return;
         try {
-          const ctx = getAudioContext();
-          if (!ctx) return;
+          ensureAudioContext();
+          if (!audioCtx) return;
 
-          const now = ctx.currentTime;
-          const bufferSize = ctx.sampleRate * 0.024;
-          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
-          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = isReturn ? 'triangle' : 'square';
+          osc.frequency.setValueAtTime(isReturn ? 240 : 165 + Math.random() * 45, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.045);
 
-          const noise = ctx.createBufferSource();
-          noise.buffer = buffer;
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
 
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(1450 + Math.random() * 450, now);
-          filter.Q.setValueAtTime(2.4, now);
-
-          const gain = ctx.createGain();
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
-
-          noise.connect(filter);
-          filter.connect(gain);
-          gain.connect(ctx.destination);
-          noise.start(now);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
         } catch (e) {
-          // Safe fallback if audio context is blocked
+          // Ignore audio blocks before user gesture
         }
       }
 
       function playCarriageBell() {
         if (!soundEnabled) return;
         try {
-          const ctx = getAudioContext();
-          if (!ctx) return;
+          ensureAudioContext();
+          if (!audioCtx) return;
 
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const harmonic = ctx.createOscillator();
-          const gain = ctx.createGain();
-
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(1760, now);
+          osc.frequency.setValueAtTime(1320, now);
+          osc.frequency.exponentialRampToValueAtTime(1312, now + 0.45);
 
-          harmonic.type = 'triangle';
-          harmonic.frequency.setValueAtTime(3520, now);
-
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.2, now + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.62);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.5);
 
           osc.connect(gain);
-          harmonic.connect(gain);
-          gain.connect(ctx.destination);
-
+          gain.connect(audioCtx.destination);
           osc.start(now);
-          harmonic.start(now);
-          osc.stop(now + 0.65);
-          harmonic.stop(now + 0.65);
+          osc.stop(now + 0.52);
         } catch (e) {
-          // Safe fallback
+          // Ignore audio blocks
         }
       }
 
       // =========================================================
-      // 2. HELPER FUNCTIONS (Dates, Toasts, Bunny & Paper Feeding)
+      // 4. HELPER UTILITIES & TYPEWRITER PAPER ANIMATION
       // =========================================================
-      function formatDate(dateObj = new Date()) {
-        return dateObj.toLocaleDateString('en-US', {
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric'
-        });
+      function formatDate(isoString) {
+        try {
+          const d = isoString ? new Date(isoString) : new Date();
+          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        } catch (e) {
+          return 'Today';
+        }
       }
 
-      function showToast(emoji, msg) {
-        if (!toastBanner) return;
-        toastEmoji.textContent = emoji;
-        toastMessage.textContent = msg;
-        toastBanner.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
-        toastBanner.classList.add('opacity-100', 'translate-y-0');
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastBanner.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
-          toastBanner.classList.remove('opacity-100', 'translate-y-0');
+      function showToast(icon, msg) {
+        if (!toastBanner) return;
+        toastIcon.textContent = icon;
+        toastMessage.textContent = msg;
+        toastBanner.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastBanner.classList.add('hidden');
         }, 2800);
       }
 
       function applyPaperTint(el, tint) {
         if (!el) return;
-        PAPER_TINT_CLASSES.forEach(cls => el.classList.remove(cls));
-        const targetClass = `paper-tint-${tint}`;
-        if (PAPER_TINT_CLASSES.includes(targetClass)) {
-          el.classList.add(targetClass);
-        } else {
-          el.classList.add('paper-tint-ivory');
-        }
+        PAPER_TINT_CLASSES.forEach((cls) => el.classList.remove(cls));
+        el.classList.add(`paper-tint-${tint || 'cream'}`);
       }
-
-      const BUNNY_TIPS = [
-        "Extra! Extra! Ready to type! 📰",
-        "Your notes save automatically! 💾",
-        "Click any pinned note to edit it! ✏️",
-        "Try pastel pink or mint pushpins! 📌",
-        "Press Ctrl+Enter to pin fast! 🐰"
-      ];
 
       function triggerBunnyHop() {
         if (!bunnyMascot) return;
-        bunnyMascot.classList.remove('hopping');
+        bunnyMascot.classList.remove('bunny-hop');
         void bunnyMascot.offsetWidth;
-        bunnyMascot.classList.add('hopping');
+        bunnyMascot.classList.add('bunny-hop');
       }
 
       function setBunnySpeech(customText) {
         if (!bunnySpeech) return;
-        const text = customText || BUNNY_TIPS[Math.floor(Math.random() * BUNNY_TIPS.length)];
-        bunnySpeech.textContent = text;
+        if (customText) {
+          bunnySpeech.textContent = customText;
+          return;
+        }
+        const pick = BUNNY_QUOTES[Math.floor(Math.random() * BUNNY_QUOTES.length)];
+        bunnySpeech.textContent = pick;
       }
 
       function pressMatchingTypewriterKey(keyChar) {
         if (!keyChar) return;
-        const normalized = keyChar === ' ' ? ' ' : keyChar.toUpperCase();
-        decorativeKeys.forEach(btn => {
+        const normalized = keyChar.length === 1 ? keyChar.toUpperCase() : keyChar;
+        typewriterKeys.forEach((btn) => {
           if (btn.dataset.key === normalized) {
-            btn.classList.add('key-pressed');
-            setTimeout(() => btn.classList.remove('key-pressed'), 110);
+            btn.classList.add('is-pressed');
+            setTimeout(() => btn.classList.remove('is-pressed'), 120);
           }
         });
-
-        if (ribbonGuide) {
-          ribbonGuide.classList.add('striking');
-          setTimeout(() => ribbonGuide.classList.remove('striking'), 90);
-        }
       }
 
       function insertFromOnScreenKey(keyVal) {
-        const activeEl = document.activeElement === noteTitleInput ? noteTitleInput : noteBodyInput;
-        activeEl.focus();
+        const target = document.activeElement === titleInput ? titleInput : bodyInput;
+        target.focus();
 
-        const start = activeEl.selectionStart ?? activeEl.value.length;
-        const end = activeEl.selectionEnd ?? activeEl.value.length;
-        const val = activeEl.value;
-
-        if (keyVal === 'BACKSPACE') {
-          playKeyClack();
-          if (start !== end) {
-            activeEl.value = val.slice(0, start) + val.slice(end);
-            activeEl.setSelectionRange(start, start);
-          } else if (start > 0) {
-            activeEl.value = val.slice(0, start - 1) + val.slice(end);
-            activeEl.setSelectionRange(start - 1, start - 1);
-          }
-          updateRisingPaper(true, false);
-          return;
-        }
-
-        if (keyVal === 'ENTER') {
-          playCarriageBell();
-          if (activeEl === noteTitleInput) {
-            noteBodyInput.focus();
+        if (keyVal === 'Backspace') {
+          target.value = target.value.slice(0, -1);
+          playTypewriterClack(false);
+        } else if (keyVal === 'Enter') {
+          if (target === titleInput) {
+            bodyInput.focus();
           } else {
-            activeEl.value = val.slice(0, start) + '\n' + val.slice(end);
-            activeEl.setSelectionRange(start + 1, start + 1);
+            target.value += '\n';
           }
-          updateRisingPaper(true, true);
-          return;
+          playTypewriterClack(true);
+        } else {
+          const charToAdd = target.value.length === 0 || target.value.endsWith('\n') || target.value.endsWith('. ')
+            ? keyVal.toUpperCase()
+            : keyVal.toLowerCase();
+          target.value += charToAdd;
+          playTypewriterClack(false);
+        }
+        updateRisingPaper();
+      }
+
+      function updateRisingPaper() {
+        const titleVal = titleInput.value;
+        const bodyVal = bodyInput.value;
+
+        livePaperDate.textContent = formatDate();
+
+        if (livePinDot) {
+          livePinDot.className = `w-3.5 h-3.5 rounded-full pushpin pin-${selectedPinColor} inline-block`;
+        }
+        if (liveStampBadge) {
+          liveStampBadge.classList.toggle('hidden', !pressStampEnabled);
         }
 
-        playKeyClack();
-        const charToInsert = keyVal.length === 1 ? keyVal.toLowerCase() : keyVal;
-        activeEl.value = val.slice(0, start) + charToInsert + val.slice(end);
-        activeEl.setSelectionRange(start + charToInsert.length, start + charToInsert.length);
-        updateRisingPaper(true, false);
+        const totalChars = titleVal.length + bodyVal.length;
+        liveCharCount.textContent = `${totalChars} chars`;
+
+        // Calculate how high the paper rises out of the platen roller
+        const lineBreaks = (bodyVal.match(/\n/g) || []).length;
+        const estimatedLines = lineBreaks + Math.floor(bodyVal.length / 36) + (titleVal.trim() ? 1 : 0);
+        const translateY = Math.max(4, 72 - estimatedLines * 15);
+        activePaperSheet.style.transform = `translateY(${translateY}px)`;
+
+        // Wiggle Pip's floppy ears while typing
+        bunnyMascot.classList.add('bunny-typing');
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => {
+          bunnyMascot.classList.remove('bunny-typing');
+        }, 450);
       }
 
       // =========================================================
-      // 3. LIVE RISING PAPER FEED MECHANICS
-      // =========================================================
-      function updateRisingPaper(animateCarriage = false, isNewLine = false) {
-        const titleLen = noteTitleInput.value.length;
-        const bodyText = noteBodyInput.value;
-        const totalChars = titleLen + bodyText.length;
-
-        // Calculate line count (manual line breaks + wrapped lines)
-        const manualLines = bodyText.split('\n');
-        let lineCount = 0;
-        manualLines.forEach(line => {
-          lineCount += Math.max(1, Math.ceil((line.length + 1) / 38));
-        });
-        if (titleLen > 0) lineCount += 1;
-
-        charCounter.textContent = `${totalChars} chars • Line ${lineCount}`;
-
-        // Start tucked inside the platen roller (+96px down) and rise upward as lines fill!
-        const baseTuckY = 96;
-        const riseStep = Math.min(baseTuckY, (lineCount - 1) * 18 + Math.min(20, Math.floor(totalChars / 14) * 3));
-        const currentY = Math.max(0, baseTuckY - riseStep);
-
-        // Subtle horizontal carriage shift as characters are typed across a line
-        const currentLineLen = manualLines[manualLines.length - 1]?.length || 0;
-        const shiftX = isNewLine ? 0 : -Math.min(18, (currentLineLen % 38) * 0.45);
-
-        risingPaperSheet.style.setProperty('--current-feed-y', `${currentY}px`);
-        risingPaperSheet.style.transform = `translateY(${currentY}px) translateX(${shiftX}px)`;
-
-        if (animateCarriage && typewriterCarriage) {
-          typewriterCarriage.style.transform = `translateX(${shiftX}px)`;
-        }
-
-        if (animateCarriage && bunnyMascot && totalChars % 6 === 1) {
-          bunnyMascot.classList.remove('wiggling');
-          void bunnyMascot.offsetWidth;
-          bunnyMascot.classList.add('wiggling');
-        }
-      }
-
-      // =========================================================
-      // 4. STARTER WELCOME NOTES & CLOUD PERSISTENCE
+      // 5. STARTER WELCOME NOTES
       // =========================================================
       function getStarterWelcomeNotes() {
-        const today = formatDate();
         return [
           {
-            id: 'welcome-1',
-            title: 'Extra! Welcome to Newsletter!',
-            body: 'Hi friend! I am Pip the Newsboy Bunny. Type your note in the typewriter below and watch the paper rise upward out of the roller—then click Add to pin and save it onto this cork board!',
+            id: 'welcome-note-1',
+            title: 'Morning Press Dispatch',
+            body: 'Welcome to Newsletter! Type any thought on Pip’s typewriter and watch the paper rise out of the roller.',
             pinColor: 'pink',
-            paperTint: 'ivory',
-            hasBunnyStamp: true,
-            date: today,
-            createdAt: Date.now() + 1,
-            rotation: -1.6,
-            x: 26,
-            y: 16,
-            zIndex: 11
+            paperTint: 'cream',
+            rotation: -2,
+            x: 28,
+            y: 26,
+            zIndex: 2,
+            createdAt: new Date().toISOString()
           },
           {
-            id: 'welcome-2',
-            title: 'Your Notes Are Saved!',
-            body: 'Every note you pin, edit, or drag across the cork board is saved automatically. Click "Tidy Board" anytime to line them up neatly!',
+            id: 'welcome-note-2',
+            title: 'Cozy Desk Reminders',
+            body: '• Drag notes anywhere on the cork board\n• Click any pinned card to edit or re-pin\n• Create a Press Pass to sync across devices!',
             pinColor: 'mint',
-            paperTint: 'mint',
-            hasBunnyStamp: true,
-            date: today,
-            createdAt: Date.now(),
-            rotation: 1.4,
-            x: 345,
-            y: 26,
-            zIndex: 12
+            paperTint: 'butter',
+            rotation: 1.8,
+            x: 300,
+            y: 44,
+            zIndex: 3,
+            createdAt: new Date().toISOString()
           }
         ];
       }
 
-      function getUserNotesCollection() {
-        if (!db || !currentUser) return null;
-        return collection(db, 'artifacts', appId, 'users', currentUser.uid, 'newsletter_notes');
-      }
+      // =========================================================
+      // 6. BULLETIN BOARD RENDERING & DRAG-AND-DROP
+      // =========================================================
+      function renderBulletinBoard() {
+        if (!corkBoard) return;
 
-      async function saveSingleNoteToCloud(noteObj) {
-        // Always persist immediately to browser storage as well
-        persistNotesLocally();
+        // Clear existing note cards while preserving emptyBoardState
+        const existingCards = corkBoard.querySelectorAll('.pinned-note');
+        existingCards.forEach((card) => card.remove());
 
-        if (!db || !currentUser) {
-          updateSaveIndicator('saved');
-          return;
-        }
-        try {
-          updateSaveIndicator('saving');
-          const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'newsletter_notes', noteObj.id);
-          await setDoc(noteRef, {
-            id: noteObj.id,
-            title: noteObj.title || '',
-            body: noteObj.body || '',
-            pinColor: noteObj.pinColor || 'pink',
-            paperTint: noteObj.paperTint || 'ivory',
-            hasBunnyStamp: noteObj.hasBunnyStamp !== false,
-            date: noteObj.date || formatDate(),
-            createdAt: noteObj.createdAt || Date.now(),
-            rotation: Number(noteObj.rotation || 0),
-            x: Number(noteObj.x || 20),
-            y: Number(noteObj.y || 20),
-            zIndex: Number(noteObj.zIndex || 10),
-            manualMobilePos: Boolean(noteObj.manualMobilePos)
-          });
-          updateSaveIndicator('saved');
-        } catch (e) {
-          console.warn('Cloud sync skipped, saved locally:', e);
-          updateSaveIndicator('saved');
-        }
-      }
-
-      async function deleteNoteFromCloud(noteId) {
-        persistNotesLocally();
-
-        if (!db || !currentUser) {
-          updateSaveIndicator('saved');
-          return;
-        }
-        try {
-          updateSaveIndicator('saving');
-          const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'newsletter_notes', noteId);
-          await deleteDoc(noteRef);
-          updateSaveIndicator('saved');
-        } catch (e) {
-          console.warn('Cloud delete skipped, updated locally:', e);
-          updateSaveIndicator('saved');
-        }
-      }
-
-      async function seedWelcomeNotesToCloud() {
-        const starters = getStarterWelcomeNotes();
-        notes = starters;
-        persistNotesLocally();
-        renderBulletinBoard();
-        for (const item of starters) {
-          await saveSingleNoteToCloud(item);
-        }
-      }
-
-      async function initCloudStorage() {
-        // Immediately load any locally saved notes so there's zero wait time
-        const localSaved = loadNotesLocally();
-        if (localSaved && localSaved.length > 0) {
-          notes = localSaved;
-          notes.forEach(n => {
-            if ((n.zIndex || 0) > topZIndex) topZIndex = n.zIndex;
-          });
-          updateSaveIndicator('saved');
-          renderBulletinBoard();
-        }
-
-        if (!auth || !db) {
-          if (!localSaved) {
-            notes = getStarterWelcomeNotes();
-            persistNotesLocally();
-            renderBulletinBoard();
-          }
-          updateSaveIndicator('saved');
-          return;
-        }
-
-        try {
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-        } catch (authErr) {
-          console.warn('Auth fallback to local storage:', authErr);
-          if (!localSaved) {
-            notes = getStarterWelcomeNotes();
-            persistNotesLocally();
-            renderBulletinBoard();
-          }
-          updateSaveIndicator('saved');
-          return;
-        }
-
-        onAuthStateChanged(auth, (user) => {
-          currentUser = user;
-          if (!user) return;
-
-          if (unsubscribeNotes) unsubscribeNotes();
-          const notesCol = getUserNotesCollection();
-          if (!notesCol) return;
-
-          unsubscribeNotes = onSnapshot(
-            notesCol,
-            async (snapshot) => {
-              if (snapshot.empty && !hasSeededInitialNotes) {
-                hasSeededInitialNotes = true;
-                if (localSaved && localSaved.length > 0) {
-                  for (const item of localSaved) {
-                    await saveSingleNoteToCloud(item);
-                  }
-                } else {
-                  await seedWelcomeNotesToCloud();
-                }
-                return;
-              }
-              hasSeededInitialNotes = true;
-
-              const loaded = [];
-              snapshot.forEach((docSnap) => {
-                const data = docSnap.data();
-                loaded.push({ ...data, id: docSnap.id });
-                if ((data.zIndex || 0) > topZIndex) {
-                  topZIndex = data.zIndex;
-                }
-              });
-
-              // Sort newest first in memory
-              loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-              notes = loaded;
-              persistNotesLocally();
-              updateSaveIndicator('saved');
-              renderBulletinBoard();
-            },
-            (error) => {
-              console.warn('Snapshot listener fallback to local:', error);
-              updateSaveIndicator('saved');
-            }
+        const filtered = notes.filter((note) => {
+          if (!searchQuery.trim()) return true;
+          const q = searchQuery.toLowerCase();
+          return (
+            (note.title || '').toLowerCase().includes(q) ||
+            (note.body || '').toLowerCase().includes(q)
           );
         });
-      }
 
-      // =========================================================
-      // 5. RENDERING & DRAG-AND-DROP ON THE TOP BULLETIN BOARD
-      // =========================================================
-      function escapeHTML(str) {
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
-      }
+        noteCountBadge.textContent = `${notes.length} ${notes.length === 1 ? 'note' : 'notes'}`;
 
-      function getNextBoardPosition() {
-        const boardWidth = notesContainer.clientWidth || 900;
-        const cardWidth = 280;
-        const cols = Math.max(1, Math.floor((boardWidth - 28) / (cardWidth + 24)));
-        const idx = notes.length;
-        const col = idx % cols;
-        const row = Math.floor(idx / cols);
-
-        const jitterX = Math.floor(Math.random() * 16) - 8;
-        const jitterY = Math.floor(Math.random() * 12) - 6;
-
-        return {
-          x: Math.max(12, 24 + col * (cardWidth + 24) + jitterX),
-          y: Math.max(12, 16 + row * 245 + jitterY)
-        };
-      }
-
-      function adjustBoardMinHeight(visibleNotes) {
-        if (visibleNotes.length === 0) {
-          notesContainer.style.minHeight = '320px';
-          return;
-        }
-        let maxBottom = 360;
-        visibleNotes.forEach(n => {
-          const bottom = (n.y || 0) + 275;
-          if (bottom > maxBottom) maxBottom = bottom;
-        });
-        notesContainer.style.minHeight = `${maxBottom}px`;
-      }
-
-      function renderBulletinBoard(newlyAddedId = null) {
-        notesContainer.innerHTML = '';
-
-        const query = searchQuery.trim().toLowerCase();
-        const filteredNotes = query
-          ? notes.filter(n =>
-              (n.title && n.title.toLowerCase().includes(query)) ||
-              (n.body && n.body.toLowerCase().includes(query))
-            )
-          : notes;
-
-        noteCountLabel.textContent = query
-          ? `${filteredNotes.length}/${notes.length} Shown`
-          : `${notes.length} ${notes.length === 1 ? 'Note' : 'Notes'}`;
-
-        if (filteredNotes.length === 0) {
+        if (filtered.length === 0) {
           emptyBoardState.classList.remove('hidden');
-          if (notes.length > 0 && query) {
-            emptyStateTitle.textContent = 'No matching editions found!';
-            emptyStateSubtitle.textContent = `Pip couldn't find any pinned notes matching "${searchQuery}".`;
-            restoreSamplesBtn.classList.add('hidden');
-          } else {
-            emptyStateTitle.textContent = 'Your cork board is clear!';
-            emptyStateSubtitle.innerHTML = 'Type a note in the typewriter below and watch the paper rise up—then click <strong>Add</strong> to pin it here.';
-            restoreSamplesBtn.classList.remove('hidden');
-          }
-          adjustBoardMinHeight([]);
           return;
+        } else {
+          emptyBoardState.classList.add('hidden');
         }
-        emptyBoardState.classList.add('hidden');
 
-        const isMobile = window.innerWidth < 680;
+        const boardWidth = corkBoard.clientWidth || 640;
+        const boardHeight = corkBoard.clientHeight || 560;
 
-        filteredNotes.forEach((note, idx) => {
+        filtered.forEach((note) => {
           const card = document.createElement('article');
-          const pinStyle = PIN_STYLES[note.pinColor] || PIN_STYLES.pink;
-          const tintClass = PAPER_TINT_CLASSES.includes(`paper-tint-${note.paperTint}`)
-            ? `paper-tint-${note.paperTint}`
-            : 'paper-tint-ivory';
-
-          card.className = `pinned-note typewriter-paper paper-perforation ${tintClass} rounded-xl p-5 pt-6 w-[270px] sm:w-[280px] cursor-grab flex flex-col justify-between ${
-            note.id === newlyAddedId ? 'animate-pin-land' : ''
-          }`;
-
-          if (isMobile && !note.manualMobilePos) {
-            card.style.position = 'relative';
-            card.style.margin = '0 auto 20px auto';
-            card.style.left = 'auto';
-            card.style.top = 'auto';
-          } else {
-            card.style.position = 'absolute';
-            card.style.left = `${note.x}px`;
-            card.style.top = `${note.y}px`;
-          }
-
-          card.style.transform = `rotate(${note.rotation || 0}deg)`;
-          card.style.zIndex = note.zIndex || (10 + idx);
+          card.className = `pinned-note typewriter-paper paper-tint-${note.paperTint || 'cream'} rounded-2xl p-4 pt-6 flex flex-col justify-between`;
           card.dataset.id = note.id;
 
-          const safeTitle = note.title ? escapeHTML(note.title) : '';
-          const safeBody = escapeHTML(note.body).replace(/\n/g, '<br>');
+          const clampedX = Math.max(12, Math.min(note.x ?? 24, Math.max(16, boardWidth - 260)));
+          const clampedY = Math.max(16, Math.min(note.y ?? 24, Math.max(20, boardHeight - 195)));
+          const rot = typeof note.rotation === 'number' ? note.rotation : 0;
+
+          card.style.left = `${clampedX}px`;
+          card.style.top = `${clampedY}px`;
+          card.style.transform = `rotate(${rot}deg)`;
+          card.style.zIndex = note.zIndex || 5;
 
           card.innerHTML = `
-            <!-- Pastel Pushpin -->
-            <div class="pushpin mx-auto -mt-8 mb-3 shrink-0" style="background-color: ${pinStyle.bg};" title="${pinStyle.label} Pin"></div>
-
-            <!-- Date & Optional Newsboy Bunny Stamp -->
-            <div class="flex items-center justify-between text-[11px] text-[#826850] border-b border-dashed border-[#d4c5ae] pb-1.5 mb-2">
-              <span>${escapeHTML(note.date || '')}</span>
-              ${
-                note.hasBunnyStamp !== false
-                  ? `<span class="px-2 py-0.5 rounded-full bg-[#ffd6e0]/65 border border-[#e3b3bf] font-bold text-[#572734] inline-flex items-center gap-1">${MINI_NEWSBOY_BUNNY_SVG} Press Mail</span>`
-                  : `<span class="px-2 py-0.5 rounded-full bg-[#f5ede0] border border-[#dfd1bc] font-bold text-[#6b4d36]">✉️ Memo</span>`
-              }
+            <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 pushpin pin-${note.pinColor || 'pink'}"></div>
+            <div>
+              <div class="flex items-center justify-between border-b border-[#dfd3c3] pb-1 mb-1.5">
+                <span class="font-typewriter text-[10px] uppercase tracking-wider text-[#8a684e]">Press Mail</span>
+                <span class="font-typewriter text-[10px] text-[#8a684e]">${escapeHtml(formatDate(note.createdAt))}</span>
+              </div>
+              <h4 class="font-typewriter-display text-sm sm:text-base text-[#2b211a] break-words leading-snug">
+                ${escapeHtml(note.title || 'Untitled Note')}
+              </h4>
+              <p class="font-typewriter text-xs text-[#2b211a] mt-1.5 whitespace-pre-wrap break-words leading-relaxed">
+                ${escapeHtml(note.body || '')}
+              </p>
             </div>
-
-            <!-- Note Headline & Body -->
-            <div class="flex-1">
-              ${safeTitle ? `<h3 class="font-special text-base sm:text-lg text-[#2d211b] mb-1.5 leading-snug break-words">${safeTitle}</h3>` : ''}
-              <p class="font-typewriter text-xs sm:text-sm text-[#382b24] leading-relaxed break-words">${safeBody}</p>
-            </div>
-
-            <!-- Subtle Footer -->
-            <div class="mt-3 pt-2 border-t border-dotted border-[#dfd2bc] flex items-center justify-between text-[10px] text-[#998068]">
-              <span>Click to edit</span>
-              <span>Newsletter</span>
+            <div class="pt-3 mt-2 border-t border-dashed border-[#dfd3c3] flex items-center justify-between text-[10px] font-typewriter text-[#8a684e]">
+              <span>${note.pressStamp === false ? '✉️ Note Mail' : '🐰 Pip Approved'}</span>
+              <span class="underline">Click to edit</span>
             </div>
           `;
 
-          attachCardInteractions(card, note);
-          notesContainer.appendChild(card);
+          attachNoteDragAndClick(card, note);
+          corkBoard.appendChild(card);
         });
-
-        adjustBoardMinHeight(filteredNotes);
       }
 
-      function attachCardInteractions(card, note) {
+      function attachNoteDragAndClick(card, note) {
         let isDragging = false;
         let hasMoved = false;
-        let startX = 0;
-        let startY = 0;
+        let startPointerX = 0;
+        let startPointerY = 0;
         let origLeft = 0;
         let origTop = 0;
 
-        function handleDown(e) {
-          if (e.button !== undefined && e.button !== 0) return;
-
-          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
+        card.addEventListener('pointerdown', (e) => {
           isDragging = true;
           hasMoved = false;
-          startX = clientX;
-          startY = clientY;
-
-          if (card.style.position !== 'absolute') {
-            const rect = card.getBoundingClientRect();
-            const containerRect = notesContainer.getBoundingClientRect();
-            note.x = rect.left - containerRect.left;
-            note.y = rect.top - containerRect.top;
-            note.manualMobilePos = true;
-            card.style.position = 'absolute';
-            card.style.margin = '0';
-            card.style.left = `${note.x}px`;
-            card.style.top = `${note.y}px`;
-          }
-
+          startPointerX = e.clientX;
+          startPointerY = e.clientY;
           origLeft = parseFloat(card.style.left) || 0;
           origTop = parseFloat(card.style.top) || 0;
 
           topZIndex += 1;
           note.zIndex = topZIndex;
           card.style.zIndex = topZIndex;
-          card.classList.add('dragging');
+          card.classList.add('is-dragging');
+          card.setPointerCapture(e.pointerId);
+        });
 
-          document.addEventListener('mousemove', handleMove);
-          document.addEventListener('mouseup', handleUp);
-          document.addEventListener('touchmove', handleMove, { passive: false });
-          document.addEventListener('touchend', handleUp);
-        }
-
-        function handleMove(e) {
+        card.addEventListener('pointermove', (e) => {
           if (!isDragging) return;
-          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-          const dx = clientX - startX;
-          const dy = clientY - startY;
-
+          const dx = e.clientX - startPointerX;
+          const dy = e.clientY - startPointerY;
           if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
             hasMoved = true;
-            if (e.cancelable) e.preventDefault();
           }
+          if (!hasMoved) return;
 
-          if (hasMoved) {
-            const maxX = Math.max(8, notesContainer.clientWidth - card.offsetWidth - 8);
-            const nextX = Math.min(maxX, Math.max(6, origLeft + dx));
-            const nextY = Math.max(6, origTop + dy);
+          const maxX = Math.max(12, corkBoard.clientWidth - card.offsetWidth - 12);
+          const maxY = Math.max(16, corkBoard.clientHeight - card.offsetHeight - 12);
+          const nextX = Math.max(10, Math.min(origLeft + dx, maxX));
+          const nextY = Math.max(14, Math.min(origTop + dy, maxY));
 
-            card.style.left = `${nextX}px`;
-            card.style.top = `${nextY}px`;
-            note.x = nextX;
-            note.y = nextY;
-          }
-        }
+          card.style.left = `${nextX}px`;
+          card.style.top = `${nextY}px`;
+          note.x = nextX;
+          note.y = nextY;
+        });
 
-        function handleUp() {
+        const endDrag = (e) => {
           if (!isDragging) return;
           isDragging = false;
-          card.classList.remove('dragging');
+          card.classList.remove('is-dragging');
           card.style.transform = `rotate(${note.rotation || 0}deg)`;
-
-          document.removeEventListener('mousemove', handleMove);
-          document.removeEventListener('mouseup', handleUp);
-          document.removeEventListener('touchmove', handleMove);
-          document.removeEventListener('touchend', handleUp);
+          try {
+            card.releasePointerCapture(e.pointerId);
+          } catch (_) {}
 
           if (hasMoved) {
-            adjustBoardMinHeight(notes);
             saveSingleNoteToCloud(note);
           } else {
-            openEditModal(note.id);
+            openNoteModal(note.id);
           }
-        }
+        };
 
-        card.addEventListener('mousedown', handleDown);
-        card.addEventListener('touchstart', handleDown, { passive: true });
+        card.addEventListener('pointerup', endDrag);
+        card.addEventListener('pointercancel', endDrag);
       }
 
       // =========================================================
-      // 6. PINNING NEW NOTES UP ONTO THE BULLETIN BOARD
+      // 7. ADD, EDIT, DELETE & TIDY NOTES
       // =========================================================
-      function handleAddNote() {
-        if (isPinningAnimation) return;
-
-        const title = noteTitleInput.value.trim();
-        const body = noteBodyInput.value.trim();
+      async function addNoteFromTypewriter() {
+        const title = titleInput.value.trim();
+        const body = bodyInput.value.trim();
 
         if (!title && !body) {
-          showToast('🐰', 'Type a little message on the paper first!');
-          noteBodyInput.focus();
+          showToast('🐰', 'Type a little message first before pinning!');
+          bodyInput.focus();
           return;
         }
 
-        const pos = getNextBoardPosition();
-        const tilt = Number(((Math.random() * 4.2) - 2.1).toFixed(2));
-        topZIndex += 1;
+        const boardWidth = corkBoard.clientWidth || 640;
+        const boardHeight = corkBoard.clientHeight || 560;
+        const colCount = Math.max(1, Math.floor((boardWidth - 32) / 265));
+        const idx = notes.length;
+        const defaultX = 24 + (idx % colCount) * 265 + Math.floor(Math.random() * 14);
+        const defaultY = 26 + Math.floor(idx / colCount) * 205 + Math.floor(Math.random() * 12);
 
+        topZIndex += 1;
         const newNote = {
-          id: 'note-' + Date.now(),
-          title: title,
-          body: body || title,
-          pinColor: selectedPin,
+          id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title: title || 'Quick Dispatch',
+          body: body || '',
+          pinColor: selectedPinColor,
           paperTint: selectedPaperTint,
-          hasBunnyStamp: bunnyStampEnabled,
-          date: formatDate(),
-          createdAt: Date.now(),
-          rotation: tilt,
-          x: pos.x,
-          y: pos.y,
-          zIndex: topZIndex
+          pressStamp: pressStampEnabled,
+          rotation: Number(((Math.random() - 0.5) * 5).toFixed(2)),
+          x: Math.min(defaultX, Math.max(20, boardWidth - 265)),
+          y: Math.min(defaultY, Math.max(24, boardHeight - 200)),
+          zIndex: topZIndex,
+          createdAt: new Date().toISOString()
         };
 
-        if (!title) newNote.title = '';
+        notes.push(newNote);
+        renderBulletinBoard();
 
-        // Ring bell, hop Pip the Newsboy Bunny, and fly paper up onto the board!
+        const addedEl = corkBoard.querySelector(`[data-id="${newNote.id}"]`);
+        if (addedEl) addedEl.classList.add('note-pop-in');
+
+        // Reset typewriter sheet
+        titleInput.value = '';
+        bodyInput.value = '';
+        updateRisingPaper();
+
         playCarriageBell();
         triggerBunnyHop();
-        isPinningAnimation = true;
-        risingPaperSheet.classList.add('paper-flying-up');
-        setBunnySpeech("Extra! Saved & pinned above! 📌");
+        setBunnySpeech('Ding! Pinned straight onto your cork board! 📌✨');
+        showToast('📌', 'Note pinned onto your bulletin board!');
 
-        setTimeout(async () => {
-          notes.unshift(newNote);
-          await saveSingleNoteToCloud(newNote);
-
-          // Reset fresh paper sheet back into the typewriter roller
-          risingPaperSheet.classList.remove('paper-flying-up');
-          noteTitleInput.value = '';
-          noteBodyInput.value = '';
-          isPinningAnimation = false;
-          updateRisingPaper(false, true);
-
-          showToast('📌', 'Note saved & pinned to your bulletin board!');
-          renderBulletinBoard(newNote.id);
-        }, 460);
+        await saveSingleNoteToCloud(newNote);
       }
 
-      async function tidyBulletinBoard() {
+      async function tidyBoardLayout() {
         if (notes.length === 0) return;
+        const boardWidth = corkBoard.clientWidth || 640;
+        const cols = Math.max(1, Math.floor((boardWidth - 28) / 262));
 
-        const boardWidth = notesContainer.clientWidth || 900;
-        const cardWidth = 280;
-        const gapX = 24;
-        const gapY = 250;
-        const cols = Math.max(1, Math.floor((boardWidth - 24) / (cardWidth + gapX)));
-        const gridWidth = cols * cardWidth + (cols - 1) * gapX;
-        const startX = Math.max(14, Math.floor((boardWidth - gridWidth) / 2));
-
-        notes.forEach((note, idx) => {
-          const col = idx % cols;
-          const row = Math.floor(idx / cols);
-          note.x = startX + col * (cardWidth + gapX);
-          note.y = 16 + row * gapY;
-          note.rotation = Number(((idx % 2 === 0 ? -1 : 1) * 0.8).toFixed(2));
-          note.manualMobilePos = false;
+        notes.forEach((note, index) => {
+          const col = index % cols;
+          const row = Math.floor(index / cols);
+          note.x = 22 + col * 262;
+          note.y = 24 + row * 205;
+          note.rotation = index % 2 === 0 ? -1.2 : 1.2;
         });
 
         renderBulletinBoard();
         playCarriageBell();
         triggerBunnyHop();
-        showToast('✨', 'Your bulletin board layout is tidied & saved!');
+        showToast('✨', 'Pip tidied up all your pinned notes!');
 
-        for (const note of notes) {
-          await saveSingleNoteToCloud(note);
+        for (const n of notes) {
+          await saveSingleNoteToCloud(n);
         }
       }
 
-      // =========================================================
-      // 7. EDIT / DELETE MODAL
-      // =========================================================
-      function openEditModal(noteId) {
-        const note = notes.find(n => n.id === noteId);
-        if (!note) return;
+      function openNoteModal(noteId) {
+        const target = notes.find((n) => n.id === noteId);
+        if (!target) return;
 
         editingNoteId = noteId;
-        modalSelectedPin = note.pinColor || 'pink';
-        applyPaperTint(modalPaperCard, note.paperTint || 'ivory');
+        modalTitleInput.value = target.title || '';
+        modalBodyInput.value = target.body || '';
+        modalSelectedPinColor = target.pinColor || 'pink';
+        applyPaperTint(noteModal.firstElementChild, target.paperTint || 'cream');
 
-        modalDateText.textContent = note.date || formatDate();
-        modalStampText.innerHTML = note.hasBunnyStamp !== false
-          ? `<span class="inline-flex items-center gap-1">${MINI_NEWSBOY_BUNNY_SVG} Press Mail</span>`
-          : '✉️ Memo';
-        modalTitleInput.value = note.title || '';
-        modalBodyInput.value = note.body || '';
-        refreshModalPinUI();
+        modalPinButtons.forEach((btn) => {
+          btn.style.outline = btn.dataset.modalPin === modalSelectedPinColor ? '2px solid #381f0f' : 'none';
+          btn.style.outlineOffset = '2px';
+        });
 
         noteModal.classList.remove('hidden');
         noteModal.classList.add('flex');
       }
 
-      function closeEditModal() {
+      function closeNoteModal() {
         editingNoteId = null;
         noteModal.classList.add('hidden');
         noteModal.classList.remove('flex');
       }
 
-      function refreshModalPinUI() {
-        const style = PIN_STYLES[modalSelectedPin] || PIN_STYLES.pink;
-        modalPinBadge.style.backgroundColor = style.bg;
-
-        document.querySelectorAll('.modal-pin-choice').forEach(btn => {
-          if (btn.dataset.pin === modalSelectedPin) {
-            btn.classList.add('ring-2', 'ring-offset-2', 'ring-[#573b2e]', 'scale-110');
-          } else {
-            btn.classList.remove('ring-2', 'ring-offset-2', 'ring-[#573b2e]', 'scale-110');
-          }
-        });
-      }
-
       async function saveModalEdits() {
         if (!editingNoteId) return;
-        const note = notes.find(n => n.id === editingNoteId);
-        if (!note) return;
+        const target = notes.find((n) => n.id === editingNoteId);
+        if (!target) return;
 
-        const nextTitle = modalTitleInput.value.trim();
-        const nextBody = modalBodyInput.value.trim();
+        target.title = modalTitleInput.value.trim() || 'Untitled Note';
+        target.body = modalBodyInput.value.trim();
+        target.pinColor = modalSelectedPinColor;
 
-        if (!nextTitle && !nextBody) {
-          showToast('🐰', 'Notes need at least a little text!');
-          return;
-        }
-
-        note.title = nextTitle;
-        note.body = nextBody || nextTitle;
-        note.pinColor = modalSelectedPin;
-
+        closeNoteModal();
         renderBulletinBoard();
-        closeEditModal();
         playCarriageBell();
-        showToast('💾', 'Note changes saved!');
-        await saveSingleNoteToCloud(note);
+        showToast('📌', 'Updated note pinned back on the board!');
+        await saveSingleNoteToCloud(target);
       }
 
       async function deleteModalNote() {
         if (!editingNoteId) return;
-        const idToDelete = editingNoteId;
-        notes = notes.filter(n => n.id !== idToDelete);
+        const idToRemove = editingNoteId;
+        notes = notes.filter((n) => n.id !== idToRemove);
+
+        closeNoteModal();
         renderBulletinBoard();
-        closeEditModal();
-        showToast('🗑️', 'Note unpinned & deleted.');
-        await deleteNoteFromCloud(idToDelete);
+        showToast('🗑️', 'Unpinned note from your board.');
+        await deleteSingleNoteFromCloud(idToRemove);
       }
 
       // =========================================================
-      // 8. INITIALIZATION & EVENT WIRING
+      // 8. PRESS PASS ACCOUNT MODAL & AUTH HANDLERS
       // =========================================================
-      function setupSingleFilePWA() {
-        // Generate Pip the Newsboy Bunny app icon as an SVG data URL
-        const appIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-          <rect width="512" height="512" rx="112" fill="#ffd6e0"/>
-          <rect x="24" y="24" width="464" height="464" rx="94" fill="none" stroke="#8c5c3c" stroke-width="14"/>
-          <path d="M150 220 C85 245, 65 365, 105 425 C132 452, 168 398, 168 310 Z" fill="#ffffff" stroke="#573b2e" stroke-width="14" stroke-linejoin="round"/>
-          <path d="M142 252 C102 278, 90 360, 112 398 C130 416, 148 372, 152 310 Z" fill="#ffb8c9"/>
-          <path d="M362 220 C427 245, 447 365, 407 425 C380 452, 344 398, 344 310 Z" fill="#ffffff" stroke="#573b2e" stroke-width="14" stroke-linejoin="round"/>
-          <path d="M370 252 C410 278, 422 360, 400 398 C382 416, 364 372, 360 310 Z" fill="#ffb8c9"/>
-          <ellipse cx="256" cy="305" rx="115" ry="96" fill="#ffffff" stroke="#573b2e" stroke-width="14"/>
-          <path d="M138 222 C130 115, 382 115, 374 222 C332 204, 180 204, 138 222 Z" fill="#b88863" stroke="#573b2e" stroke-width="14" stroke-linejoin="round"/>
-          <circle cx="256" cy="128" r="16" fill="#fff3c4" stroke="#573b2e" stroke-width="10"/>
-          <path d="M148 222 Q256 184 364 222 Q382 246 346 246 Q256 218 166 246 Q130 246 148 222 Z" fill="#8c5c3c" stroke="#573b2e" stroke-width="13" stroke-linejoin="round"/>
-          <ellipse cx="182" cy="322" rx="22" ry="14" fill="#ffb8c9" opacity="0.85"/>
-          <ellipse cx="330" cy="322" rx="22" ry="14" fill="#ffb8c9" opacity="0.85"/>
-          <circle cx="214" cy="292" r="14" fill="#472f23"/>
-          <circle cx="298" cy="292" r="14" fill="#472f23"/>
-          <path d="M242 318 Q256 308 270 318 Q256 332 242 318 Z" fill="#ff9eb5"/>
-          <path d="M234 336 Q256 354 278 336" fill="none" stroke="#573b2e" stroke-width="11" stroke-linecap="round"/>
-        </svg>`;
-        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(appIconSvg);
-
-        // Attach Apple Touch Icon
-        const appleIcon = document.createElement('link');
-        appleIcon.rel = 'apple-touch-icon';
-        appleIcon.href = iconUrl;
-        document.head.appendChild(appleIcon);
-
-        // Create inline Web App Manifest blob
-        const manifest = {
-          name: 'Newsletter — Cozy Typewriter Notes',
-          short_name: 'Newsletter',
-          description: 'A cozy pastel typewriter and cork bulletin board notes app with Pip the Newsboy Bunny.',
-          start_url: window.location.href,
-          display: 'standalone',
-          background_color: '#2f1b0e',
-          theme_color: '#5e3820',
-          icons: [
-            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(manifestLink);
-
-        // Listen for native browser install prompt (Chrome, Edge, Android)
-        let deferredPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          deferredPrompt = e;
-        });
-
-        if (installAppBtn) {
-          // Hide button if already running as an installed standalone app
-          if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
-            installAppBtn.classList.add('hidden');
-          }
-
-          installAppBtn.addEventListener('click', async () => {
-            if (deferredPrompt) {
-              deferredPrompt.prompt();
-              const choice = await deferredPrompt.userChoice;
-              deferredPrompt = null;
-              if (choice.outcome === 'accepted') {
-                showToast('🐰', 'Newsletter installed as an app!');
-              }
-            } else {
-              // Helpful instructions for Safari / iOS or GitHub Pages
-              showToast('📲', 'Host on GitHub Pages, then tap Share → "Add to Home Screen" or Browser Menu → "Install App"!');
-            }
-          });
+      function updateAccountHeaderUI() {
+        if (!accountBtnLabel || !accountBtnIcon) return;
+        if (currentUser && !currentUser.isAnonymous && currentUser.email) {
+          const label = currentUser.displayName || currentUser.email.split('@')[0];
+          accountBtnIcon.textContent = '🐰';
+          accountBtnLabel.textContent = label;
+        } else {
+          accountBtnIcon.textContent = '🪪';
+          accountBtnLabel.textContent = 'Sign In / Create Account';
         }
       }
 
-      function init() {
-        setupSingleFilePWA();
-        liveDateDisplay.textContent = formatDate();
+      function setAuthModalMode(mode) {
+        authMode = mode;
+        authErrorBanner.classList.add('hidden');
+        if (mode === 'signup') {
+          tabSignupBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#fcfaf4] text-[#381f0f] shadow-xs border border-[#bda486] cursor-pointer transition';
+          tabLoginBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-[#694833] hover:text-[#381f0f] cursor-pointer transition';
+          penNameFieldGroup.classList.remove('hidden');
+          authHelperNote.textContent = '🐰 Creating an account keeps your current board notes and saves every future note to your Press Pass!';
+          accountSubmitBtn.textContent = '✨ Create My Account';
+        } else {
+          tabLoginBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#fcfaf4] text-[#381f0f] shadow-xs border border-[#bda486] cursor-pointer transition';
+          tabSignupBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-[#694833] hover:text-[#381f0f] cursor-pointer transition';
+          penNameFieldGroup.classList.add('hidden');
+          authHelperNote.textContent = '🔑 Log in with your Press Pass email and password to load your saved bulletin board.';
+          accountSubmitBtn.textContent = '🔑 Log In';
+        }
+      }
 
-        initCloudStorage();
-        updateRisingPaper(false, true);
+      function openAccountModal() {
+        authErrorBanner.classList.add('hidden');
+        if (currentUser && !currentUser.isAnonymous && currentUser.email) {
+          accountLoggedInView.classList.remove('hidden');
+          accountAuthForm.classList.add('hidden');
+          const namePart = currentUser.displayName ? `${currentUser.displayName} (${currentUser.email})` : currentUser.email;
+          activeAccountEmail.textContent = namePart;
+        } else {
+          accountLoggedInView.classList.add('hidden');
+          accountAuthForm.classList.remove('hidden');
+          setAuthModalMode('signup');
+        }
+        accountModal.classList.remove('hidden');
+        accountModal.classList.add('flex');
+      }
 
-        // Clicking anywhere on the rising paper focuses the typing area
-        risingPaperSheet.addEventListener('click', (e) => {
-          if (e.target !== noteTitleInput && e.target !== noteBodyInput) {
-            noteBodyInput.focus();
-          }
-        });
+      function closeAccountModal() {
+        accountModal.classList.add('hidden');
+        accountModal.classList.remove('flex');
+      }
 
-        // Typing directly on the page automatically focuses the typewriter paper
-        document.addEventListener('keydown', (e) => {
-          const isModalOpen = !noteModal.classList.contains('hidden');
-          if (isModalOpen) return;
-          const tag = document.activeElement ? document.activeElement.tagName : '';
-          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-          if (e.ctrlKey || e.metaKey || e.altKey) return;
-          if (e.key.length === 1) {
-            noteBodyInput.focus();
-          }
-        });
+      function formatFriendlyAuthError(err) {
+        const code = err?.code || '';
+        if (code.includes('email-already-in-use') || code.includes('credential-already-in-use')) {
+          return 'That email already has a Press Pass! Switch to the "Log In" tab.';
+        }
+        if (code.includes('invalid-email')) {
+          return 'Please enter a valid email address.';
+        }
+        if (code.includes('weak-password')) {
+          return 'Please pick a password with at least 6 characters.';
+        }
+        if (code.includes('user-not-found') || code.includes('wrong-password') || code.includes('invalid-credential')) {
+          return 'Email or password did not match. Double-check and try again!';
+        }
+        return err?.message || 'Could not complete account request. Please try again.';
+      }
 
-        // Input & Keydown listeners for live paper rising & typewriter clacks
-        [noteTitleInput, noteBodyInput].forEach(inputEl => {
-          inputEl.addEventListener('input', () => {
-            updateRisingPaper(true, false);
-          });
+      async function handleAccountFormSubmit(e) {
+        e.preventDefault();
+        authErrorBanner.classList.add('hidden');
 
-          inputEl.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-              e.preventDefault();
-              handleAddNote();
-              return;
-            }
-            if (e.key === 'Enter') {
+        const email = authEmailInput.value.trim().toLowerCase();
+        const password = authPasswordInput.value;
+        const penName = authPenNameInput.value.trim();
+
+        if (!email || password.length < 6) {
+          authErrorBanner.textContent = 'Please enter a valid email and a password of at least 6 characters.';
+          authErrorBanner.classList.remove('hidden');
+          return;
+        }
+
+        accountSubmitBtn.disabled = true;
+        const prevBtnText = accountSubmitBtn.textContent;
+        accountSubmitBtn.textContent = '⏳ Working...';
+
+        try {
+          if (auth) {
+            if (authMode === 'signup') {
+              const currentGuestNotes = [...notes];
+              let userCred;
+              if (auth.currentUser && auth.currentUser.isAnonymous) {
+                const credential = EmailAuthProvider.credential(email, password);
+                userCred = await linkWithCredential(auth.currentUser, credential);
+              } else {
+                userCred = await createUserWithEmailAndPassword(auth, email, password);
+              }
+              if (penName && userCred.user) {
+                await updateProfile(userCred.user, { displayName: penName });
+              }
+              currentUser = auth.currentUser;
+              updateAccountHeaderUI();
+              for (const n of currentGuestNotes) {
+                await saveSingleNoteToCloud(n);
+              }
+              closeAccountModal();
               playCarriageBell();
-              pressMatchingTypewriterKey('Enter');
-              updateRisingPaper(true, true);
-              return;
+              triggerBunnyHop();
+              setBunnySpeech(`Welcome, ${penName || email.split('@')[0]}! 🪪`);
+              showToast('🐰', 'Press Pass account created! All notes are saved to your account.');
+            } else {
+              await signInWithEmailAndPassword(auth, email, password);
+              currentUser = auth.currentUser;
+              updateAccountHeaderUI();
+              closeAccountModal();
+              playCarriageBell();
+              triggerBunnyHop();
+              setBunnySpeech(`Welcome back, ${currentUser.displayName || email.split('@')[0]}! 📰`);
+              showToast('🔑', 'Logged in! Loading your saved bulletin board.');
             }
-            if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-              playKeyClack();
-              pressMatchingTypewriterKey(e.key);
+          } else {
+            if (authMode === 'signup') {
+              if (inMemoryAccounts[email]) {
+                throw new Error('That email already has a Press Pass! Switch to the "Log In" tab.');
+              }
+              inMemoryAccounts[email] = {
+                email,
+                password,
+                displayName: penName || email.split('@')[0],
+                notes: [...notes]
+              };
+              currentUser = { uid: email, email, displayName: inMemoryAccounts[email].displayName, isAnonymous: false };
+              updateAccountHeaderUI();
+              closeAccountModal();
+              playCarriageBell();
+              triggerBunnyHop();
+              showToast('🐰', 'Press Pass account created! Your notes are saved.');
+            } else {
+              const acct = inMemoryAccounts[email];
+              if (!acct || acct.password !== password) {
+                throw new Error('Email or password did not match. Double-check and try again!');
+              }
+              currentUser = { uid: email, email, displayName: acct.displayName, isAnonymous: false };
+              notes = acct.notes && acct.notes.length > 0 ? [...acct.notes] : getStarterWelcomeNotes();
+              renderBulletinBoard();
+              updateAccountHeaderUI();
+              closeAccountModal();
+              playCarriageBell();
+              triggerBunnyHop();
+              showToast('🔑', `Welcome back, ${acct.displayName}!`);
             }
-          });
-        });
+          }
+          authPasswordInput.value = '';
+        } catch (err) {
+          authErrorBanner.textContent = formatFriendlyAuthError(err);
+          authErrorBanner.classList.remove('hidden');
+        } finally {
+          accountSubmitBtn.disabled = false;
+          accountSubmitBtn.textContent = prevBtnText;
+        }
+      }
 
-        // Clicking or tapping any round key on the vintage typewriter types directly onto the paper!
-        decorativeKeys.forEach(keyBtn => {
-          keyBtn.addEventListener('click', () => {
-            const keyVal = keyBtn.dataset.key;
-            pressMatchingTypewriterKey(keyVal === 'ENTER' ? 'Enter' : keyVal === 'BACKSPACE' ? 'Backspace' : keyVal);
-            insertFromOnScreenKey(keyVal);
-          });
-        });
+      async function handleAccountSignOut() {
+        try {
+          if (unsubscribeNotes) {
+            unsubscribeNotes();
+            unsubscribeNotes = null;
+          }
+          hasSeededInitialNotes = false;
+          if (auth) {
+            await signOut(auth);
+            await signInAnonymously(auth);
+          } else {
+            if (currentUser && currentUser.email && inMemoryAccounts[currentUser.email]) {
+              inMemoryAccounts[currentUser.email].notes = [...notes];
+            }
+            currentUser = null;
+            notes = getStarterWelcomeNotes();
+            renderBulletinBoard();
+          }
+          updateAccountHeaderUI();
+          closeAccountModal();
+          showToast('🚪', 'Logged out of your Press Pass.');
+        } catch (err) {
+          showToast('🐰', 'Could not log out right now. Try again!');
+        }
+      }
 
-        // Pastel Pushpin color picker
-        document.querySelectorAll('.pin-choice').forEach(btn => {
-          btn.addEventListener('click', () => {
-            selectedPin = btn.dataset.pin;
-            const style = PIN_STYLES[selectedPin] || PIN_STYLES.pink;
-            previewPinDot.style.backgroundColor = style.bg;
+      // =========================================================
+      // 9. CLOUD STORAGE (FIRESTORE) INITIALIZATION & SYNC
+      // =========================================================
+      const inMemoryAccounts = {};
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+      let db = null;
+      let auth = null;
+      let currentUser = null;
+      let unsubscribeNotes = null;
+      let hasSeededInitialNotes = false;
 
-            document.querySelectorAll('.pin-choice').forEach(b => {
-              b.classList.remove('ring-2', 'ring-offset-2', 'ring-[#573b2e]', 'scale-110');
-            });
-            btn.classList.add('ring-2', 'ring-offset-2', 'ring-[#573b2e]', 'scale-110');
-            playKeyClack();
-          });
-        });
+      function updateSaveIndicator(state) {
+        if (!saveStatusIcon || !saveStatusLabel) return;
+        if (state === 'saving') {
+          saveStatusIcon.textContent = '⏳';
+          saveStatusLabel.textContent = 'Saving...';
+        } else if (state === 'error') {
+          saveStatusIcon.textContent = '⚠️';
+          saveStatusLabel.textContent = 'Offline Mode';
+        } else {
+          saveStatusIcon.textContent = '✅';
+          saveStatusLabel.textContent = 'Saved';
+        }
+      }
 
-        // Pastel Paper Sheet tint picker
-        document.querySelectorAll('.tint-choice').forEach(btn => {
-          btn.addEventListener('click', () => {
-            selectedPaperTint = btn.dataset.tint;
-            applyPaperTint(risingPaperSheet, selectedPaperTint);
+      function getUserNotesCollection() {
+        if (!db || !currentUser) return null;
+        return collection(db, 'artifacts', appId, 'users', currentUser.uid, 'notes');
+      }
 
-            document.querySelectorAll('.tint-choice').forEach(b => {
-              b.classList.remove('ring-2', 'ring-offset-1', 'ring-[#573b2e]');
-            });
-            btn.classList.add('ring-2', 'ring-offset-1', 'ring-[#573b2e]');
-            playKeyClack();
-          });
-        });
+      async function saveSingleNoteToCloud(note) {
+        if (currentUser && !auth && currentUser.email && inMemoryAccounts[currentUser.email]) {
+          inMemoryAccounts[currentUser.email].notes = [...notes];
+        }
+        if (!db || !currentUser) {
+          updateSaveIndicator('saved');
+          return;
+        }
+        try {
+          updateSaveIndicator('saving');
+          const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', note.id);
+          await setDoc(noteRef, note);
+          updateSaveIndicator('saved');
+        } catch (err) {
+          console.error('Failed to save note:', err);
+          updateSaveIndicator('error');
+        }
+      }
 
-        // Optional Newsboy Bunny Stamp Toggle
-        stampToggleBtn.addEventListener('click', () => {
-          bunnyStampEnabled = !bunnyStampEnabled;
-          stampToggleIcon.textContent = bunnyStampEnabled ? '🐰' : '✉️';
-          stampToggleLabel.textContent = bunnyStampEnabled ? 'Press Stamp: ON' : 'Press Stamp: OFF';
-          liveStampBadge.textContent = bunnyStampEnabled ? '🐰 Press Stamp' : '✉️ Plain Memo';
-          playKeyClack();
-        });
+      async function deleteSingleNoteFromCloud(noteId) {
+        if (currentUser && !auth && currentUser.email && inMemoryAccounts[currentUser.email]) {
+          inMemoryAccounts[currentUser.email].notes = [...notes];
+        }
+        if (!db || !currentUser) {
+          updateSaveIndicator('saved');
+          return;
+        }
+        try {
+          updateSaveIndicator('saving');
+          const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', noteId);
+          await deleteDoc(noteRef);
+          updateSaveIndicator('saved');
+        } catch (err) {
+          console.error('Failed to delete note:', err);
+          updateSaveIndicator('error');
+        }
+      }
 
-        // Search filter input
-        searchNotesInput.addEventListener('input', (e) => {
-          searchQuery = e.target.value;
+      async function seedWelcomeNotesToCloud() {
+        const welcomeNotes = getStarterWelcomeNotes();
+        notes = welcomeNotes;
+        renderBulletinBoard();
+        for (const item of welcomeNotes) {
+          await saveSingleNoteToCloud(item);
+        }
+      }
+
+      async function initCloudStorage() {
+        updateAccountHeaderUI();
+        if (notes.length === 0) {
+          notes = getStarterWelcomeNotes();
           renderBulletinBoard();
-        });
+        }
 
-        // Add Note Button
-        addNoteBtn.addEventListener('click', handleAddNote);
+        if (typeof __firebase_config === 'undefined') {
+          updateSaveIndicator('saved');
+          return;
+        }
 
-        // Clear Draft Button
-        clearDraftBtn.addEventListener('click', () => {
-          noteTitleInput.value = '';
-          noteBodyInput.value = '';
-          updateRisingPaper(false, true);
-          playKeyClack();
-          showToast('🧹', 'Fresh sheet loaded in the roller!');
-        });
+        try {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
 
-        // Sound Toggle
-        soundToggleBtn.addEventListener('click', () => {
-          soundEnabled = !soundEnabled;
-          soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
-          soundLabel.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
-          if (soundEnabled) playCarriageBell();
-        });
+          try {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+              await signInAnonymously(auth);
+            }
+          } catch (authErr) {
+            console.warn('Initial auth skipped in preview mode:', authErr);
+            updateSaveIndicator('saved');
+          }
 
-        // Tidy Board Button
-        tidyBoardBtn.addEventListener('click', tidyBulletinBoard);
+          onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            updateAccountHeaderUI();
+            if (!user) return;
 
-        // Restore Welcome Notes
-        restoreSamplesBtn.addEventListener('click', async () => {
-          await seedWelcomeNotesToCloud();
-          playCarriageBell();
-          triggerBunnyHop();
-          showToast('🐰', 'Welcome notes pinned & saved!');
-        });
+            if (unsubscribeNotes) unsubscribeNotes();
+            hasSeededInitialNotes = false;
+            const notesCol = getUserNotesCollection();
+            if (!notesCol) return;
 
-        // Newsboy Bunny Mascot Click
-        bunnyMascot.addEventListener('click', () => {
+            unsubscribeNotes = onSnapshot(
+              notesCol,
+              async (snapshot) => {
+                if (snapshot.empty && !hasSeededInitialNotes) {
+                  hasSeededInitialNotes = true;
+                  await seedWelcomeNotesToCloud();
+                  return;
+                }
+                hasSeededInitialNotes = true;
+                notes = snapshot.docs.map((docSnap) => ({
+                  id: docSnap.id,
+                  ...docSnap.data()
+                }));
+                notes.forEach((n) => {
+                  if ((n.zIndex || 0) > topZIndex) topZIndex = n.zIndex;
+                });
+                updateSaveIndicator('saved');
+                renderBulletinBoard();
+              },
+              (err) => {
+                console.warn('Firestore snapshot warning:', err);
+                if (notes.length === 0) {
+                  notes = getStarterWelcomeNotes();
+                  renderBulletinBoard();
+                }
+                updateSaveIndicator('saved');
+              }
+            );
+          });
+        } catch (err) {
+          console.warn('Cloud storage unavailable, using session state:', err);
+          if (notes.length === 0) {
+            notes = getStarterWelcomeNotes();
+            renderBulletinBoard();
+          }
+          updateSaveIndicator('saved');
+        }
+      }
+
+      // =========================================================
+      // 10. EVENT LISTENERS & INITIALIZATION
+      // =========================================================
+      function bindEvents() {
+        bunnyMascot?.addEventListener('click', () => {
           playCarriageBell();
           triggerBunnyHop();
           setBunnySpeech();
         });
 
-        // Modal Pin Pickers & Buttons
-        document.querySelectorAll('.modal-pin-choice').forEach(btn => {
-          btn.addEventListener('click', () => {
-            modalSelectedPin = btn.dataset.pin;
-            refreshModalPinUI();
-            playKeyClack();
+        soundToggleBtn?.addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+          soundLabel.textContent = soundEnabled ? 'Sound On' : 'Muted';
+          if (soundEnabled) playCarriageBell();
+        });
+
+        clearDraftBtn?.addEventListener('click', () => {
+          titleInput.value = '';
+          bodyInput.value = '';
+          updateRisingPaper();
+          bodyInput.focus();
+          showToast('📄', 'Fresh sheet loaded into the roller!');
+        });
+
+        titleInput?.addEventListener('input', () => {
+          updateRisingPaper();
+        });
+
+        bodyInput?.addEventListener('input', () => {
+          updateRisingPaper();
+        });
+
+        [titleInput, bodyInput].filter(Boolean).forEach((inputEl) => {
+          inputEl.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+              e.preventDefault();
+              addNoteFromTypewriter();
+              return;
+            }
+            if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') {
+              playTypewriterClack(e.key === 'Enter');
+              pressMatchingTypewriterKey(e.key);
+            }
           });
         });
 
-        modalSaveBtn.addEventListener('click', saveModalEdits);
-        modalDeleteBtn.addEventListener('click', deleteModalNote);
-        modalCloseBtn.addEventListener('click', closeEditModal);
-        noteModal.addEventListener('click', (e) => {
-          if (e.target === noteModal) closeEditModal();
+        typewriterKeys.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const keyVal = btn.dataset.key;
+            if (!keyVal) return;
+            btn.classList.add('is-pressed');
+            setTimeout(() => btn.classList.remove('is-pressed'), 130);
+            insertFromOnScreenKey(keyVal);
+          });
         });
 
-        // Responsive resize handling
-        let resizeTimer;
+        pinColorButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedPinColor = btn.dataset.pin;
+            pinColorButtons.forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            updateRisingPaper();
+          });
+        });
+
+        paperTintButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedPaperTint = btn.dataset.tint;
+            paperTintButtons.forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            applyPaperTint(activePaperSheet, selectedPaperTint);
+          });
+        });
+
+        pressStampToggleBtn?.addEventListener('click', () => {
+          pressStampEnabled = !pressStampEnabled;
+          pressStampToggleBtn.textContent = pressStampEnabled ? '🐰 Press Stamp: ON' : '🐰 Press Stamp: OFF';
+          pressStampToggleBtn.style.opacity = pressStampEnabled ? '1' : '0.68';
+          updateRisingPaper();
+        });
+
+        addNoteBtn?.addEventListener('click', addNoteFromTypewriter);
+
+        searchNotesInput?.addEventListener('input', (e) => {
+          searchQuery = e.target.value;
+          renderBulletinBoard();
+        });
+
+        tidyBoardBtn?.addEventListener('click', tidyBoardLayout);
+
+        // Board Size Preset Buttons (Cozy / Medium / Giant)
+        boardSizeButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetHeight = Number(btn.dataset.boardSize) || 430;
+            if (corkBoard) {
+              corkBoard.style.height = `${targetHeight}px`;
+            }
+            boardSizeButtons.forEach((b) => {
+              b.classList.remove('active', 'bg-[#f8c8dc]', 'text-[#3d281a]', 'shadow-2xs');
+              b.classList.add('text-[#6e472b]');
+            });
+            btn.classList.add('active', 'bg-[#f8c8dc]', 'text-[#3d281a]', 'shadow-2xs');
+            btn.classList.remove('text-[#6e472b]');
+            setTimeout(() => renderBulletinBoard(), 160);
+          });
+        });
+
+        // Smooth Bottom Handle Drag-to-Resize
+        if (boardResizeHandle && corkBoard) {
+          let isResizingBoard = false;
+          let startY = 0;
+          let startHeight = 430;
+
+          boardResizeHandle.addEventListener('pointerdown', (e) => {
+            isResizingBoard = true;
+            startY = e.clientY;
+            startHeight = corkBoard.getBoundingClientRect().height;
+            corkBoard.style.transition = 'none';
+            boardResizeHandle.setPointerCapture(e.pointerId);
+          });
+
+          boardResizeHandle.addEventListener('pointermove', (e) => {
+            if (!isResizingBoard) return;
+            const deltaY = e.clientY - startY;
+            const nextHeight = Math.max(240, Math.min(860, Math.round(startHeight + deltaY)));
+            corkBoard.style.height = `${nextHeight}px`;
+            boardSizeButtons.forEach((b) => {
+              b.classList.remove('active', 'bg-[#f8c8dc]', 'text-[#3d281a]', 'shadow-2xs');
+              b.classList.add('text-[#6e472b]');
+            });
+            renderBulletinBoard();
+          });
+
+          const stopBoardResize = (e) => {
+            if (!isResizingBoard) return;
+            isResizingBoard = false;
+            corkBoard.style.transition = '';
+            try {
+              boardResizeHandle.releasePointerCapture(e.pointerId);
+            } catch (_) {}
+            renderBulletinBoard();
+          };
+
+          boardResizeHandle.addEventListener('pointerup', stopBoardResize);
+          boardResizeHandle.addEventListener('pointercancel', stopBoardResize);
+        }
+
+        accountBtn?.addEventListener('click', openAccountModal);
+        tabSignupBtn?.addEventListener('click', () => setAuthModalMode('signup'));
+        tabLoginBtn?.addEventListener('click', () => setAuthModalMode('login'));
+        accountAuthForm?.addEventListener('submit', handleAccountFormSubmit);
+        accountSignOutBtn?.addEventListener('click', handleAccountSignOut);
+        accountLoggedInCloseBtn?.addEventListener('click', closeAccountModal);
+        accountCancelBtn?.addEventListener('click', closeAccountModal);
+        accountModal?.addEventListener('click', (e) => {
+          if (e.target === accountModal) closeAccountModal();
+        });
+
+        modalPinButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            modalSelectedPinColor = btn.dataset.modalPin;
+            modalPinButtons.forEach((b) => {
+              b.style.outline = b === btn ? '2px solid #381f0f' : 'none';
+              b.style.outlineOffset = '2px';
+            });
+          });
+        });
+
+        modalSaveBtn?.addEventListener('click', saveModalEdits);
+        modalDeleteBtn?.addEventListener('click', deleteModalNote);
+        modalCloseBtn?.addEventListener('click', closeNoteModal);
+        noteModal?.addEventListener('click', (e) => {
+          if (e.target === noteModal) closeNoteModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (noteModal && !noteModal.classList.contains('hidden')) closeNoteModal();
+            if (accountModal && !accountModal.classList.contains('hidden')) closeAccountModal();
+          }
+        });
+
         window.addEventListener('resize', () => {
-          clearTimeout(resizeTimer);
-          resizeTimer = setTimeout(() => renderBulletinBoard(), 180);
+          renderBulletinBoard();
         });
       }
 
-      window.addEventListener('DOMContentLoaded', init);
+      function startApp() {
+        try {
+          if (notes.length === 0) {
+            notes = getStarterWelcomeNotes();
+          }
+          renderBulletinBoard();
+          updateRisingPaper();
+          bindEvents();
+          initCloudStorage();
+        } catch (err) {
+          console.error('Newsletter boot error:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startApp);
+      } else {
+        startApp();
+      }
     })();
   </script>
 </body>
