@@ -1195,9 +1195,11 @@
             </div>
 
             <div class="tool-actions-grid">
+              <button type="button" id="brushToolBtn" class="btn btn-sm btn-pink" style="grid-column: span 2;">🖌️ Brush</button>
+              <button type="button" id="bucketToolBtn" class="btn btn-sm">🪣 Paint Bucket</button>
               <button type="button" id="eraserToolBtn" class="btn btn-sm">🧽 Eraser</button>
               <button type="button" id="undoStrokeBtn" class="btn btn-sm">↩️ Undo</button>
-              <button type="button" id="clearCanvasBtn" class="btn btn-sm" style="grid-column: span 2;">🗑️ Clear Board</button>
+              <button type="button" id="clearCanvasBtn" class="btn btn-sm">🗑️ Clear</button>
             </div>
           </div>
         </div>
@@ -1772,7 +1774,7 @@
       isDrawing: false,
       color: '#4A3B47',
       size: 6,
-      isEraser: false,
+      tool: 'brush', // 'brush' | 'bucket' | 'eraser'
       history: [],
       initialized: false,
 
@@ -1795,15 +1797,23 @@
 
         const startStroke = (e) => {
           e.preventDefault();
+          const pos = getPos(e);
+
+          if (this.tool === 'bucket') {
+            this.saveSnapshot();
+            this.floodFill(pos.x, pos.y, this.color);
+            playChime('pop');
+            return;
+          }
+
           this.saveSnapshot();
           this.isDrawing = true;
-          const pos = getPos(e);
           this.ctx.beginPath();
           this.ctx.moveTo(pos.x, pos.y);
           this.ctx.lineCap = 'round';
           this.ctx.lineJoin = 'round';
-          this.ctx.strokeStyle = this.isEraser ? '#FFFFFF' : this.color;
-          this.ctx.lineWidth = this.isEraser ? this.size * 2.4 : this.size;
+          this.ctx.strokeStyle = this.tool === 'eraser' ? '#FFFFFF' : this.color;
+          this.ctx.lineWidth = this.tool === 'eraser' ? this.size * 2.4 : this.size;
           this.ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
           this.ctx.stroke();
         };
@@ -1828,10 +1838,107 @@
 
         this.canvas.addEventListener('touchstart', startStroke, { passive: false });
         this.canvas.addEventListener('touchmove', moveStroke, { passive: false });
-        this.canvas.addEventListener('touchend', endStroke);
+        window.addEventListener('touchend', endStroke);
 
         window.addEventListener('resize', () => this.resize());
         this.renderToolsUI();
+      },
+
+      floodFill(cssX, cssY, fillHex) {
+        if (!this.canvas || !this.ctx) return;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+        if (w <= 0 || h <= 0) return;
+
+        const rect = this.canvas.getBoundingClientRect();
+        const scaleX = w / (rect.width || w);
+        const scaleY = h / (rect.height || h);
+        const startX = Math.floor(cssX * scaleX);
+        const startY = Math.floor(cssY * scaleY);
+        if (startX < 0 || startX >= w || startY < 0 || startY >= h) return;
+
+        // Parse hex color into RGB
+        const cleanHex = fillHex.replace('#', '');
+        const fillR = parseInt(cleanHex.slice(0, 2), 16) || 0;
+        const fillG = parseInt(cleanHex.slice(2, 4), 16) || 0;
+        const fillB = parseInt(cleanHex.slice(4, 6), 16) || 0;
+
+        const imgData = this.ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const startIdx = (startY * w + startX) * 4;
+        const targetR = data[startIdx];
+        const targetG = data[startIdx + 1];
+        const targetB = data[startIdx + 2];
+
+        // Avoid redundant fill if clicking the exact same color
+        if (
+          Math.abs(targetR - fillR) <= 4 &&
+          Math.abs(targetG - fillG) <= 4 &&
+          Math.abs(targetB - fillB) <= 4
+        ) {
+          return;
+        }
+
+        // Tolerance handles anti-aliased brush edges cleanly
+        const tolerance = 38;
+        const visited = new Uint8Array(w * h);
+        const matchesTarget = (pixelOffset) => {
+          const dr = data[pixelOffset] - targetR;
+          const dg = data[pixelOffset + 1] - targetG;
+          const db = data[pixelOffset + 2] - targetB;
+          return (dr * dr + dg * dg + db * db) <= (tolerance * tolerance * 3);
+        };
+
+        // Fast scanline flood-fill stack
+        const stack = [[startX, startY]];
+        while (stack.length > 0) {
+          const [cx, cy] = stack.pop();
+          let x = cx;
+          let rowOffset = cy * w;
+
+          while (x >= 0 && !visited[rowOffset + x] && matchesTarget((rowOffset + x) * 4)) {
+            x--;
+          }
+          x++;
+
+          let spanAbove = false;
+          let spanBelow = false;
+
+          while (x < w && !visited[rowOffset + x] && matchesTarget((rowOffset + x) * 4)) {
+            const pIdx = rowOffset + x;
+            visited[pIdx] = 1;
+            const dIdx = pIdx * 4;
+            data[dIdx] = fillR;
+            data[dIdx + 1] = fillG;
+            data[dIdx + 2] = fillB;
+            data[dIdx + 3] = 255;
+
+            if (cy > 0) {
+              const upIdx = (cy - 1) * w + x;
+              const upMatch = !visited[upIdx] && matchesTarget(upIdx * 4);
+              if (!spanAbove && upMatch) {
+                stack.push([x, cy - 1]);
+                spanAbove = true;
+              } else if (spanAbove && !upMatch) {
+                spanAbove = false;
+              }
+            }
+
+            if (cy < h - 1) {
+              const downIdx = (cy + 1) * w + x;
+              const downMatch = !visited[downIdx] && matchesTarget(downIdx * 4);
+              if (!spanBelow && downMatch) {
+                stack.push([x, cy + 1]);
+                spanBelow = true;
+              } else if (spanBelow && !downMatch) {
+                spanBelow = false;
+              }
+            }
+            x++;
+          }
+        }
+
+        this.ctx.putImageData(imgData, 0, 0);
       },
 
       resize() {
@@ -1888,11 +1995,21 @@
 
       setColor(hex) {
         this.color = hex;
-        this.isEraser = false;
+        if (this.tool === 'eraser') {
+          this.tool = 'brush';
+        }
         const preview = document.getElementById('activeColorPreview');
         const hexLabel = document.getElementById('activeHexLabel');
         if (preview) preview.style.background = hex;
         if (hexLabel) hexLabel.textContent = hex.toUpperCase();
+        this.renderToolsUI();
+      },
+
+      setTool(toolName) {
+        this.tool = toolName;
+        if (this.canvas) {
+          this.canvas.style.cursor = toolName === 'bucket' ? 'cell' : 'crosshair';
+        }
         this.renderToolsUI();
       },
 
@@ -1916,7 +2033,7 @@
           QUICK_SWATCHES.forEach(hex => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'ink-btn' + (!this.isEraser && this.color.toLowerCase() === hex.toLowerCase() ? ' active' : '');
+            b.className = 'ink-btn' + (this.tool !== 'eraser' && this.color.toLowerCase() === hex.toLowerCase() ? ' active' : '');
             b.style.background = hex;
             b.title = hex;
             b.addEventListener('click', () => {
@@ -1942,16 +2059,19 @@
             b.appendChild(dot);
             b.addEventListener('click', () => {
               this.size = sz;
-              this.renderToolsUI();
+              if (this.tool === 'bucket') this.setTool('brush');
+              else this.renderToolsUI();
             });
             sizesEl.appendChild(b);
           });
         }
 
+        const brushBtn = document.getElementById('brushToolBtn');
+        const bucketBtn = document.getElementById('bucketToolBtn');
         const eraserBtn = document.getElementById('eraserToolBtn');
-        if (eraserBtn) {
-          eraserBtn.classList.toggle('btn-pink', this.isEraser);
-        }
+        if (brushBtn) brushBtn.classList.toggle('btn-pink', this.tool === 'brush');
+        if (bucketBtn) bucketBtn.classList.toggle('btn-pink', this.tool === 'bucket');
+        if (eraserBtn) eraserBtn.classList.toggle('btn-pink', this.tool === 'eraser');
       }
     };
 
@@ -2073,25 +2193,37 @@
     /* ==========================================================================
        6. UNIQUE TEXT-FREE MULTI-LAYERED AI BUNNY ARTWORK ENGINE
        ========================================================================== */
-    function generateAIDoodleDataURL(promptText) {
+    function generateAIDoodleDataURL(promptText, bot = null, stepSalt = 0) {
       const c = document.createElement('canvas');
       c.width = 440;
       c.height = 330;
       const ctx = c.getContext('2d');
       const p = (promptText || '').toLowerCase();
+      const botTag = bot ? `${bot.id || ''}-${bot.name || ''}-${bot.style || ''}` : 'cozy-bot';
 
-      // Deterministic seed from prompt text so each prompt yields a unique composition
-      let seed = 1337;
-      for (let i = 0; i < p.length; i++) {
-        seed = (seed * 31 + p.charCodeAt(i)) % 100000;
+      // Unique seed combining prompt + bot identity + round step so two bots NEVER draw identical art
+      let seed = 1337 + (stepSalt * 977);
+      const seedSource = `${p}::${botTag}`;
+      for (let i = 0; i < seedSource.length; i++) {
+        seed = (seed * 31 + seedSource.charCodeAt(i)) % 1000003;
       }
       const rand = () => {
         seed = (seed * 16807) % 2147483647;
         return (seed - 1) / 2147483646;
       };
 
+      // Each AI bot has its own preferred ink color, stroke thickness, and pastel tint shift
+      const BOT_INK_STYLES = [
+        { ink: '#4A3B47', w: 2.6, wobble: 1.4, tint: '#FFD6E8' },
+        { ink: '#3B426B', w: 3.1, wobble: 2.1, tint: '#D6DFFF' },
+        { ink: '#2F574A', w: 2.3, wobble: 1.1, tint: '#C7F5D9' },
+        { ink: '#6B3E52', w: 2.9, wobble: 1.8, tint: '#FFE0CC' },
+        { ink: '#4E396E', w: 2.5, wobble: 1.6, tint: '#E3D7FF' }
+      ];
+      const botArtStyle = BOT_INK_STYLES[Math.floor(rand() * BOT_INK_STYLES.length)];
+
       // Sketchy double-pass ink outline helper (never draws text)
-      const sketchLine = (fn, stroke = '#4A3B47', width = 2.5) => {
+      const sketchLine = (fn, stroke = botArtStyle.ink, width = botArtStyle.w) => {
         ctx.save();
         ctx.strokeStyle = stroke;
         ctx.lineWidth = width;
@@ -2101,15 +2233,15 @@
         fn(0, 0);
         ctx.stroke();
         ctx.strokeStyle = stroke;
-        ctx.globalAlpha = 0.35;
-        ctx.lineWidth = width * 0.7;
+        ctx.globalAlpha = 0.34;
+        ctx.lineWidth = width * 0.72;
         ctx.beginPath();
-        fn(1.4, -1.1);
+        fn((rand() - 0.5) * botArtStyle.wobble * 2, (rand() - 0.5) * botArtStyle.wobble * 2);
         ctx.stroke();
         ctx.restore();
       };
 
-      const fillAndSketch = (fn, fill, stroke = '#4A3B47', width = 2.5) => {
+      const fillAndSketch = (fn, fill, stroke = botArtStyle.ink, width = botArtStyle.w) => {
         ctx.save();
         ctx.fillStyle = fill;
         ctx.beginPath();
@@ -2121,9 +2253,10 @@
 
       const hasWord = (words) => words.some(w => new RegExp('\\b' + w + '(s|es)?\\b', 'i').test(p) || p.includes(w));
 
-      // 1. ENVIRONMENT / BACKDROP
+      // 1. ENVIRONMENT / BACKDROP (varied per bot)
+      const backdropRoll = rand();
       if (hasWord(['space', 'saturn', 'astronaut', 'galaxy', 'planet', 'alien', 'ufo', 'rocket'])) {
-        ctx.fillStyle = '#252142';
+        ctx.fillStyle = backdropRoll > 0.5 ? '#252142' : '#1E2A4A';
         ctx.fillRect(0, 0, 440, 330);
         for (let i = 0; i < 28; i++) {
           ctx.fillStyle = i % 2 === 0 ? '#FFF5CC' : '#FFD6E0';
@@ -2131,10 +2264,11 @@
           ctx.arc(rand() * 420 + 10, rand() * 290 + 10, 1.4 + rand() * 2.2, 0, Math.PI * 2);
           ctx.fill();
         }
-        fillAndSketch((ox, oy) => { ctx.arc(365 + ox, 64 + oy, 24, 0, Math.PI * 2); }, '#FFB5C8', '#4A3B47', 2);
-        sketchLine((ox, oy) => { ctx.ellipse(365 + ox, 64 + oy, 44, 11, -0.25, 0, Math.PI * 2); }, '#FFE08A', 3.2);
+        const planetX = backdropRoll > 0.5 ? 365 : 78;
+        fillAndSketch((ox, oy) => { ctx.arc(planetX + ox, 64 + oy, 24, 0, Math.PI * 2); }, '#FFB5C8', botArtStyle.ink, 2);
+        sketchLine((ox, oy) => { ctx.ellipse(planetX + ox, 64 + oy, 44, 11, -0.25, 0, Math.PI * 2); }, '#FFE08A', 3.2);
       } else if (hasWord(['ocean', 'sea', 'whale', 'fish', 'pirate', 'sail', 'boat', 'beach', 'shark', 'dolphin'])) {
-        ctx.fillStyle = '#E6F6FF';
+        ctx.fillStyle = backdropRoll > 0.5 ? '#E6F6FF' : '#FFF4E6';
         ctx.fillRect(0, 0, 440, 330);
         ctx.fillStyle = '#A8E2FF';
         ctx.fillRect(0, 215, 440, 115);
@@ -2153,20 +2287,22 @@
         fillAndSketch((ox, oy) => {
           ctx.arc(365 + ox, 58 + oy, 22, 0.4, Math.PI * 1.75);
           ctx.arc(375 + ox, 52 + oy, 18, Math.PI * 1.75, 0.4, true);
-        }, '#FFE08A', '#4A3B47', 2);
+        }, '#FFE08A', botArtStyle.ink, 2);
         ctx.fillStyle = '#3C3966';
         ctx.beginPath();
         ctx.ellipse(220, 315, 280, 75, 0, Math.PI, 0);
         ctx.fill();
       } else {
-        ctx.fillStyle = '#FFF9FC';
+        const skyTones = ['#FFF9FC', '#F7FAFF', '#FFFDF4', '#F8F6FF'];
+        const hillTones = ['#DDF6E4', '#E5F2FF', '#F3E8FF', '#FFF1D6'];
+        ctx.fillStyle = skyTones[Math.floor(rand() * skyTones.length)];
         ctx.fillRect(0, 0, 440, 330);
-        ctx.fillStyle = '#DDF6E4';
+        ctx.fillStyle = hillTones[Math.floor(rand() * hillTones.length)];
         ctx.beginPath();
-        ctx.ellipse(220, 315, 270, 75, 0, Math.PI, 0);
+        ctx.ellipse(220 + (rand() - 0.5) * 60, 315, 275, 75, 0, Math.PI, 0);
         ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        [85, 335].forEach(cx => {
+        [65 + rand() * 45, 310 + rand() * 45].forEach(cx => {
           ctx.beginPath();
           ctx.arc(cx, 54, 17, 0, Math.PI * 2);
           ctx.arc(cx + 17, 50, 21, 0, Math.PI * 2);
@@ -2175,25 +2311,26 @@
         });
       }
 
-      if (hasWord(['rainbow'])) {
+      if (hasWord(['rainbow']) || rand() < 0.14) {
         ['#FF9EB5', '#FFD194', '#FFF099', '#9BE8C2', '#9ED5FF', '#C8B6FF'].forEach((col, i) => {
           sketchLine((ox, oy) => { ctx.arc(220 + ox, 240 + oy, 155 - i * 8, Math.PI, 0); }, col, 6.2);
         });
       }
 
-      if (hasWord(['sun', 'sunny', 'sunshine'])) {
-        fillAndSketch((ox, oy) => { ctx.arc(72 + ox, 62 + oy, 24, 0, Math.PI * 2); }, '#FFE066', '#D99B26', 2.4);
+      if (hasWord(['sun', 'sunny', 'sunshine']) || rand() < 0.22) {
+        const sunX = rand() > 0.5 ? 72 : 368;
+        fillAndSketch((ox, oy) => { ctx.arc(sunX + ox, 62 + oy, 22, 0, Math.PI * 2); }, '#FFE066', '#D99B26', 2.4);
         for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
           sketchLine((ox, oy) => {
-            ctx.moveTo(72 + Math.cos(a) * 30 + ox, 62 + Math.sin(a) * 30 + oy);
-            ctx.lineTo(72 + Math.cos(a) * 40 + ox, 62 + Math.sin(a) * 40 + oy);
-          }, '#F5B82E', 2.6);
+            ctx.moveTo(sunX + Math.cos(a) * 28 + ox, 62 + Math.sin(a) * 28 + oy);
+            ctx.lineTo(sunX + Math.cos(a) * 38 + ox, 62 + Math.sin(a) * 38 + oy);
+          }, '#F5B82E', 2.4);
         }
       }
 
-      // 2. SUBJECT LIBRARY (DRAWS ACTUAL REQUESTED SUBJECTS; BUNNY ONLY IF EXPLICITLY MENTIONED)
+      // 2. SUBJECT LIBRARY
       const drawFaceDetails = (cx, cy, eyeSpread = 14, blush = true) => {
-        ctx.fillStyle = '#4A3B47';
+        ctx.fillStyle = botArtStyle.ink;
         ctx.beginPath();
         ctx.arc(cx - eyeSpread, cy, 3.6, 0, Math.PI * 2);
         ctx.arc(cx + eyeSpread, cy, 3.6, 0, Math.PI * 2);
@@ -2216,7 +2353,8 @@
         {
           keys: ['cat', 'kitten', 'kitty', 'meow'],
           draw: (cx, cy) => {
-            const fur = p.includes('black') ? '#595266' : p.includes('orange') || p.includes('ginger') ? '#FFCB9A' : '#FFF0D6';
+            const catCoats = ['#FFF0D6', '#FFCB9A', '#D6DCE8', '#595266', '#FFE4EC'];
+            const fur = p.includes('black') ? '#595266' : (p.includes('orange') || p.includes('ginger')) ? '#FFCB9A' : catCoats[Math.floor(rand() * catCoats.length)];
             fillAndSketch((ox, oy) => {
               ctx.moveTo(cx - 34 + ox, cy - 14 + oy); ctx.lineTo(cx - 26 + ox, cy - 54 + oy); ctx.lineTo(cx - 6 + ox, cy - 28 + oy); ctx.closePath();
             }, fur);
@@ -2224,45 +2362,41 @@
               ctx.moveTo(cx + 34 + ox, cy - 14 + oy); ctx.lineTo(cx + 26 + ox, cy - 54 + oy); ctx.lineTo(cx + 6 + ox, cy - 28 + oy); ctx.closePath();
             }, fur);
             fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + oy, 42, 34, 0, 0, Math.PI * 2); }, fur);
-            // Cat tail curl
-            sketchLine((ox, oy) => { ctx.moveTo(cx + 38 + ox, cy + 22 + oy); ctx.bezierCurveTo(cx + 68 + ox, cy + 16 + oy, cx + 66 + ox, cy - 18 + oy, cx + 48 + ox, cy - 14 + oy); }, '#4A3B47', 4.5);
+            sketchLine((ox, oy) => { ctx.moveTo(cx + 38 + ox, cy + 22 + oy); ctx.bezierCurveTo(cx + 68 + ox, cy + 16 + oy, cx + 66 + ox, cy - 18 + oy, cx + 48 + ox, cy - 14 + oy); }, botArtStyle.ink, 4.5);
             drawFaceDetails(cx, cy - 2, 15, true);
-            fillAndSketch((ox, oy) => { ctx.moveTo(cx - 4 + ox, cy + 5 + oy); ctx.lineTo(cx + 4 + ox, cy + 5 + oy); ctx.lineTo(cx + ox, cy + 10 + oy); ctx.closePath(); }, '#FF85A6', '#4A3B47', 1.5);
+            fillAndSketch((ox, oy) => { ctx.moveTo(cx - 4 + ox, cy + 5 + oy); ctx.lineTo(cx + 4 + ox, cy + 5 + oy); ctx.lineTo(cx + ox, cy + 10 + oy); ctx.closePath(); }, '#FF85A6', botArtStyle.ink, 1.5);
             sketchLine((ox, oy) => { ctx.arc(cx - 5 + ox, cy + 11 + oy, 5, 0, Math.PI); ctx.arc(cx + 5 + ox, cy + 11 + oy, 5, 0, Math.PI); });
-            // Whiskers
             sketchLine((ox, oy) => {
               ctx.moveTo(cx - 24 + ox, cy + 4 + oy); ctx.lineTo(cx - 48 + ox, cy + oy);
               ctx.moveTo(cx - 24 + ox, cy + 10 + oy); ctx.lineTo(cx - 48 + ox, cy + 12 + oy);
               ctx.moveTo(cx + 24 + ox, cy + 4 + oy); ctx.lineTo(cx + 48 + ox, cy + oy);
               ctx.moveTo(cx + 24 + ox, cy + 10 + oy); ctx.lineTo(cx + 48 + ox, cy + 12 + oy);
-            }, '#4A3B47', 1.8);
+            }, botArtStyle.ink, 1.8);
           }
         },
         {
           keys: ['dog', 'puppy', 'pup', 'woof', 'corgi', 'shiba'],
           draw: (cx, cy) => {
-            const fur = '#EBC6A4';
-            // Floppy ears
+            const fur = ['#EBC6A4', '#FFF2D6', '#D4A882', '#C9D3E0'][Math.floor(rand() * 4)];
             fillAndSketch((ox, oy) => { ctx.ellipse(cx - 38 + ox, cy - 4 + oy, 13, 28, 0.25, 0, Math.PI * 2); }, '#C89872');
             fillAndSketch((ox, oy) => { ctx.ellipse(cx + 38 + ox, cy - 4 + oy, 13, 28, -0.25, 0, Math.PI * 2); }, '#C89872');
             fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + oy, 40, 35, 0, 0, Math.PI * 2); }, fur);
             fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + 10 + oy, 20, 15, 0, 0, Math.PI * 2); }, '#FFF8EE');
             drawFaceDetails(cx, cy - 5, 14, true);
-            fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + 5 + oy, 6, 4.5, 0, 0, Math.PI * 2); }, '#4A3B47');
-            // Happy tongue
+            fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + 5 + oy, 6, 4.5, 0, 0, Math.PI * 2); }, botArtStyle.ink);
             fillAndSketch((ox, oy) => { ctx.roundRect(cx - 5 + ox, cy + 13 + oy, 10, 12, 5); }, '#FF8FA8');
           }
         },
         {
           keys: ['frog', 'toad', 'froggy'],
           draw: (cx, cy) => {
-            const green = '#9BE8B8';
+            const green = ['#9BE8B8', '#B8F2A6', '#8CE0C8'][Math.floor(rand() * 3)];
             fillAndSketch((ox, oy) => { ctx.arc(cx - 22 + ox, cy - 28 + oy, 15, 0, Math.PI * 2); }, green);
             fillAndSketch((ox, oy) => { ctx.arc(cx + 22 + ox, cy - 28 + oy, 15, 0, Math.PI * 2); }, green);
             fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + 2 + oy, 46, 32, 0, 0, Math.PI * 2); }, green);
             fillAndSketch((ox, oy) => { ctx.arc(cx - 22 + ox, cy - 28 + oy, 8, 0, Math.PI * 2); }, '#FFFFFF');
             fillAndSketch((ox, oy) => { ctx.arc(cx + 22 + ox, cy - 28 + oy, 8, 0, Math.PI * 2); }, '#FFFFFF');
-            ctx.fillStyle = '#4A3B47';
+            ctx.fillStyle = botArtStyle.ink;
             ctx.beginPath(); ctx.arc(cx - 22, cy - 28, 4, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 28, 4, 0, Math.PI * 2); ctx.fill();
             sketchLine((ox, oy) => { ctx.arc(cx + ox, cy + 6 + oy, 20, 0.15, Math.PI - 0.15); });
           }
@@ -2270,12 +2404,11 @@
         {
           keys: ['duck', 'duckling', 'chick', 'bird', 'swan'],
           draw: (cx, cy) => {
-            const bodyCol = p.includes('swan') ? '#FFFFFF' : '#FFE885';
+            const bodyCol = p.includes('swan') ? '#FFFFFF' : ['#FFE885', '#FFF2B2', '#FFD6E8'][Math.floor(rand() * 3)];
             fillAndSketch((ox, oy) => { ctx.ellipse(cx + 6 + ox, cy + 16 + oy, 38, 25, -0.1, 0, Math.PI * 2); }, bodyCol);
             fillAndSketch((ox, oy) => { ctx.arc(cx - 16 + ox, cy - 14 + oy, 22, 0, Math.PI * 2); }, bodyCol);
-            // Orange beak
             fillAndSketch((ox, oy) => { ctx.ellipse(cx - 38 + ox, cy - 11 + oy, 13, 6.5, 0, 0, Math.PI * 2); }, '#FFAC5E');
-            ctx.fillStyle = '#4A3B47';
+            ctx.fillStyle = botArtStyle.ink;
             ctx.beginPath(); ctx.arc(cx - 20, cy - 18, 3.4, 0, Math.PI * 2); ctx.fill();
             sketchLine((ox, oy) => { ctx.arc(cx + 8 + ox, cy + 16 + oy, 16, 0.2, Math.PI * 1.1); });
           }
@@ -2284,7 +2417,7 @@
           keys: ['bear', 'teddy', 'panda', 'koala'],
           draw: (cx, cy) => {
             const isPanda = p.includes('panda');
-            const fur = isPanda ? '#FFFFFF' : p.includes('koala') ? '#CFD8E3' : '#DFB99B';
+            const fur = isPanda ? '#FFFFFF' : p.includes('koala') ? '#CFD8E3' : ['#DFB99B', '#F2D5B8', '#C9A283'][Math.floor(rand() * 3)];
             const earCol = isPanda ? '#4A3B47' : fur;
             fillAndSketch((ox, oy) => { ctx.arc(cx - 30 + ox, cy - 30 + oy, 14, 0, Math.PI * 2); }, earCol);
             fillAndSketch((ox, oy) => { ctx.arc(cx + 30 + ox, cy - 30 + oy, 14, 0, Math.PI * 2); }, earCol);
@@ -2295,7 +2428,7 @@
             }
             fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + 10 + oy, 16, 12, 0, 0, Math.PI * 2); }, '#FFF8EE');
             drawFaceDetails(cx, cy - 4, 15, !isPanda);
-            fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + 6 + oy, 5, 3.8, 0, 0, Math.PI * 2); }, '#4A3B47');
+            fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + 6 + oy, 5, 3.8, 0, 0, Math.PI * 2); }, botArtStyle.ink);
           }
         },
         {
@@ -2306,7 +2439,7 @@
             fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + oy, 42, 33, 0, 0, Math.PI * 2); }, '#FFB07A');
             fillAndSketch((ox, oy) => { ctx.ellipse(cx - 20 + ox, cy + 14 + oy, 20, 14, 0, 0, Math.PI * 2); ctx.ellipse(cx + 20 + ox, cy + 14 + oy, 20, 14, 0, 0, Math.PI * 2); }, '#FFFDF9');
             drawFaceDetails(cx, cy - 4, 15, false);
-            fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy + 10 + oy, 4.5, 0, Math.PI * 2); }, '#4A3B47');
+            fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy + 10 + oy, 4.5, 0, Math.PI * 2); }, botArtStyle.ink);
           }
         },
         {
@@ -2322,17 +2455,16 @@
         {
           keys: ['whale', 'dolphin', 'shark', 'fish'],
           draw: (cx, cy) => {
-            const col = p.includes('shark') ? '#B8C7D9' : '#9ED8FF';
+            const col = p.includes('shark') ? '#B8C7D9' : ['#9ED8FF', '#B8B5FF', '#FFB5D8'][Math.floor(rand() * 3)];
             fillAndSketch((ox, oy) => { ctx.ellipse(cx - 6 + ox, cy + 4 + oy, 48, 30, 0, 0, Math.PI * 2); }, col);
             fillAndSketch((ox, oy) => {
               ctx.moveTo(cx + 38 + ox, cy + 4 + oy); ctx.lineTo(cx + 64 + ox, cy - 18 + oy); ctx.lineTo(cx + 56 + ox, cy + 4 + oy); ctx.lineTo(cx + 64 + ox, cy + 24 + oy); ctx.closePath();
             }, col);
-            // Water spout
             sketchLine((ox, oy) => {
               ctx.moveTo(cx - 10 + ox, cy - 26 + oy); ctx.quadraticCurveTo(cx - 24 + ox, cy - 52 + oy, cx - 34 + ox, cy - 42 + oy);
               ctx.moveTo(cx - 10 + ox, cy - 26 + oy); ctx.quadraticCurveTo(cx + 4 + ox, cy - 52 + oy, cx + 14 + ox, cy - 42 + oy);
             }, '#6EC5FF', 2.6);
-            ctx.fillStyle = '#4A3B47';
+            ctx.fillStyle = botArtStyle.ink;
             ctx.beginPath(); ctx.arc(cx - 32, cy, 3.6, 0, Math.PI * 2); ctx.fill();
             sketchLine((ox, oy) => { ctx.arc(cx - 26 + ox, cy + 10 + oy, 12, 0.2, Math.PI * 0.85); });
           }
@@ -2352,12 +2484,12 @@
             if (p.includes('bee')) {
               fillAndSketch((ox, oy) => { ctx.ellipse(cx - 10 + ox, cy - 24 + oy, 14, 18, -0.3, 0, Math.PI * 2); ctx.ellipse(cx + 10 + ox, cy - 24 + oy, 14, 18, 0.3, 0, Math.PI * 2); }, '#E6F7FF');
               fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + oy, 36, 25, 0, 0, Math.PI * 2); }, '#FFE066');
-              sketchLine((ox, oy) => { ctx.moveTo(cx - 8 + ox, cy - 23 + oy); ctx.lineTo(cx - 8 + ox, cy + 23 + oy); ctx.moveTo(cx + 8 + ox, cy - 23 + oy); ctx.lineTo(cx + 8 + ox, cy + 23 + oy); }, '#4A3B47', 4.5);
+              sketchLine((ox, oy) => { ctx.moveTo(cx - 8 + ox, cy - 23 + oy); ctx.lineTo(cx - 8 + ox, cy + 23 + oy); ctx.moveTo(cx + 8 + ox, cy - 23 + oy); ctx.lineTo(cx + 8 + ox, cy + 23 + oy); }, botArtStyle.ink, 4.5);
               drawFaceDetails(cx - 18, cy - 2, 7, true);
             } else {
               fillAndSketch((ox, oy) => { ctx.ellipse(cx - 24 + ox, cy - 10 + oy, 22, 18, -0.3, 0, Math.PI * 2); ctx.ellipse(cx - 20 + ox, cy + 16 + oy, 17, 14, 0.3, 0, Math.PI * 2); }, '#FFB5D8');
               fillAndSketch((ox, oy) => { ctx.ellipse(cx + 24 + ox, cy - 10 + oy, 22, 18, 0.3, 0, Math.PI * 2); ctx.ellipse(cx + 20 + ox, cy + 16 + oy, 17, 14, -0.3, 0, Math.PI * 2); }, '#C8B6FF');
-              fillAndSketch((ox, oy) => { ctx.roundRect(cx - 5 + ox, cy - 26 + oy, 10, 52, 5); }, '#4A3B47');
+              fillAndSketch((ox, oy) => { ctx.roundRect(cx - 5 + ox, cy - 26 + oy, 10, 52, 5); }, botArtStyle.ink);
               sketchLine((ox, oy) => { ctx.moveTo(cx - 3 + ox, cy - 26 + oy); ctx.lineTo(cx - 12 + ox, cy - 42 + oy); ctx.moveTo(cx + 3 + ox, cy - 26 + oy); ctx.lineTo(cx + 12 + ox, cy - 42 + oy); });
             }
           }
@@ -2365,8 +2497,7 @@
         {
           keys: ['dinosaur', 'dino', 'dragon', 't-rex'],
           draw: (cx, cy) => {
-            const col = p.includes('dragon') ? '#FFB5C8' : '#A8E6BA';
-            // Spikes
+            const col = p.includes('dragon') ? '#FFB5C8' : ['#A8E6BA', '#B5E8D5', '#C7D8FF'][Math.floor(rand() * 3)];
             [[-20, -34], [-4, -38], [12, -32]].forEach(([sx, sy]) => {
               fillAndSketch((ox, oy) => { ctx.moveTo(cx + sx - 7 + ox, cy + sy + 10 + oy); ctx.lineTo(cx + sx + ox, cy + sy - 6 + oy); ctx.lineTo(cx + sx + 7 + ox, cy + sy + 10 + oy); ctx.closePath(); }, '#FFE08A');
             });
@@ -2379,9 +2510,7 @@
           keys: ['unicorn', 'horse', 'pony'],
           draw: (cx, cy) => {
             fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + 4 + oy, 36, 34, 0, 0, Math.PI * 2); }, '#FFFFFF');
-            // Golden horn
             fillAndSketch((ox, oy) => { ctx.moveTo(cx - 8 + ox, cy - 26 + oy); ctx.lineTo(cx + ox, cy - 62 + oy); ctx.lineTo(cx + 8 + ox, cy - 26 + oy); ctx.closePath(); }, '#FFE066');
-            // Pastel mane
             fillAndSketch((ox, oy) => { ctx.arc(cx - 26 + ox, cy - 16 + oy, 14, 0, Math.PI * 2); }, '#FFB5E8');
             fillAndSketch((ox, oy) => { ctx.arc(cx - 32 + ox, cy + 2 + oy, 13, 0, Math.PI * 2); }, '#B8E8FF');
             drawFaceDetails(cx + 4, cy, 13, true);
@@ -2409,8 +2538,9 @@
         {
           keys: ['donut', 'doughnut', 'bagel'],
           draw: (cx, cy) => {
+            const glaze = ['#FFAACB', '#B8E8FF', '#E3D7FF', '#FFF099'][Math.floor(rand() * 4)];
             fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy + oy, 40, 0, Math.PI * 2); }, '#F4C892');
-            fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy - 2 + oy, 35, 0, Math.PI * 2); }, '#FFAACB');
+            fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy - 2 + oy, 35, 0, Math.PI * 2); }, glaze);
             fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy + oy, 13, 0, Math.PI * 2); }, '#FFF9FC');
             [[-18, -16], [16, -14], [-20, 12], [18, 14], [0, -24]].forEach(([sx, sy], idx) => {
               sketchLine((ox, oy) => { ctx.moveTo(cx + sx + ox, cy + sy + oy); ctx.lineTo(cx + sx + 6 + ox, cy + sy + 4 + oy); }, idx % 2 === 0 ? '#FFE066' : '#7EE0FF', 3.5);
@@ -2420,9 +2550,11 @@
         {
           keys: ['ice cream', 'cone', 'sundae', 'popsicle'],
           draw: (cx, cy) => {
+            const scoop1 = ['#FFB5D0', '#FFF0A6', '#D6DFFF'][Math.floor(rand() * 3)];
+            const scoop2 = ['#B8F2D8', '#FFD6A5', '#F3D1FF'][Math.floor(rand() * 3)];
             fillAndSketch((ox, oy) => { ctx.moveTo(cx - 22 + ox, cy + 4 + oy); ctx.lineTo(cx + 22 + ox, cy + 4 + oy); ctx.lineTo(cx + ox, cy + 52 + oy); ctx.closePath(); }, '#F2C68D');
-            fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy - 6 + oy, 25, 0, Math.PI * 2); }, '#FFB5D0');
-            fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy - 30 + oy, 20, 0, Math.PI * 2); }, '#B8F2D8');
+            fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy - 6 + oy, 25, 0, Math.PI * 2); }, scoop1);
+            fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy - 30 + oy, 20, 0, Math.PI * 2); }, scoop2);
             fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy - 52 + oy, 6, 0, Math.PI * 2); }, '#FF6B8B');
           }
         },
@@ -2438,10 +2570,11 @@
         {
           keys: ['boba', 'tea', 'coffee', 'latte', 'cup', 'mug', 'drink', 'smoothie'],
           draw: (cx, cy) => {
-            fillAndSketch((ox, oy) => { ctx.roundRect(cx - 26 + ox, cy - 26 + oy, 52, 66, 10); }, '#FFE4C4');
+            const drinkCol = ['#FFE4C4', '#E6D6FF', '#D4F5E0', '#FFD6E6'][Math.floor(rand() * 4)];
+            fillAndSketch((ox, oy) => { ctx.roundRect(cx - 26 + ox, cy - 26 + oy, 52, 66, 10); }, drinkCol);
             fillAndSketch((ox, oy) => { ctx.roundRect(cx - 30 + ox, cy - 32 + oy, 60, 10, 5); }, '#FFFFFF');
             sketchLine((ox, oy) => { ctx.moveTo(cx + 8 + ox, cy - 56 + oy); ctx.lineTo(cx + 2 + ox, cy - 8 + oy); }, '#FF7AA2', 5.5);
-            ctx.fillStyle = '#4A3B47';
+            ctx.fillStyle = botArtStyle.ink;
             [-12, -2, 10, -7, 6].forEach((bx, idx) => {
               ctx.beginPath(); ctx.arc(cx + bx, cy + 24 - (idx % 2) * 9, 4.4, 0, Math.PI * 2); ctx.fill();
             });
@@ -2476,10 +2609,10 @@
         {
           keys: ['car', 'bus', 'train', 'truck', 'bicycle', 'bike'],
           draw: (cx, cy) => {
-            fillAndSketch((ox, oy) => { ctx.roundRect(cx - 46 + ox, cy - 4 + oy, 92, 28, 10); }, '#FFB5C8');
-            fillAndSketch((ox, oy) => { ctx.roundRect(cx - 28 + ox, cy - 26 + oy, 56, 24, 10); }, '#FFE8F0');
-            fillAndSketch((ox, oy) => { ctx.arc(cx - 26 + ox, cy + 26 + oy, 12, 0, Math.PI * 2); }, '#4A3B47');
-            fillAndSketch((ox, oy) => { ctx.arc(cx + 26 + ox, cy + 26 + oy, 12, 0, Math.PI * 2); }, '#4A3B47');
+            fillAndSketch((ox, oy) => { ctx.roundRect(cx - 46 + ox, cy - 4 + oy, 92, 28, 10); }, botArtStyle.tint);
+            fillAndSketch((ox, oy) => { ctx.roundRect(cx - 28 + ox, cy - 26 + oy, 56, 24, 10); }, '#FFFFFF');
+            fillAndSketch((ox, oy) => { ctx.arc(cx - 26 + ox, cy + 26 + oy, 12, 0, Math.PI * 2); }, botArtStyle.ink);
+            fillAndSketch((ox, oy) => { ctx.arc(cx + 26 + ox, cy + 26 + oy, 12, 0, Math.PI * 2); }, botArtStyle.ink);
           }
         },
         {
@@ -2493,8 +2626,9 @@
         {
           keys: ['mushroom', 'toadstool'],
           draw: (cx, cy) => {
+            const cap = ['#FF9EB5', '#B8A4F8', '#FFBC80'][Math.floor(rand() * 3)];
             fillAndSketch((ox, oy) => { ctx.roundRect(cx - 18 + ox, cy - 2 + oy, 36, 42, 8); }, '#FFF5CC');
-            fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy - 2 + oy, 44, Math.PI, 0); ctx.closePath(); }, '#FF9EB5');
+            fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy - 2 + oy, 44, Math.PI, 0); ctx.closePath(); }, cap);
             [[-20, -18], [0, -28], [20, -16]].forEach(([dx, dy]) => {
               fillAndSketch((ox, oy) => { ctx.arc(cx + dx + ox, cy + dy + oy, 7, 0, Math.PI * 2); }, '#FFFFFF');
             });
@@ -2505,7 +2639,7 @@
           draw: (cx, cy) => {
             sketchLine((ox, oy) => { ctx.moveTo(cx + ox, cy + 48 + oy); ctx.lineTo(cx + ox, cy - 6 + oy); }, '#6BD49E', 4.5);
             for (let a = 0; a < Math.PI * 2; a += Math.PI / 3) {
-              fillAndSketch((ox, oy) => { ctx.arc(cx + Math.cos(a) * 18 + ox, cy - 14 + Math.sin(a) * 18 + oy, 12, 0, Math.PI * 2); }, '#FFB5D8');
+              fillAndSketch((ox, oy) => { ctx.arc(cx + Math.cos(a) * 18 + ox, cy - 14 + Math.sin(a) * 18 + oy, 12, 0, Math.PI * 2); }, botArtStyle.tint);
             }
             fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy - 14 + oy, 11, 0, Math.PI * 2); }, '#FFE066');
           }
@@ -2514,7 +2648,7 @@
           keys: ['castle', 'house', 'home', 'cottage', 'palace'],
           draw: (cx, cy) => {
             fillAndSketch((ox, oy) => { ctx.rect(cx - 38 + ox, cy - 8 + oy, 76, 48); }, '#FFF3D6');
-            fillAndSketch((ox, oy) => { ctx.moveTo(cx - 46 + ox, cy - 8 + oy); ctx.lineTo(cx + ox, cy - 46 + oy); ctx.lineTo(cx + 46 + ox, cy - 8 + oy); ctx.closePath(); }, '#FF9EB5');
+            fillAndSketch((ox, oy) => { ctx.moveTo(cx - 46 + ox, cy - 8 + oy); ctx.lineTo(cx + ox, cy - 46 + oy); ctx.lineTo(cx + 46 + ox, cy - 8 + oy); ctx.closePath(); }, botArtStyle.tint);
             fillAndSketch((ox, oy) => { ctx.roundRect(cx - 11 + ox, cy + 12 + oy, 22, 28, [10, 10, 0, 0]); }, '#C99B78');
           }
         },
@@ -2547,16 +2681,16 @@
         {
           keys: ['bunny', 'rabbit'],
           draw: (cx, cy) => {
-            fillAndSketch((ox, oy) => { ctx.roundRect(cx - 24 + ox, cy - 68 + oy, 16, 46, 8); }, '#FFD6E8');
-            fillAndSketch((ox, oy) => { ctx.roundRect(cx + 8 + ox, cy - 68 + oy, 16, 46, 8); }, '#FFD6E8');
-            fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + oy, 40, 33, 0, 0, Math.PI * 2); }, '#FFD6E8');
+            fillAndSketch((ox, oy) => { ctx.roundRect(cx - 24 + ox, cy - 68 + oy, 16, 46, 8); }, botArtStyle.tint);
+            fillAndSketch((ox, oy) => { ctx.roundRect(cx + 8 + ox, cy - 68 + oy, 16, 46, 8); }, botArtStyle.tint);
+            fillAndSketch((ox, oy) => { ctx.ellipse(cx + ox, cy + oy, 40, 33, 0, 0, Math.PI * 2); }, botArtStyle.tint);
             drawFaceDetails(cx, cy - 2, 14, true);
             fillAndSketch((ox, oy) => { ctx.arc(cx + ox, cy + 5 + oy, 3.5, 0, Math.PI * 2); }, '#FF85A6');
           }
         }
       ];
 
-      // Match up to 2 distinct subjects in the prompt
+      // Match subjects in the prompt, plus ~32% chance an AI bot playfully misinterprets or swaps a second prop
       const matched = [];
       for (const item of SUBJECT_DRAWERS) {
         if (hasWord(item.keys)) {
@@ -2565,30 +2699,123 @@
         }
       }
 
+      const nonBunnyPool = SUBJECT_DRAWERS.filter(d => !d.keys.includes('bunny'));
+      if (matched.length === 0) {
+        matched.push(nonBunnyPool[Math.floor(rand() * nonBunnyPool.length)]);
+      } else if (matched.length === 1 && rand() < 0.34) {
+        // Playful telephone-game doodle twist: bot adds an unexpected buddy/snack prop!
+        const twistProp = nonBunnyPool[Math.floor(rand() * nonBunnyPool.length)];
+        if (twistProp !== matched[0]) matched.push(twistProp);
+      } else if (matched.length === 2 && rand() < 0.28) {
+        // Bot misreads one of the two subjects into a funny look-alike
+        const swapIdx = rand() > 0.5 ? 1 : 0;
+        matched[swapIdx] = nonBunnyPool[Math.floor(rand() * nonBunnyPool.length)];
+      }
+
+      // Vary placement, flip, and scale per bot so compositions look genuinely hand-sketched by different players
+      const jitterX = (rand() - 0.5) * 34;
+      const jitterY = (rand() - 0.5) * 20;
+      const scaleFactor = 0.88 + rand() * 0.24;
+
       if (matched.length === 1) {
-        matched[0].draw(220, 178);
-      } else if (matched.length === 2) {
-        matched[0].draw(152, 182);
-        matched[1].draw(298, 190);
+        ctx.save();
+        ctx.translate(220 + jitterX, 178 + jitterY);
+        ctx.scale(scaleFactor, scaleFactor);
+        matched[0].draw(0, 0);
+        ctx.restore();
       } else {
-        // Fallback deterministic non-bunny cute creature/scene based on seed
-        const fallbacks = SUBJECT_DRAWERS.filter(d => !d.keys.includes('bunny'));
-        const pick = fallbacks[seed % fallbacks.length];
-        pick.draw(220, 178);
+        const swapSides = rand() > 0.5;
+        const leftItem = swapSides ? matched[1] : matched[0];
+        const rightItem = swapSides ? matched[0] : matched[1];
+
+        ctx.save();
+        ctx.translate(148 + jitterX * 0.6, 180 + jitterY * 0.6);
+        ctx.scale(scaleFactor * 0.92, scaleFactor * 0.92);
+        leftItem.draw(0, 0);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(300 + jitterX * 0.6, 188 - jitterY * 0.6);
+        ctx.scale(scaleFactor * 0.88, scaleFactor * 0.88);
+        rightItem.draw(0, 0);
+        ctx.restore();
+      }
+
+      // Occasional cute doodle sparkles/hearts around the sketch
+      if (rand() < 0.45) {
+        const sx = 60 + rand() * 320;
+        const sy = 45 + rand() * 70;
+        sketchLine((ox, oy) => {
+          ctx.moveTo(sx + ox, sy - 7 + oy); ctx.lineTo(sx + ox, sy + 7 + oy);
+          ctx.moveTo(sx - 7 + ox, sy + oy); ctx.lineTo(sx + 7 + ox, sy + oy);
+        }, '#FFB5C8', 2.2);
       }
 
       return c.toDataURL('image/jpeg', 0.8);
     }
 
-    function generateAIGuess(promptOrigin) {
-      const prefixes = [
-        'A very cozy bunny enjoying',
-        'A cute pastel illustration of',
-        'A happy bunny dreaming about',
-        'A magical bunny adventure with'
+    function generateAIGuess(prevPrompt, bot = null, stepSalt = 0) {
+      const raw = (prevPrompt || '').toLowerCase().trim();
+      const botKey = bot ? `${bot.id || ''}-${bot.name || ''}` : 'bot';
+      let hash = 71 + stepSalt * 131;
+      for (let i = 0; i < botKey.length; i++) {
+        hash = (hash * 37 + botKey.charCodeAt(i)) % 99991;
+      }
+
+      // AI bunnies NEVER repeat the exact prompt words back!
+      // ~68% of the time they make hilarious, charming telephone-game misguesses;
+      // ~32% of the time they get close using rephrased synonyms & silly extra details.
+      const FUNNY_MISGUESSES = [
+        'A suspiciously fluffy potato wearing sunglasses',
+        'Two marshmallows having an intense staring contest',
+        'A tiny alien captain steering a giant pancake',
+        'A sleepy cloud that accidentally grew bunny ears',
+        'An angry strawberry demanding more sprinkles',
+        'A wizard cat casting a spell on a plate of spaghetti',
+        'A dinosaur trying its very best to bake cupcakes',
+        'A confused penguin lost inside a candy factory',
+        'A haunted teacup floating over a bowl of soup',
+        'A chubby frog riding a skateboard into sunset',
+        'A round dumpling dreaming about outer space',
+        'A polite ghost offering someone a warm croissant',
+        'A disco bear dancing on top of a giant donut',
+        'A grumpy loaf of bread with tiny stick legs',
+        'A baby dragon sneezing out pastel sparkles',
+        'A pirate duck searching for buried boba pearls',
+        'A robot toaster falling in love with a waffle',
+        'A sleepy jellyfish wearing a cozy winter beanie'
       ];
-      const cleaned = (promptOrigin || 'a bunny tea party').replace(/^a\s+/i, '');
-      return `${prefixes[Math.floor(Math.random() * prefixes.length)]} ${cleaned}`;
+
+      const REPHRASED_CLOSE_GUESSES = [
+        { keys: ['cat', 'kitten'], options: ['A chubby little kitty napping in a sunbeam', 'A whiskered feline plotting snack time', 'A fluffy orange tabby looking very proud'] },
+        { keys: ['dog', 'puppy'], options: ['A happy little pup wagging its tail for treats', 'A floppy-eared hound smiling real big'] },
+        { keys: ['frog'], options: ['A round green amphibian smiling on a lilypad', 'A cheerful little toad living its best life'] },
+        { keys: ['pizza'], options: ['A cheesy triangular slice loaded with toppings', 'Late-night pepperoni pie fresh out of the oven'] },
+        { keys: ['boba', 'tea', 'coffee'], options: ['An iced milk tea packed with chewy tapioca pearls', 'A cozy pastel beverage with a giant straw'] },
+        { keys: ['cake', 'cupcake', 'donut', 'ice cream'], options: ['A dangerously delicious frosted dessert with a cherry', 'A sweet bakery treat covered in pastel frosting'] },
+        { keys: ['rocket', 'ufo', 'space', 'astronaut'], options: ['A cosmic voyage past ringed planets and stars', 'An interstellar saucer zooming through the galaxy'] },
+        { keys: ['whale', 'boat', 'ocean', 'pirate'], options: ['A high-seas adventure across wavy blue waters', 'A friendly sea creature splashing under the sky'] },
+        { keys: ['bunny', 'rabbit'], options: ['A long-eared fluffball hopping through a meadow', 'A very polite cottontail enjoying a cozy afternoon'] }
+      ];
+
+      // Pick a distinct index per bot so multiple bots never output the same guess
+      const roll = ((hash + raw.length * 17) % 100);
+      if (roll < 32 && raw.length > 0) {
+        for (const group of REPHRASED_CLOSE_GUESSES) {
+          if (group.keys.some(k => raw.includes(k))) {
+            const candidate = group.options[hash % group.options.length];
+            if (candidate.toLowerCase() !== raw) {
+              return candidate;
+            }
+          }
+        }
+      }
+
+      let pick = FUNNY_MISGUESSES[(hash + raw.length) % FUNNY_MISGUESSES.length];
+      if (pick.toLowerCase() === raw) {
+        pick = FUNNY_MISGUESSES[(hash + raw.length + 3) % FUNNY_MISGUESSES.length];
+      }
+      return pick;
     }
 
     /* ==========================================================================
@@ -2890,14 +3117,15 @@
         if (pl.isBot) {
           setTimeout(() => {
             if (mode === 'prompt') {
-              const idea = COZY_PROMPTS[(bookIdx + Math.floor(Math.random() * COZY_PROMPTS.length)) % COZY_PROMPTS.length];
+              const idea = COZY_PROMPTS[(bookIdx + pIdx + Math.floor(Math.random() * COZY_PROMPTS.length)) % COZY_PROMPTS.length];
               recordTurnSubmission(pl.id, idea);
             } else if (mode === 'draw') {
-              const artData = generateAIDoodleDataURL(prevContent);
+              const artData = generateAIDoodleDataURL(prevContent, pl, stepIndex);
               recordTurnSubmission(pl.id, artData);
             } else {
-              const firstPrompt = album.pages[0] ? album.pages[0].content : 'a cozy bunny';
-              recordTurnSubmission(pl.id, generateAIGuess(firstPrompt));
+              const latestPromptPage = [...album.pages].reverse().find(pg => pg.type === 'prompt' || pg.type === 'guess');
+              const referencePrompt = latestPromptPage ? latestPromptPage.content : '';
+              recordTurnSubmission(pl.id, generateAIGuess(referencePrompt, pl, stepIndex));
             }
           }, 550 + Math.random() * 650);
         } else if (pl.id === state.myProfile.id) {
@@ -3271,9 +3499,18 @@
         if (e.key === 'Enter') submitMyPrompt();
       });
 
+      document.getElementById('brushToolBtn').addEventListener('click', () => {
+        SketchCanvas.setTool('brush');
+        playChime('pop');
+      });
+
+      document.getElementById('bucketToolBtn').addEventListener('click', () => {
+        SketchCanvas.setTool('bucket');
+        playChime('pop');
+      });
+
       document.getElementById('eraserToolBtn').addEventListener('click', () => {
-        SketchCanvas.isEraser = !SketchCanvas.isEraser;
-        SketchCanvas.renderToolsUI();
+        SketchCanvas.setTool('eraser');
         playChime('pop');
       });
 
