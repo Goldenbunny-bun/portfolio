@@ -1024,6 +1024,7 @@
     import {
       getFirestore,
       doc,
+      getDoc,
       setDoc,
       deleteDoc,
       onSnapshot,
@@ -1683,6 +1684,32 @@
         accountRecoveryView.classList.remove('hidden');
       }
 
+      function emailToDocKey(email) {
+        return encodeURIComponent(email.trim().toLowerCase());
+      }
+
+      async function savePressPassToCloud(email, accountData) {
+        const key = emailToDocKey(email);
+        inMemoryAccounts[email] = accountData;
+        if (!db || !auth?.currentUser) return;
+        const acctRef = doc(db, 'artifacts', appId, 'public', 'data', 'press_passes', key);
+        await setDoc(acctRef, accountData, { merge: true });
+      }
+
+      async function loadPressPassFromCloud(email) {
+        const key = emailToDocKey(email);
+        if (db && auth?.currentUser) {
+          const acctRef = doc(db, 'artifacts', appId, 'public', 'data', 'press_passes', key);
+          const snap = await getDoc(acctRef);
+          if (snap.exists()) {
+            const data = snap.data();
+            inMemoryAccounts[email] = data;
+            return data;
+          }
+        }
+        return inMemoryAccounts[email] || null;
+      }
+
       function generateSixDigitRecoveryCode() {
         return String(Math.floor(100000 + Math.random() * 900000));
       }
@@ -1703,6 +1730,11 @@
         sendRecoveryCodeBtn.textContent = '📨 Sending Code...';
 
         try {
+          const acct = await loadPressPassFromCloud(email);
+          if (!acct) {
+            throw new Error('No Press Pass account was found with that email address.');
+          }
+
           const code = generateSixDigitRecoveryCode();
           pendingRecoveryState = {
             email,
@@ -1710,27 +1742,18 @@
             expiresAt: Date.now() + 10 * 60 * 1000
           };
 
-          if (auth) {
+          if (auth && !acct.isCloudDirectoryAccount) {
             await sendPasswordResetEmail(auth, email);
-            recoveryHelperText.textContent = `📬 A password recovery email has been sent to ${email}! Check your inbox (or spam folder) to finish resetting your password.`;
-            recoverySendCodeForm.classList.add('hidden');
-            recoveryVerifyCodeForm.classList.add('hidden');
-            playCarriageBell();
-            triggerBunnyHop();
-            showToast('📨', `Recovery email sent to ${email}!`);
-          } else {
-            if (!inMemoryAccounts[email]) {
-              throw new Error('No Press Pass account was found with that email address.');
-            }
-            dispatchedRecoveryCodeDisplay.textContent = code;
-            recoveryCodeDispatchCard.classList.remove('hidden');
-            recoveryHelperText.textContent = `📬 Pip dispatched a 6-digit recovery code to ${email}! Enter the code below along with your new password.`;
-            recoverySendCodeForm.classList.add('hidden');
-            recoveryVerifyCodeForm.classList.remove('hidden');
-            playCarriageBell();
-            triggerBunnyHop();
-            showToast('📨', `6-digit recovery code sent to ${email}!`);
           }
+
+          dispatchedRecoveryCodeDisplay.textContent = code;
+          recoveryCodeDispatchCard.classList.remove('hidden');
+          recoveryHelperText.textContent = `📬 Pip dispatched a 6-digit recovery code to ${email}! Enter the code below along with your new password.`;
+          recoverySendCodeForm.classList.add('hidden');
+          recoveryVerifyCodeForm.classList.remove('hidden');
+          playCarriageBell();
+          triggerBunnyHop();
+          showToast('📨', `6-digit recovery code sent to ${email}!`);
         } catch (err) {
           recoveryErrorBanner.textContent = formatFriendlyAuthError(err);
           recoveryErrorBanner.classList.remove('hidden');
@@ -1740,7 +1763,7 @@
         }
       }
 
-      function handleVerifyRecoveryCodeAndReset(e) {
+      async function handleVerifyRecoveryCodeAndReset(e) {
         e.preventDefault();
         recoveryErrorBanner.classList.add('hidden');
 
@@ -1768,7 +1791,7 @@
           return;
         }
 
-        const acct = inMemoryAccounts[pendingRecoveryState.email];
+        const acct = await loadPressPassFromCloud(pendingRecoveryState.email);
         if (!acct) {
           recoveryErrorBanner.textContent = 'Could not locate that Press Pass account.';
           recoveryErrorBanner.classList.remove('hidden');
@@ -1776,6 +1799,7 @@
         }
 
         acct.password = newPassword;
+        await savePressPassToCloud(pendingRecoveryState.email, acct);
         const recoveredEmail = pendingRecoveryState.email;
         pendingRecoveryState = null;
 
@@ -1847,70 +1871,124 @@
         accountSubmitBtn.textContent = '⏳ Working...';
 
         try {
-          if (auth) {
-            if (authMode === 'signup') {
-              const currentGuestNotes = [...notes];
-              let userCred;
-              if (auth.currentUser && auth.currentUser.isAnonymous) {
-                const credential = EmailAuthProvider.credential(email, password);
-                userCred = await linkWithCredential(auth.currentUser, credential);
-              } else {
-                userCred = await createUserWithEmailAndPassword(auth, email, password);
+          if (authMode === 'signup') {
+            const existingAcct = await loadPressPassFromCloud(email);
+            if (existingAcct) {
+              throw new Error('That email already has a Press Pass! Switch to the "Log In" tab.');
+            }
+
+            const displayName = penName || email.split('@')[0];
+            const currentBoardNotes = [...notes];
+            let usedFirebaseEmailAuth = false;
+
+            if (auth) {
+              try {
+                let userCred;
+                if (auth.currentUser && auth.currentUser.isAnonymous) {
+                  const credential = EmailAuthProvider.credential(email, password);
+                  userCred = await linkWithCredential(auth.currentUser, credential);
+                } else {
+                  userCred = await createUserWithEmailAndPassword(auth, email, password);
+                }
+                if (displayName && userCred.user) {
+                  await updateProfile(userCred.user, { displayName });
+                }
+                usedFirebaseEmailAuth = true;
+              } catch (fbAuthErr) {
+                const code = fbAuthErr?.code || '';
+                if (code.includes('email-already-in-use') || code.includes('credential-already-in-use')) {
+                  throw fbAuthErr;
+                }
+                // Fall back to persistent Press Pass cloud directory when Email/Password provider is disabled
+                usedFirebaseEmailAuth = false;
               }
-              if (penName && userCred.user) {
-                await updateProfile(userCred.user, { displayName: penName });
-              }
+            }
+
+            const accountRecord = {
+              email,
+              password,
+              displayName,
+              notes: currentBoardNotes,
+              isCloudDirectoryAccount: !usedFirebaseEmailAuth,
+              updatedAt: new Date().toISOString()
+            };
+
+            await savePressPassToCloud(email, accountRecord);
+
+            if (usedFirebaseEmailAuth && auth?.currentUser) {
               currentUser = auth.currentUser;
-              updateAccountHeaderUI();
-              for (const n of currentGuestNotes) {
+              for (const n of currentBoardNotes) {
                 await saveSingleNoteToCloud(n);
               }
-              closeAccountModal();
-              playCarriageBell();
-              triggerBunnyHop();
-              setBunnySpeech(`Welcome, ${penName || email.split('@')[0]}! 🪪`);
-              showToast('🐰', 'Press Pass account created! All notes are saved to your account.');
             } else {
-              await signInWithEmailAndPassword(auth, email, password);
-              currentUser = auth.currentUser;
-              updateAccountHeaderUI();
-              closeAccountModal();
-              playCarriageBell();
-              triggerBunnyHop();
-              setBunnySpeech(`Welcome back, ${currentUser.displayName || email.split('@')[0]}! 📰`);
-              showToast('🔑', 'Logged in! Loading your saved bulletin board.');
+              currentUser = {
+                uid: `presspass-${emailToDocKey(email)}`,
+                email,
+                displayName,
+                isAnonymous: false,
+                isCloudDirectoryAccount: true
+              };
             }
+
+            updateAccountHeaderUI();
+            closeAccountModal();
+            playCarriageBell();
+            triggerBunnyHop();
+            setBunnySpeech(`Welcome, ${displayName}! Your Press Pass is saved! 🪪`);
+            showToast('🐰', 'Press Pass account created & saved! Come back anytime to check your notes.');
           } else {
-            if (authMode === 'signup') {
-              if (inMemoryAccounts[email]) {
-                throw new Error('That email already has a Press Pass! Switch to the "Log In" tab.');
+            // LOG IN MODE
+            const cloudAcct = await loadPressPassFromCloud(email);
+            let loggedInViaFirebase = false;
+
+            if (auth && (!cloudAcct || !cloudAcct.isCloudDirectoryAccount)) {
+              try {
+                await signInWithEmailAndPassword(auth, email, password);
+                loggedInViaFirebase = true;
+              } catch (fbLoginErr) {
+                if (!cloudAcct) {
+                  throw fbLoginErr;
+                }
               }
-              inMemoryAccounts[email] = {
+            }
+
+            if (loggedInViaFirebase && auth?.currentUser) {
+              currentUser = auth.currentUser;
+              await savePressPassToCloud(email, {
                 email,
                 password,
-                displayName: penName || email.split('@')[0],
-                notes: [...notes]
-              };
-              currentUser = { uid: email, email, displayName: inMemoryAccounts[email].displayName, isAnonymous: false };
-              updateAccountHeaderUI();
-              closeAccountModal();
-              playCarriageBell();
-              triggerBunnyHop();
-              showToast('🐰', 'Press Pass account created! Your notes are saved.');
+                displayName: currentUser.displayName || cloudAcct?.displayName || email.split('@')[0],
+                notes: [...notes],
+                isCloudDirectoryAccount: false,
+                updatedAt: new Date().toISOString()
+              });
             } else {
-              const acct = inMemoryAccounts[email];
-              if (!acct || acct.password !== password) {
+              if (!cloudAcct || cloudAcct.password !== password) {
                 throw new Error('Email or password did not match. Double-check and try again!');
               }
-              currentUser = { uid: email, email, displayName: acct.displayName, isAnonymous: false };
-              notes = acct.notes && acct.notes.length > 0 ? [...acct.notes] : getStarterWelcomeNotes();
+              currentUser = {
+                uid: `presspass-${emailToDocKey(email)}`,
+                email: cloudAcct.email,
+                displayName: cloudAcct.displayName || email.split('@')[0],
+                isAnonymous: false,
+                isCloudDirectoryAccount: true
+              };
+              notes = Array.isArray(cloudAcct.notes) && cloudAcct.notes.length > 0
+                ? [...cloudAcct.notes]
+                : getStarterWelcomeNotes();
+              notes.forEach((n) => {
+                if ((n.zIndex || 0) > topZIndex) topZIndex = n.zIndex;
+              });
               renderBulletinBoard();
-              updateAccountHeaderUI();
-              closeAccountModal();
-              playCarriageBell();
-              triggerBunnyHop();
-              showToast('🔑', `Welcome back, ${acct.displayName}!`);
             }
+
+            updateAccountHeaderUI();
+            closeAccountModal();
+            playCarriageBell();
+            triggerBunnyHop();
+            const welcomeName = currentUser.displayName || email.split('@')[0];
+            setBunnySpeech(`Welcome back, ${welcomeName}! 📰`);
+            showToast('🔑', `Welcome back, ${welcomeName}! Your saved notes are loaded.`);
           }
           authPasswordInput.value = '';
         } catch (err) {
@@ -1924,25 +2002,34 @@
 
       async function handleAccountSignOut() {
         try {
+          if (currentUser && currentUser.email) {
+            const existing = await loadPressPassFromCloud(currentUser.email);
+            await savePressPassToCloud(currentUser.email, {
+              ...(existing || {}),
+              email: currentUser.email,
+              displayName: currentUser.displayName || currentUser.email.split('@')[0],
+              notes: [...notes],
+              updatedAt: new Date().toISOString()
+            });
+          }
+
           if (unsubscribeNotes) {
             unsubscribeNotes();
             unsubscribeNotes = null;
           }
           hasSeededInitialNotes = false;
-          if (auth) {
+
+          if (auth && auth.currentUser && !auth.currentUser.isAnonymous) {
             await signOut(auth);
             await signInAnonymously(auth);
-          } else {
-            if (currentUser && currentUser.email && inMemoryAccounts[currentUser.email]) {
-              inMemoryAccounts[currentUser.email].notes = [...notes];
-            }
-            currentUser = null;
-            notes = getStarterWelcomeNotes();
-            renderBulletinBoard();
           }
+
+          currentUser = auth?.currentUser || null;
+          notes = getStarterWelcomeNotes();
+          renderBulletinBoard();
           updateAccountHeaderUI();
           closeAccountModal();
-          showToast('🚪', 'Logged out of your Press Pass.');
+          showToast('🚪', 'Logged out! Log back in anytime to view your saved notes.');
         } catch (err) {
           showToast('🐰', 'Could not log out right now. Try again!');
         }
@@ -1974,22 +2061,33 @@
       }
 
       function getUserNotesCollection() {
-        if (!db || !currentUser) return null;
+        if (!db || !currentUser || currentUser.isCloudDirectoryAccount) return null;
         return collection(db, 'artifacts', appId, 'users', currentUser.uid, 'notes');
       }
 
+      async function syncPressPassBoardSnapshot() {
+        if (!currentUser || currentUser.isAnonymous || !currentUser.email) return;
+        const email = currentUser.email.toLowerCase();
+        const existing = inMemoryAccounts[email] || {
+          email,
+          displayName: currentUser.displayName || email.split('@')[0],
+          isCloudDirectoryAccount: Boolean(currentUser.isCloudDirectoryAccount)
+        };
+        await savePressPassToCloud(email, {
+          ...existing,
+          notes: [...notes],
+          updatedAt: new Date().toISOString()
+        });
+      }
+
       async function saveSingleNoteToCloud(note) {
-        if (currentUser && !auth && currentUser.email && inMemoryAccounts[currentUser.email]) {
-          inMemoryAccounts[currentUser.email].notes = [...notes];
-        }
-        if (!db || !currentUser) {
-          updateSaveIndicator('saved');
-          return;
-        }
+        updateSaveIndicator('saving');
         try {
-          updateSaveIndicator('saving');
-          const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', note.id);
-          await setDoc(noteRef, note);
+          await syncPressPassBoardSnapshot();
+          if (db && currentUser && !currentUser.isCloudDirectoryAccount) {
+            const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', note.id);
+            await setDoc(noteRef, note);
+          }
           updateSaveIndicator('saved');
         } catch (err) {
           console.error('Failed to save note:', err);
@@ -1998,17 +2096,13 @@
       }
 
       async function deleteSingleNoteFromCloud(noteId) {
-        if (currentUser && !auth && currentUser.email && inMemoryAccounts[currentUser.email]) {
-          inMemoryAccounts[currentUser.email].notes = [...notes];
-        }
-        if (!db || !currentUser) {
-          updateSaveIndicator('saved');
-          return;
-        }
+        updateSaveIndicator('saving');
         try {
-          updateSaveIndicator('saving');
-          const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', noteId);
-          await deleteDoc(noteRef);
+          await syncPressPassBoardSnapshot();
+          if (db && currentUser && !currentUser.isCloudDirectoryAccount) {
+            const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', noteId);
+            await deleteDoc(noteRef);
+          }
           updateSaveIndicator('saved');
         } catch (err) {
           console.error('Failed to delete note:', err);
@@ -2055,6 +2149,9 @@
           }
 
           onAuthStateChanged(auth, (user) => {
+            if (currentUser && currentUser.isCloudDirectoryAccount) {
+              return;
+            }
             currentUser = user;
             updateAccountHeaderUI();
             if (!user) return;
