@@ -1007,29 +1007,28 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      signInAnonymously,
-      signInWithCustomToken,
-      onAuthStateChanged,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      sendPasswordResetEmail,
-      EmailAuthProvider,
-      linkWithCredential,
-      updateProfile,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      deleteDoc,
-      onSnapshot,
-      collection
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    // =========================================================
+    // 🐰 SUPABASE SETUP (PASTE YOUR FREE SUPABASE KEYS BELOW!)
+    // =========================================================
+    // 1. Go to https://supabase.com -> New Project
+    // 2. Project Settings -> API -> Copy "Project URL" & "anon public" key
+    // 3. Authentication -> Providers -> Email -> Turn OFF "Confirm email" (optional, for instant signups!)
+    // 4. SQL Editor -> Run the setup SQL shown in the chat response
+    const SUPABASE_CONFIG = {
+      url: "PASTE_YOUR_SUPABASE_URL_HERE",
+      anonKey: "PASTE_YOUR_SUPABASE_ANON_KEY_HERE"
+    };
+
+    const isSupabaseConfigured =
+      SUPABASE_CONFIG.url.startsWith("https://") &&
+      !SUPABASE_CONFIG.url.includes("PASTE_YOUR") &&
+      !SUPABASE_CONFIG.anonKey.includes("PASTE_YOUR");
+
+    const supabase = isSupabaseConfigured
+      ? createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey)
+      : null;
 
     (function () {
       // =========================================================
@@ -1066,573 +1065,7 @@
       let toastTimeout = null;
 
       // =========================================================
-      // 2. DOM REFERENCES
-      // =========================================================
-      const pipPerchContainer = document.getElementById('pipPerchContainer');
-      const bunnyMascot = document.getElementById('bunnyMascot');
-      const bunnySpeech = document.getElementById('bunnySpeech');
-      const activePaperSheet = document.getElementById('activePaperSheet');
-      const livePaperDate = document.getElementById('livePaperDate');
-      const livePinDot = document.getElementById('livePinDot');
-      const liveStampBadge = document.getElementById('liveStampBadge');
-      const pressStampToggleBtn = document.getElementById('pressStampToggleBtn');
-      const liveCharCount = document.getElementById('liveCharCount');
-      const titleInput = document.getElementById('titleInput');
-      const bodyInput = document.getElementById('bodyInput');
-      const addNoteBtn = document.getElementById('addNoteBtn');
-      const clearDraftBtn = document.getElementById('clearDraftBtn');
-      const soundToggleBtn = document.getElementById('soundToggleBtn');
-      const soundIcon = document.getElementById('soundIcon');
-      const soundLabel = document.getElementById('soundLabel');
-      const saveStatusIcon = document.getElementById('saveStatusIcon');
-      const saveStatusLabel = document.getElementById('saveStatusLabel');
-
-      const pinColorButtons = document.querySelectorAll('[data-pin]');
-      const paperTintButtons = document.querySelectorAll('[data-tint]');
-      const typewriterKeys = document.querySelectorAll('.key-cap[data-key]');
-
-      const corkBoard = document.getElementById('corkBoard');
-      const boardResizeHandle = document.getElementById('boardResizeHandle');
-      const boardSizeButtons = document.querySelectorAll('.board-size-btn[data-board-size]');
-      const emptyBoardState = document.getElementById('emptyBoardState');
-      const noteCountBadge = document.getElementById('noteCountBadge');
-      const searchNotesInput = document.getElementById('searchNotesInput');
-      const tidyBoardBtn = document.getElementById('tidyBoardBtn');
-
-      // Note Modal Elements
-      const noteModal = document.getElementById('noteModal');
-      const modalTitleInput = document.getElementById('modalTitleInput');
-      const modalBodyInput = document.getElementById('modalBodyInput');
-      const modalPinButtons = document.querySelectorAll('[data-modal-pin]');
-      const modalSaveBtn = document.getElementById('modalSaveBtn');
-      const modalDeleteBtn = document.getElementById('modalDeleteBtn');
-      const modalCloseBtn = document.getElementById('modalCloseBtn');
-
-      // Account Modal Elements
-      const accountBtn = document.getElementById('accountBtn');
-      const accountBtnIcon = document.getElementById('accountBtnIcon');
-      const accountBtnLabel = document.getElementById('accountBtnLabel');
-      const accountModal = document.getElementById('accountModal');
-      const accountLoggedInView = document.getElementById('accountLoggedInView');
-      const activeAccountEmail = document.getElementById('activeAccountEmail');
-      const accountSignOutBtn = document.getElementById('accountSignOutBtn');
-      const accountLoggedInCloseBtn = document.getElementById('accountLoggedInCloseBtn');
-      const accountAuthForm = document.getElementById('accountAuthForm');
-      const tabSignupBtn = document.getElementById('tabSignupBtn');
-      const tabLoginBtn = document.getElementById('tabLoginBtn');
-      const authHelperNote = document.getElementById('authHelperNote');
-      const authErrorBanner = document.getElementById('authErrorBanner');
-      const penNameFieldGroup = document.getElementById('penNameFieldGroup');
-      const authPenNameInput = document.getElementById('authPenNameInput');
-      const authEmailInput = document.getElementById('authEmailInput');
-      const authPasswordInput = document.getElementById('authPasswordInput');
-      const forgotPasswordLink = document.getElementById('forgotPasswordLink');
-      const accountSubmitBtn = document.getElementById('accountSubmitBtn');
-      const accountCancelBtn = document.getElementById('accountCancelBtn');
-
-      // Password Recovery Elements
-      const accountRecoveryView = document.getElementById('accountRecoveryView');
-      const backToLoginBtn = document.getElementById('backToLoginBtn');
-      const recoveryHelperText = document.getElementById('recoveryHelperText');
-      const recoveryErrorBanner = document.getElementById('recoveryErrorBanner');
-      const recoveryCodeDispatchCard = document.getElementById('recoveryCodeDispatchCard');
-      const dispatchedRecoveryCodeDisplay = document.getElementById('dispatchedRecoveryCodeDisplay');
-      const recoverySendCodeForm = document.getElementById('recoverySendCodeForm');
-      const recoveryEmailInput = document.getElementById('recoveryEmailInput');
-      const sendRecoveryCodeBtn = document.getElementById('sendRecoveryCodeBtn');
-      const recoveryVerifyCodeForm = document.getElementById('recoveryVerifyCodeForm');
-      const recoveryCodeInput = document.getElementById('recoveryCodeInput');
-      const recoveryNewPasswordInput = document.getElementById('recoveryNewPasswordInput');
-      const resendRecoveryCodeBtn = document.getElementById('resendRecoveryCodeBtn');
-
-      let pendingRecoveryState = null;
-
-      // Toast Elements
-      const toastBanner = document.getElementById('toastBanner');
-      const toastIcon = document.getElementById('toastIcon');
-      const toastMessage = document.getElementById('toastMessage');
-
-      // =========================================================
-      // 3. WEB AUDIO TYPEWRITER SOUNDS
-      // =========================================================
-      function ensureAudioContext() {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
-          }
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-      }
-
-      function playTypewriterClack(isReturn = false) {
-        if (!soundEnabled) return;
-        try {
-          ensureAudioContext();
-          if (!audioCtx) return;
-
-          const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = isReturn ? 'triangle' : 'square';
-          osc.frequency.setValueAtTime(isReturn ? 240 : 165 + Math.random() * 45, now);
-          osc.frequency.exponentialRampToValueAtTime(48, now + 0.045);
-
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.05);
-        } catch (e) {
-          // Ignore audio blocks before user gesture
-        }
-      }
-
-      function playCarriageBell() {
-        if (!soundEnabled) return;
-        try {
-          ensureAudioContext();
-          if (!audioCtx) return;
-
-          const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(1320, now);
-          osc.frequency.exponentialRampToValueAtTime(1312, now + 0.45);
-
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.5);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.52);
-        } catch (e) {
-          // Ignore audio blocks
-        }
-      }
-
-      // =========================================================
-      // 4. HELPER UTILITIES & TYPEWRITER PAPER ANIMATION
-      // =========================================================
-      function formatDate(isoString) {
-        try {
-          const d = isoString ? new Date(isoString) : new Date();
-          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        } catch (e) {
-          return 'Today';
-        }
-      }
-
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function showToast(icon, msg) {
-        if (!toastBanner) return;
-        toastIcon.textContent = icon;
-        toastMessage.textContent = msg;
-        toastBanner.classList.remove('hidden');
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => {
-          toastBanner.classList.add('hidden');
-        }, 2800);
-      }
-
-      function applyPaperTint(el, tint) {
-        if (!el) return;
-        PAPER_TINT_CLASSES.forEach((cls) => el.classList.remove(cls));
-        el.classList.add(`paper-tint-${tint || 'cream'}`);
-      }
-
-      function triggerBunnyHop() {
-        if (!bunnyMascot) return;
-        bunnyMascot.classList.remove('bunny-hop');
-        void bunnyMascot.offsetWidth;
-        bunnyMascot.classList.add('bunny-hop');
-      }
-
-      function setBunnySpeech(customText) {
-        if (!bunnySpeech) return;
-        if (customText) {
-          bunnySpeech.textContent = customText;
-          return;
-        }
-        const pick = BUNNY_QUOTES[Math.floor(Math.random() * BUNNY_QUOTES.length)];
-        bunnySpeech.textContent = pick;
-      }
-
-      function pressMatchingTypewriterKey(keyChar) {
-        if (!keyChar) return;
-        const normalized = keyChar.length === 1 ? keyChar.toUpperCase() : keyChar;
-        typewriterKeys.forEach((btn) => {
-          if (btn.dataset.key === normalized) {
-            btn.classList.add('is-pressed');
-            setTimeout(() => btn.classList.remove('is-pressed'), 120);
-          }
-        });
-      }
-
-      function insertFromOnScreenKey(keyVal) {
-        const target = document.activeElement === titleInput ? titleInput : bodyInput;
-        target.focus();
-
-        if (keyVal === 'Backspace') {
-          target.value = target.value.slice(0, -1);
-          playTypewriterClack(false);
-        } else if (keyVal === 'Enter') {
-          if (target === titleInput) {
-            bodyInput.focus();
-          } else {
-            target.value += '\n';
-          }
-          playTypewriterClack(true);
-        } else {
-          const charToAdd = target.value.length === 0 || target.value.endsWith('\n') || target.value.endsWith('. ')
-            ? keyVal.toUpperCase()
-            : keyVal.toLowerCase();
-          target.value += charToAdd;
-          playTypewriterClack(false);
-        }
-        updateRisingPaper();
-      }
-
-      function updateRisingPaper() {
-        const titleVal = titleInput.value;
-        const bodyVal = bodyInput.value;
-
-        livePaperDate.textContent = formatDate();
-
-        if (livePinDot) {
-          livePinDot.className = `w-3.5 h-3.5 rounded-full pushpin pin-${selectedPinColor} inline-block`;
-        }
-        if (liveStampBadge) {
-          liveStampBadge.classList.toggle('hidden', !pressStampEnabled);
-        }
-
-        const totalChars = titleVal.length + bodyVal.length;
-        liveCharCount.textContent = `${totalChars} chars`;
-
-        // Calculate how high the paper rises out of the platen roller
-        const lineBreaks = (bodyVal.match(/\n/g) || []).length;
-        const estimatedLines = lineBreaks + Math.floor(bodyVal.length / 36) + (titleVal.trim() ? 1 : 0);
-        const translateY = Math.max(4, 72 - estimatedLines * 15);
-        activePaperSheet.style.transform = `translateY(${translateY}px)`;
-
-        // Wiggle Pip's floppy ears while typing
-        bunnyMascot.classList.add('bunny-typing');
-        clearTimeout(typingTimeout);
-        typingTimeout = setTimeout(() => {
-          bunnyMascot.classList.remove('bunny-typing');
-        }, 450);
-      }
-
-      // =========================================================
-      // 5. STARTER WELCOME NOTES
-      // =========================================================
-      function getStarterWelcomeNotes() {
-        return [
-          {
-            id: 'welcome-note-1',
-            title: 'Morning Press Dispatch',
-            body: 'Welcome to Newsletter! Type any thought on Pip’s typewriter and watch the paper rise out of the roller.',
-            pinColor: 'pink',
-            paperTint: 'cream',
-            rotation: -2,
-            x: 28,
-            y: 26,
-            zIndex: 2,
-            createdAt: new Date().toISOString()
-          },
-          {
-            id: 'welcome-note-2',
-            title: 'Cozy Desk Reminders',
-            body: '• Drag notes anywhere on the cork board\n• Click any pinned card to edit or re-pin\n• Create a Press Pass to sync across devices!',
-            pinColor: 'mint',
-            paperTint: 'butter',
-            rotation: 1.8,
-            x: 300,
-            y: 44,
-            zIndex: 3,
-            createdAt: new Date().toISOString()
-          }
-        ];
-      }
-
-      // =========================================================
-      // 6. BULLETIN BOARD RENDERING & DRAG-AND-DROP
-      // =========================================================
-      function renderBulletinBoard() {
-        if (!corkBoard) return;
-
-        // Clear existing note cards while preserving emptyBoardState
-        const existingCards = corkBoard.querySelectorAll('.pinned-note');
-        existingCards.forEach((card) => card.remove());
-
-        const filtered = notes.filter((note) => {
-          if (!searchQuery.trim()) return true;
-          const q = searchQuery.toLowerCase();
-          return (
-            (note.title || '').toLowerCase().includes(q) ||
-            (note.body || '').toLowerCase().includes(q)
-          );
-        });
-
-        noteCountBadge.textContent = `${notes.length} ${notes.length === 1 ? 'note' : 'notes'}`;
-
-        if (filtered.length === 0) {
-          emptyBoardState.classList.remove('hidden');
-          return;
-        } else {
-          emptyBoardState.classList.add('hidden');
-        }
-
-        const boardWidth = corkBoard.clientWidth || 640;
-        const boardHeight = corkBoard.clientHeight || 560;
-
-        filtered.forEach((note) => {
-          const card = document.createElement('article');
-          card.className = `pinned-note typewriter-paper paper-tint-${note.paperTint || 'cream'} rounded-2xl p-4 pt-6 flex flex-col justify-between`;
-          card.dataset.id = note.id;
-
-          const clampedX = Math.max(12, Math.min(note.x ?? 24, Math.max(16, boardWidth - 260)));
-          const clampedY = Math.max(16, Math.min(note.y ?? 24, Math.max(20, boardHeight - 195)));
-          const rot = typeof note.rotation === 'number' ? note.rotation : 0;
-
-          card.style.left = `${clampedX}px`;
-          card.style.top = `${clampedY}px`;
-          card.style.transform = `rotate(${rot}deg)`;
-          card.style.zIndex = note.zIndex || 5;
-
-          card.innerHTML = `
-            <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 pushpin pin-${note.pinColor || 'pink'}"></div>
-            <div>
-              <div class="flex items-center justify-between border-b border-[#dfd3c3] pb-1 mb-1.5">
-                <span class="font-typewriter text-[10px] uppercase tracking-wider text-[#8a684e]">Press Mail</span>
-                <span class="font-typewriter text-[10px] text-[#8a684e]">${escapeHtml(formatDate(note.createdAt))}</span>
-              </div>
-              <h4 class="font-typewriter-display text-sm sm:text-base text-[#2b211a] break-words leading-snug">
-                ${escapeHtml(note.title || 'Untitled Note')}
-              </h4>
-              <p class="font-typewriter text-xs text-[#2b211a] mt-1.5 whitespace-pre-wrap break-words leading-relaxed">
-                ${escapeHtml(note.body || '')}
-              </p>
-            </div>
-            <div class="pt-3 mt-2 border-t border-dashed border-[#dfd3c3] flex items-center justify-between text-[10px] font-typewriter text-[#8a684e]">
-              <span>${note.pressStamp === false ? '✉️ Note Mail' : '🐰 Pip Approved'}</span>
-              <span class="underline">Click to edit</span>
-            </div>
-          `;
-
-          attachNoteDragAndClick(card, note);
-          corkBoard.appendChild(card);
-        });
-      }
-
-      function attachNoteDragAndClick(card, note) {
-        let isDragging = false;
-        let hasMoved = false;
-        let startPointerX = 0;
-        let startPointerY = 0;
-        let origLeft = 0;
-        let origTop = 0;
-
-        card.addEventListener('pointerdown', (e) => {
-          isDragging = true;
-          hasMoved = false;
-          startPointerX = e.clientX;
-          startPointerY = e.clientY;
-          origLeft = parseFloat(card.style.left) || 0;
-          origTop = parseFloat(card.style.top) || 0;
-
-          topZIndex += 1;
-          note.zIndex = topZIndex;
-          card.style.zIndex = topZIndex;
-          card.classList.add('is-dragging');
-          card.setPointerCapture(e.pointerId);
-        });
-
-        card.addEventListener('pointermove', (e) => {
-          if (!isDragging) return;
-          const dx = e.clientX - startPointerX;
-          const dy = e.clientY - startPointerY;
-          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-            hasMoved = true;
-          }
-          if (!hasMoved) return;
-
-          const maxX = Math.max(12, corkBoard.clientWidth - card.offsetWidth - 12);
-          const maxY = Math.max(16, corkBoard.clientHeight - card.offsetHeight - 12);
-          const nextX = Math.max(10, Math.min(origLeft + dx, maxX));
-          const nextY = Math.max(14, Math.min(origTop + dy, maxY));
-
-          card.style.left = `${nextX}px`;
-          card.style.top = `${nextY}px`;
-          note.x = nextX;
-          note.y = nextY;
-        });
-
-        const endDrag = (e) => {
-          if (!isDragging) return;
-          isDragging = false;
-          card.classList.remove('is-dragging');
-          card.style.transform = `rotate(${note.rotation || 0}deg)`;
-          try {
-            card.releasePointerCapture(e.pointerId);
-          } catch (_) {}
-
-          if (hasMoved) {
-            saveSingleNoteToCloud(note);
-          } else {
-            openNoteModal(note.id);
-          }
-        };
-
-        card.addEventListener('pointerup', endDrag);
-        card.addEventListener('pointercancel', endDrag);
-      }
-
-      // =========================================================
-      // 7. ADD, EDIT, DELETE & TIDY NOTES
-      // =========================================================
-      async function addNoteFromTypewriter() {
-        const title = titleInput.value.trim();
-        const body = bodyInput.value.trim();
-
-        if (!title && !body) {
-          showToast('🐰', 'Type a little message first before pinning!');
-          bodyInput.focus();
-          return;
-        }
-
-        const boardWidth = corkBoard.clientWidth || 640;
-        const boardHeight = corkBoard.clientHeight || 560;
-        const colCount = Math.max(1, Math.floor((boardWidth - 32) / 265));
-        const idx = notes.length;
-        const defaultX = 24 + (idx % colCount) * 265 + Math.floor(Math.random() * 14);
-        const defaultY = 26 + Math.floor(idx / colCount) * 205 + Math.floor(Math.random() * 12);
-
-        topZIndex += 1;
-        const newNote = {
-          id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          title: title || 'Quick Dispatch',
-          body: body || '',
-          pinColor: selectedPinColor,
-          paperTint: selectedPaperTint,
-          pressStamp: pressStampEnabled,
-          rotation: Number(((Math.random() - 0.5) * 5).toFixed(2)),
-          x: Math.min(defaultX, Math.max(20, boardWidth - 265)),
-          y: Math.min(defaultY, Math.max(24, boardHeight - 200)),
-          zIndex: topZIndex,
-          createdAt: new Date().toISOString()
-        };
-
-        notes.push(newNote);
-        renderBulletinBoard();
-
-        const addedEl = corkBoard.querySelector(`[data-id="${newNote.id}"]`);
-        if (addedEl) addedEl.classList.add('note-pop-in');
-
-        // Reset typewriter sheet
-        titleInput.value = '';
-        bodyInput.value = '';
-        updateRisingPaper();
-
-        playCarriageBell();
-        triggerBunnyHop();
-        setBunnySpeech('Ding! Pinned straight onto your cork board! 📌✨');
-        showToast('📌', 'Note pinned onto your bulletin board!');
-
-        await saveSingleNoteToCloud(newNote);
-      }
-
-      async function tidyBoardLayout() {
-        if (notes.length === 0) return;
-        const boardWidth = corkBoard.clientWidth || 640;
-        const cols = Math.max(1, Math.floor((boardWidth - 28) / 262));
-
-        notes.forEach((note, index) => {
-          const col = index % cols;
-          const row = Math.floor(index / cols);
-          note.x = 22 + col * 262;
-          note.y = 24 + row * 205;
-          note.rotation = index % 2 === 0 ? -1.2 : 1.2;
-        });
-
-        renderBulletinBoard();
-        playCarriageBell();
-        triggerBunnyHop();
-        showToast('✨', 'Pip tidied up all your pinned notes!');
-
-        for (const n of notes) {
-          await saveSingleNoteToCloud(n);
-        }
-      }
-
-      function openNoteModal(noteId) {
-        const target = notes.find((n) => n.id === noteId);
-        if (!target) return;
-
-        editingNoteId = noteId;
-        modalTitleInput.value = target.title || '';
-        modalBodyInput.value = target.body || '';
-        modalSelectedPinColor = target.pinColor || 'pink';
-        applyPaperTint(noteModal.firstElementChild, target.paperTint || 'cream');
-
-        modalPinButtons.forEach((btn) => {
-          btn.style.outline = btn.dataset.modalPin === modalSelectedPinColor ? '2px solid #381f0f' : 'none';
-          btn.style.outlineOffset = '2px';
-        });
-
-        noteModal.classList.remove('hidden');
-        noteModal.classList.add('flex');
-      }
-
-      function closeNoteModal() {
-        editingNoteId = null;
-        noteModal.classList.add('hidden');
-        noteModal.classList.remove('flex');
-      }
-
-      async function saveModalEdits() {
-        if (!editingNoteId) return;
-        const target = notes.find((n) => n.id === editingNoteId);
-        if (!target) return;
-
-        target.title = modalTitleInput.value.trim() || 'Untitled Note';
-        target.body = modalBodyInput.value.trim();
-        target.pinColor = modalSelectedPinColor;
-
-        closeNoteModal();
-        renderBulletinBoard();
-        playCarriageBell();
-        showToast('📌', 'Updated note pinned back on the board!');
-        await saveSingleNoteToCloud(target);
-      }
-
-      async function deleteModalNote() {
-        if (!editingNoteId) return;
-        const idToRemove = editingNoteId;
-        notes = notes.filter((n) => n.id !== idToRemove);
-
-        closeNoteModal();
-        renderBulletinBoard();
-        showToast('🗑️', 'Unpinned note from your board.');
-        await deleteSingleNoteFromCloud(idToRemove);
-      }
-
-      // =========================================================
-      // 8. PRESS PASS ACCOUNT MODAL & AUTH HANDLERS
+      // 8. PRESS PASS ACCOUNT MODAL & SUPABASE AUTH HANDLERS
       // =========================================================
       function updateAccountHeaderUI() {
         if (!accountBtnLabel || !accountBtnIcon) return;
@@ -1689,24 +1122,10 @@
       }
 
       async function savePressPassToCloud(email, accountData) {
-        const key = emailToDocKey(email);
         inMemoryAccounts[email] = accountData;
-        if (!db || !auth?.currentUser) return;
-        const acctRef = doc(db, 'artifacts', appId, 'public', 'data', 'press_passes', key);
-        await setDoc(acctRef, accountData, { merge: true });
       }
 
       async function loadPressPassFromCloud(email) {
-        const key = emailToDocKey(email);
-        if (db && auth?.currentUser) {
-          const acctRef = doc(db, 'artifacts', appId, 'public', 'data', 'press_passes', key);
-          const snap = await getDoc(acctRef);
-          if (snap.exists()) {
-            const data = snap.data();
-            inMemoryAccounts[email] = data;
-            return data;
-          }
-        }
         return inMemoryAccounts[email] || null;
       }
 
@@ -1730,6 +1149,21 @@
         sendRecoveryCodeBtn.textContent = '📨 Sending Code...';
 
         try {
+          if (supabase) {
+            const { error } = await supabase.auth.resetPasswordForEmail(email, {
+              redirectTo: window.location.href
+            });
+            if (error) throw error;
+
+            recoveryHelperText.textContent = `📬 Supabase sent a recovery link/code to ${email}! Check your inbox to reset your password.`;
+            recoverySendCodeForm.classList.add('hidden');
+            playCarriageBell();
+            triggerBunnyHop();
+            showToast('📨', `Password recovery email sent to ${email}!`);
+            return;
+          }
+
+          // Fallback preview mode if Supabase keys aren't pasted yet
           const acct = await loadPressPassFromCloud(email);
           if (!acct) {
             throw new Error('No Press Pass account was found with that email address.');
@@ -1741,10 +1175,6 @@
             code,
             expiresAt: Date.now() + 10 * 60 * 1000
           };
-
-          if (auth && !acct.isCloudDirectoryAccount) {
-            await sendPasswordResetEmail(auth, email);
-          }
 
           dispatchedRecoveryCodeDisplay.textContent = code;
           recoveryCodeDispatchCard.classList.remove('hidden');
@@ -1836,18 +1266,21 @@
       }
 
       function formatFriendlyAuthError(err) {
-        const code = err?.code || '';
-        if (code.includes('email-already-in-use') || code.includes('credential-already-in-use')) {
+        const msg = (err?.message || '').toLowerCase();
+        if (msg.includes('already registered') || msg.includes('already exists')) {
           return 'That email already has a Press Pass! Switch to the "Log In" tab.';
         }
-        if (code.includes('invalid-email')) {
+        if (msg.includes('invalid email')) {
           return 'Please enter a valid email address.';
         }
-        if (code.includes('weak-password')) {
+        if (msg.includes('password') && msg.includes('6')) {
           return 'Please pick a password with at least 6 characters.';
         }
-        if (code.includes('user-not-found') || code.includes('wrong-password') || code.includes('invalid-credential')) {
+        if (msg.includes('invalid login credentials') || msg.includes('not found')) {
           return 'Email or password did not match. Double-check and try again!';
+        }
+        if (msg.includes('email not confirmed')) {
+          return 'Please check your email inbox to confirm your Press Pass first!';
         }
         return err?.message || 'Could not complete account request. Please try again.';
       }
@@ -1871,124 +1304,114 @@
         accountSubmitBtn.textContent = '⏳ Working...';
 
         try {
+          if (supabase) {
+            if (authMode === 'signup') {
+              const displayName = penName || email.split('@')[0];
+              const currentBoardNotes = [...notes];
+
+              const { data, error } = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                  data: { display_name: displayName }
+                }
+              });
+              if (error) throw error;
+
+              if (data.user) {
+                currentUser = {
+                  uid: data.user.id,
+                  email: data.user.email,
+                  displayName: displayName,
+                  isAnonymous: false
+                };
+
+                // Save current board notes into Supabase for this new account
+                for (const n of currentBoardNotes) {
+                  await saveSingleNoteToCloud(n);
+                }
+
+                updateAccountHeaderUI();
+                closeAccountModal();
+                playCarriageBell();
+                triggerBunnyHop();
+                setBunnySpeech(`Welcome, ${displayName}! Your Press Pass is saved! 🪪`);
+                showToast('🐰', 'Press Pass created in Supabase! Your notes are saved forever.');
+              }
+            } else {
+              // LOG IN WITH SUPABASE
+              const { data, error } = await supabase.auth.signInWithPassword({
+                email,
+                password
+              });
+              if (error) throw error;
+
+              if (data.user) {
+                const welcomeName = data.user.user_metadata?.display_name || email.split('@')[0];
+                currentUser = {
+                  uid: data.user.id,
+                  email: data.user.email,
+                  displayName: welcomeName,
+                  isAnonymous: false
+                };
+
+                await loadSupabaseNotesForUser(data.user.id);
+                updateAccountHeaderUI();
+                closeAccountModal();
+                playCarriageBell();
+                triggerBunnyHop();
+                setBunnySpeech(`Welcome back, ${welcomeName}! 📰`);
+                showToast('🔑', `Welcome back, ${welcomeName}! Your saved notes are loaded.`);
+              }
+            }
+            authPasswordInput.value = '';
+            return;
+          }
+
+          // In-session fallback if Supabase URL/Key haven't been pasted yet
           if (authMode === 'signup') {
             const existingAcct = await loadPressPassFromCloud(email);
             if (existingAcct) {
               throw new Error('That email already has a Press Pass! Switch to the "Log In" tab.');
             }
-
             const displayName = penName || email.split('@')[0];
-            const currentBoardNotes = [...notes];
-            let usedFirebaseEmailAuth = false;
-
-            if (auth) {
-              try {
-                let userCred;
-                if (auth.currentUser && auth.currentUser.isAnonymous) {
-                  const credential = EmailAuthProvider.credential(email, password);
-                  userCred = await linkWithCredential(auth.currentUser, credential);
-                } else {
-                  userCred = await createUserWithEmailAndPassword(auth, email, password);
-                }
-                if (displayName && userCred.user) {
-                  await updateProfile(userCred.user, { displayName });
-                }
-                usedFirebaseEmailAuth = true;
-              } catch (fbAuthErr) {
-                const code = fbAuthErr?.code || '';
-                if (code.includes('email-already-in-use') || code.includes('credential-already-in-use')) {
-                  throw fbAuthErr;
-                }
-                // Fall back to persistent Press Pass cloud directory when Email/Password provider is disabled
-                usedFirebaseEmailAuth = false;
-              }
-            }
-
-            const accountRecord = {
+            await savePressPassToCloud(email, {
               email,
               password,
               displayName,
-              notes: currentBoardNotes,
-              isCloudDirectoryAccount: !usedFirebaseEmailAuth,
+              notes: [...notes],
               updatedAt: new Date().toISOString()
+            });
+            currentUser = {
+              uid: `presspass-${emailToDocKey(email)}`,
+              email,
+              displayName,
+              isAnonymous: false
             };
-
-            await savePressPassToCloud(email, accountRecord);
-
-            if (usedFirebaseEmailAuth && auth?.currentUser) {
-              currentUser = auth.currentUser;
-              for (const n of currentBoardNotes) {
-                await saveSingleNoteToCloud(n);
-              }
-            } else {
-              currentUser = {
-                uid: `presspass-${emailToDocKey(email)}`,
-                email,
-                displayName,
-                isAnonymous: false,
-                isCloudDirectoryAccount: true
-              };
-            }
-
             updateAccountHeaderUI();
             closeAccountModal();
             playCarriageBell();
             triggerBunnyHop();
-            setBunnySpeech(`Welcome, ${displayName}! Your Press Pass is saved! 🪪`);
-            showToast('🐰', 'Press Pass account created & saved! Come back anytime to check your notes.');
+            setBunnySpeech(`Welcome, ${displayName}! Paste your Supabase keys to save across visits! 🪪`);
+            showToast('🐰', 'Press Pass created! Add your Supabase keys at top of code for permanent saving.');
           } else {
-            // LOG IN MODE
             const cloudAcct = await loadPressPassFromCloud(email);
-            let loggedInViaFirebase = false;
-
-            if (auth && (!cloudAcct || !cloudAcct.isCloudDirectoryAccount)) {
-              try {
-                await signInWithEmailAndPassword(auth, email, password);
-                loggedInViaFirebase = true;
-              } catch (fbLoginErr) {
-                if (!cloudAcct) {
-                  throw fbLoginErr;
-                }
-              }
+            if (!cloudAcct || cloudAcct.password !== password) {
+              throw new Error('Email or password did not match. Double-check and try again!');
             }
-
-            if (loggedInViaFirebase && auth?.currentUser) {
-              currentUser = auth.currentUser;
-              await savePressPassToCloud(email, {
-                email,
-                password,
-                displayName: currentUser.displayName || cloudAcct?.displayName || email.split('@')[0],
-                notes: [...notes],
-                isCloudDirectoryAccount: false,
-                updatedAt: new Date().toISOString()
-              });
-            } else {
-              if (!cloudAcct || cloudAcct.password !== password) {
-                throw new Error('Email or password did not match. Double-check and try again!');
-              }
-              currentUser = {
-                uid: `presspass-${emailToDocKey(email)}`,
-                email: cloudAcct.email,
-                displayName: cloudAcct.displayName || email.split('@')[0],
-                isAnonymous: false,
-                isCloudDirectoryAccount: true
-              };
-              notes = Array.isArray(cloudAcct.notes) && cloudAcct.notes.length > 0
-                ? [...cloudAcct.notes]
-                : getStarterWelcomeNotes();
-              notes.forEach((n) => {
-                if ((n.zIndex || 0) > topZIndex) topZIndex = n.zIndex;
-              });
-              renderBulletinBoard();
-            }
-
+            currentUser = {
+              uid: `presspass-${emailToDocKey(email)}`,
+              email: cloudAcct.email,
+              displayName: cloudAcct.displayName || email.split('@')[0],
+              isAnonymous: false
+            };
+            notes = Array.isArray(cloudAcct.notes) ? [...cloudAcct.notes] : getStarterWelcomeNotes();
+            renderBulletinBoard();
             updateAccountHeaderUI();
             closeAccountModal();
             playCarriageBell();
             triggerBunnyHop();
-            const welcomeName = currentUser.displayName || email.split('@')[0];
-            setBunnySpeech(`Welcome back, ${welcomeName}! 📰`);
-            showToast('🔑', `Welcome back, ${welcomeName}! Your saved notes are loaded.`);
+            showToast('🔑', `Welcome back, ${currentUser.displayName}!`);
           }
           authPasswordInput.value = '';
         } catch (err) {
@@ -2002,29 +1425,10 @@
 
       async function handleAccountSignOut() {
         try {
-          if (currentUser && currentUser.email) {
-            const existing = await loadPressPassFromCloud(currentUser.email);
-            await savePressPassToCloud(currentUser.email, {
-              ...(existing || {}),
-              email: currentUser.email,
-              displayName: currentUser.displayName || currentUser.email.split('@')[0],
-              notes: [...notes],
-              updatedAt: new Date().toISOString()
-            });
+          if (supabase) {
+            await supabase.auth.signOut();
           }
-
-          if (unsubscribeNotes) {
-            unsubscribeNotes();
-            unsubscribeNotes = null;
-          }
-          hasSeededInitialNotes = false;
-
-          if (auth && auth.currentUser && !auth.currentUser.isAnonymous) {
-            await signOut(auth);
-            await signInAnonymously(auth);
-          }
-
-          currentUser = auth?.currentUser || null;
+          currentUser = null;
           notes = getStarterWelcomeNotes();
           renderBulletinBoard();
           updateAccountHeaderUI();
@@ -2036,15 +1440,10 @@
       }
 
       // =========================================================
-      // 9. CLOUD STORAGE (FIRESTORE) INITIALIZATION & SYNC
+      // 9. CLOUD STORAGE (SUPABASE) INITIALIZATION & SYNC
       // =========================================================
       const inMemoryAccounts = {};
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-      let db = null;
-      let auth = null;
       let currentUser = null;
-      let unsubscribeNotes = null;
-      let hasSeededInitialNotes = false;
 
       function updateSaveIndicator(state) {
         if (!saveStatusIcon || !saveStatusLabel) return;
@@ -2053,44 +1452,89 @@
           saveStatusLabel.textContent = 'Saving...';
         } else if (state === 'error') {
           saveStatusIcon.textContent = '⚠️';
-          saveStatusLabel.textContent = 'Offline Mode';
+          saveStatusLabel.textContent = 'Setup Needed';
         } else {
           saveStatusIcon.textContent = '✅';
-          saveStatusLabel.textContent = 'Saved';
+          saveStatusLabel.textContent = supabase ? 'Cloud Saved' : 'Saved';
         }
       }
 
-      function getUserNotesCollection() {
-        if (!db || !currentUser || currentUser.isCloudDirectoryAccount) return null;
-        return collection(db, 'artifacts', appId, 'users', currentUser.uid, 'notes');
-      }
+      async function loadSupabaseNotesForUser(userId) {
+        if (!supabase || !userId) return;
+        updateSaveIndicator('saving');
+        try {
+          const { data, error } = await supabase
+            .from('newsletter_notes')
+            .select('*')
+            .eq('user_id', userId);
 
-      async function syncPressPassBoardSnapshot() {
-        if (!currentUser || currentUser.isAnonymous || !currentUser.email) return;
-        const email = currentUser.email.toLowerCase();
-        const existing = inMemoryAccounts[email] || {
-          email,
-          displayName: currentUser.displayName || email.split('@')[0],
-          isCloudDirectoryAccount: Boolean(currentUser.isCloudDirectoryAccount)
-        };
-        await savePressPassToCloud(email, {
-          ...existing,
-          notes: [...notes],
-          updatedAt: new Date().toISOString()
-        });
+          if (error) throw error;
+
+          if (!data || data.length === 0) {
+            const welcomeNotes = getStarterWelcomeNotes();
+            notes = welcomeNotes;
+            renderBulletinBoard();
+            for (const item of welcomeNotes) {
+              await saveSingleNoteToCloud(item);
+            }
+          } else {
+            notes = data.map((row) => ({
+              id: row.id,
+              title: row.title,
+              body: row.body,
+              pinColor: row.pin_color || 'pink',
+              paperTint: row.paper_tint || 'cream',
+              pressStamp: row.press_stamp !== false,
+              rotation: Number(row.rotation) || 0,
+              x: Number(row.x) || 24,
+              y: Number(row.y) || 24,
+              zIndex: Number(row.z_index) || 5,
+              createdAt: row.created_at || new Date().toISOString()
+            }));
+            notes.forEach((n) => {
+              if ((n.zIndex || 0) > topZIndex) topZIndex = n.zIndex;
+            });
+            renderBulletinBoard();
+          }
+          updateSaveIndicator('saved');
+        } catch (err) {
+          console.error('Supabase load notes error:', err);
+          updateSaveIndicator('error');
+        }
       }
 
       async function saveSingleNoteToCloud(note) {
         updateSaveIndicator('saving');
         try {
-          await syncPressPassBoardSnapshot();
-          if (db && currentUser && !currentUser.isCloudDirectoryAccount) {
-            const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', note.id);
-            await setDoc(noteRef, note);
+          if (currentUser && currentUser.email && inMemoryAccounts[currentUser.email]) {
+            inMemoryAccounts[currentUser.email].notes = [...notes];
+          }
+
+          if (supabase && currentUser && currentUser.uid) {
+            const payload = {
+              id: note.id,
+              user_id: currentUser.uid,
+              title: note.title || 'Quick Dispatch',
+              body: note.body || '',
+              pin_color: note.pinColor || 'pink',
+              paper_tint: note.paperTint || 'cream',
+              press_stamp: note.pressStamp !== false,
+              rotation: note.rotation || 0,
+              x: Math.round(note.x || 24),
+              y: Math.round(note.y || 24),
+              z_index: note.zIndex || 5,
+              created_at: note.createdAt || new Date().toISOString()
+            };
+
+            const { error } = await supabase
+              .from('newsletter_notes')
+              .upsert(payload, { onConflict: 'id' });
+
+            if (error) throw error;
           }
           updateSaveIndicator('saved');
         } catch (err) {
-          console.error('Failed to save note:', err);
+          console.error('Failed to save note to Supabase:', err);
           updateSaveIndicator('error');
         }
       }
@@ -2098,24 +1542,23 @@
       async function deleteSingleNoteFromCloud(noteId) {
         updateSaveIndicator('saving');
         try {
-          await syncPressPassBoardSnapshot();
-          if (db && currentUser && !currentUser.isCloudDirectoryAccount) {
-            const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', noteId);
-            await deleteDoc(noteRef);
+          if (currentUser && currentUser.email && inMemoryAccounts[currentUser.email]) {
+            inMemoryAccounts[currentUser.email].notes = [...notes];
+          }
+
+          if (supabase && currentUser && currentUser.uid) {
+            const { error } = await supabase
+              .from('newsletter_notes')
+              .delete()
+              .eq('id', noteId)
+              .eq('user_id', currentUser.uid);
+
+            if (error) throw error;
           }
           updateSaveIndicator('saved');
         } catch (err) {
-          console.error('Failed to delete note:', err);
+          console.error('Failed to delete note from Supabase:', err);
           updateSaveIndicator('error');
-        }
-      }
-
-      async function seedWelcomeNotesToCloud() {
-        const welcomeNotes = getStarterWelcomeNotes();
-        notes = welcomeNotes;
-        renderBulletinBoard();
-        for (const item of welcomeNotes) {
-          await saveSingleNoteToCloud(item);
         }
       }
 
@@ -2126,76 +1569,46 @@
           renderBulletinBoard();
         }
 
-        if (typeof __firebase_config === 'undefined') {
+        if (!supabase) {
           updateSaveIndicator('saved');
           return;
         }
 
         try {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const app = initializeApp(firebaseConfig);
-          db = getFirestore(app);
-          auth = getAuth(app);
-
-          try {
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-              await signInWithCustomToken(auth, __initial_auth_token);
-            } else {
-              await signInAnonymously(auth);
-            }
-          } catch (authErr) {
-            console.warn('Initial auth skipped in preview mode:', authErr);
+          // Automatically restore active session if user already logged in previously!
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session?.user) {
+            const welcomeName = session.user.user_metadata?.display_name || session.user.email.split('@')[0];
+            currentUser = {
+              uid: session.user.id,
+              email: session.user.email,
+              displayName: welcomeName,
+              isAnonymous: false
+            };
+            updateAccountHeaderUI();
+            await loadSupabaseNotesForUser(session.user.id);
+          } else {
             updateSaveIndicator('saved');
           }
 
-          onAuthStateChanged(auth, (user) => {
-            if (currentUser && currentUser.isCloudDirectoryAccount) {
-              return;
+          supabase.auth.onAuthStateChange(async (event, nextSession) => {
+            if (event === 'SIGNED_OUT') {
+              currentUser = null;
+              updateAccountHeaderUI();
+            } else if (nextSession?.user && (!currentUser || currentUser.uid !== nextSession.user.id)) {
+              const welcomeName = nextSession.user.user_metadata?.display_name || nextSession.user.email.split('@')[0];
+              currentUser = {
+                uid: nextSession.user.id,
+                email: nextSession.user.email,
+                displayName: welcomeName,
+                isAnonymous: false
+              };
+              updateAccountHeaderUI();
+              await loadSupabaseNotesForUser(nextSession.user.id);
             }
-            currentUser = user;
-            updateAccountHeaderUI();
-            if (!user) return;
-
-            if (unsubscribeNotes) unsubscribeNotes();
-            hasSeededInitialNotes = false;
-            const notesCol = getUserNotesCollection();
-            if (!notesCol) return;
-
-            unsubscribeNotes = onSnapshot(
-              notesCol,
-              async (snapshot) => {
-                if (snapshot.empty && !hasSeededInitialNotes) {
-                  hasSeededInitialNotes = true;
-                  await seedWelcomeNotesToCloud();
-                  return;
-                }
-                hasSeededInitialNotes = true;
-                notes = snapshot.docs.map((docSnap) => ({
-                  id: docSnap.id,
-                  ...docSnap.data()
-                }));
-                notes.forEach((n) => {
-                  if ((n.zIndex || 0) > topZIndex) topZIndex = n.zIndex;
-                });
-                updateSaveIndicator('saved');
-                renderBulletinBoard();
-              },
-              (err) => {
-                console.warn('Firestore snapshot warning:', err);
-                if (notes.length === 0) {
-                  notes = getStarterWelcomeNotes();
-                  renderBulletinBoard();
-                }
-                updateSaveIndicator('saved');
-              }
-            );
           });
         } catch (err) {
-          console.warn('Cloud storage unavailable, using session state:', err);
-          if (notes.length === 0) {
-            notes = getStarterWelcomeNotes();
-            renderBulletinBoard();
-          }
+          console.warn('Supabase session check warning:', err);
           updateSaveIndicator('saved');
         }
       }
