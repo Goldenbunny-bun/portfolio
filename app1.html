@@ -524,169 +524,150 @@
             <button id="tidyBoardBtn" type="button" class="px-3 py-1 rounded-full bg-[#dfd3f8] hover:bg-[#d0bff5] text-[#3a2c54] text-xs font-bold cursor-pointer transition">
               ✨ Tidy Board
             </button>
+
+            <!-- Save Board to Account Button -->
+            <button id="syncBoardBtn" type="button" class="px-3 py-1 rounded-full bg-[#c6ebd9] hover:bg-[#aee0c8] text-[#2c3e35] text-xs font-bold cursor-pointer transition">
+              💾 Save Board
+            </button>
           </div>
         </div>
 
-        <!-- Cork Surface Canvas -->
-        <div id="corkBoard" style="height: 430px;" class="cork-surface relative w-full rounded-2xl overflow-hidden transition-[height] duration-150">
-          <!-- Empty State -->
+        <!-- Cork Bulletin Board Canvas -->
+        <div id="corkBoard" style="height: 430px;" class="cork-surface relative w-full rounded-2xl overflow-hidden border-2 border-[#4d2e19] transition-[height] duration-150">
+          <!-- Empty Board Helper State -->
           <div id="emptyBoardState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-6 pointer-events-none">
-            <div class="bg-[#fcfaf4]/92 border-2 border-[#f8c8dc] rounded-3xl px-6 py-5 shadow-lg max-w-sm">
-              <div class="text-3xl mb-1.5">🐰📌</div>
-              <p class="font-typewriter-display text-base text-[#4e311d]">Your cork board is ready!</p>
-              <p class="text-xs text-[#6e472b] mt-1">Type a note on Pip’s typewriter below and click <strong>Add</strong> to pin it here.</p>
+            <div class="bg-[#fcfaf4]/90 border-2 border-dashed border-[#a87b59] rounded-3xl px-6 py-4 shadow-sm max-w-xs">
+              <div class="text-3xl mb-1">🐰📌</div>
+              <p class="font-typewriter-display text-sm text-[#4e311d]">Your bulletin board is ready!</p>
+              <p class="text-xs text-[#7d563c] mt-1">Type a note on Pip’s typewriter below and click <strong>📌 Add</strong>.</p>
             </div>
           </div>
         </div>
 
-        <!-- Bottom Drag Handle to Resize Bulletin Board -->
-        <div
-          id="boardResizeHandle"
-          role="separator"
-          aria-orientation="horizontal"
-          title="Drag up or down to resize your bulletin board"
-          class="mt-2 py-1 rounded-xl bg-[#3d2312]/60 hover:bg-[#3d2312]/85 border border-[#a87b59]/40 flex items-center justify-center gap-2 cursor-ns-resize select-none text-[11px] font-bold text-[#ead8c3] transition"
-        >
-          <span>↕ Drag to resize board</span>
+        <!-- Bottom Wood Frame Resize Handle -->
+        <div id="boardResizeHandle" title="Drag down or up to resize cork board" class="mt-2 py-1 flex items-center justify-center cursor-ns-resize select-none group">
+          <div class="w-16 h-1.5 rounded-full bg-[#e8d5be]/55 group-hover:bg-[#f8c8dc] transition"></div>
         </div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- BOTTOM SECTION: VINTAGE TYPEWRITER & CHUBBY PIP MASCOT    -->
+    <!-- BOTTOM SECTION: PIP THE BUNNY & VINTAGE TYPEWRITER DESK   -->
     <!-- ========================================================= -->
-    <section aria-label="Pip's Vintage Typewriter" class="w-full max-w-3xl mx-auto">
+    <section aria-label="Pip's Vintage Typewriter Desk" class="w-full max-w-3xl mx-auto pt-6 sm:pt-8">
       <div class="relative">
-        <!-- Rising Paper Feed Well -->
-        <div class="paper-feed-well">
-          <div id="activePaperSheet" class="rising-paper-sheet typewriter-paper paper-tint-cream rounded-t-2xl px-5 sm:px-7 pt-4 pb-10">
-            <!-- Paper Top Dispatch Header -->
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#cbb79e] pb-2 mb-2.5">
+
+        <!-- Draggable Pip Mascot & Speech Bubble Perched Above Left Roller -->
+        <div id="pipPerchContainer" class="pip-perch-container pip-entrance-leap relative z-30 flex items-end gap-2.5 pl-2 sm:pl-5 -mb-7">
+          <!-- Pip the Newsboy Bunny (Extra-Chubby Chibi with Clear Mint Collar) -->
+          <div id="bunnyMascot" title="Drag Pip anywhere or double-click to hop back!" class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 drop-shadow-md select-none" style="cursor: grab;">
+            <svg viewBox="0 0 136 136" class="w-full h-full overflow-visible" aria-label="Pip the Newsboy Bunny">
+              <!-- Floppy Left & Right Ears Hugging Chubby Sides -->
+              <g class="bunny-ear-left">
+                <path d="M35 44 C7 53, 5 106, 22 120 C35 127, 45 111, 44 82 C43 63, 40 49, 35 44 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5.6" stroke-linejoin="round" />
+                <path d="M34 54 C16 64, 14 102, 24 112 C32 118, 39 105, 38 82 Z" fill="#f9bed6" />
+              </g>
+              <g class="bunny-ear-right">
+                <path d="M101 44 C129 53, 131 106, 114 120 C101 127, 91 111, 92 82 C93 63, 96 49, 101 44 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5.6" stroke-linejoin="round" />
+                <path d="M102 54 C120 64, 122 102, 112 112 C104 118, 97 105, 98 82 Z" fill="#f9bed6" />
+              </g>
+
+              <!-- Chubby Stubby White Feet Peeking Out Directly Under Body -->
+              <ellipse cx="49" cy="126" rx="14.5" ry="7.2" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5.4" />
+              <ellipse cx="87" cy="126" rx="14.5" ry="7.2" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5.4" />
+
+              <!-- Extra-Chubby Squishy Chibi Body -->
+              <ellipse cx="68" cy="108" rx="34" ry="20.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5.6" />
+
+              <!-- Soft Pastel Pink Oval Tummy Patch -->
+              <ellipse cx="68" cy="112.5" rx="21" ry="12.5" fill="#fde3ee" />
+
+              <!-- Clearly Visible Pastel Mint Neck Collar & Pink Bowtie -->
+              <path d="M39 91.5 Q68 99.5 97 91.5 L94.5 99.5 Q68 107 41.5 99.5 Z" fill="#c6ebd9" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
+              <path d="M55 95 L68 99.5 L55 104 Z" fill="#f7a8c4" stroke="#4a2e1b" stroke-width="3.2" stroke-linejoin="round" />
+              <path d="M81 95 L68 99.5 L81 104 Z" fill="#f7a8c4" stroke="#4a2e1b" stroke-width="3.2" stroke-linejoin="round" />
+              <circle cx="68" cy="99.5" r="4.5" fill="#7d563c" stroke="#4a2e1b" stroke-width="3" />
+
+              <!-- Chubby Round Paws Positioned Slightly Lower so Collar Stays Clear -->
+              <circle cx="52.5" cy="111.5" r="9.6" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5" />
+              <circle cx="83.5" cy="111.5" r="9.6" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5" />
+
+              <!-- Extra-Chubby Puffy-Cheeked Chibi Head -->
+              <path d="M68 35 C90 35, 108 49, 108 67.5 C108 85, 91 94, 68 94 C45 94, 28 85, 28 67.5 C28 49, 46 35, 68 35 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5.6" stroke-linejoin="round" />
+
+              <!-- Domed Corduroy Newsboy Cap -->
+              <path d="M35 42 C35 14, 101 14, 101 42 Z" fill="#9e7150" stroke="#4a2e1b" stroke-width="5.2" stroke-linejoin="round" />
+              <path d="M55 17 C50 25, 49 33, 49 38" fill="none" stroke="#4a2e1b" stroke-width="2.8" />
+              <path d="M81 17 C86 25, 87 33, 87 38" fill="none" stroke="#4a2e1b" stroke-width="2.8" />
+              <!-- Buttercream Yellow Top Button -->
+              <circle cx="68" cy="11.5" r="7" fill="#fcf0b8" stroke="#4a2e1b" stroke-width="4.6" />
+              <!-- Light-Blue Hatband & Smooth Brown Brim -->
+              <path d="M36 37.5 Q68 31.5 100 37.5 L100 41.5 Q68 35.5 36 41.5 Z" fill="#cbe5fa" stroke="#4a2e1b" stroke-width="2.2" />
+              <path d="M35 41.5 Q68 35.5 101 41.5 Q100 49 68 46.5 Q36 49 35 41.5 Z" fill="#6d472b" stroke="#4a2e1b" stroke-width="4.8" stroke-linejoin="round" />
+
+              <!-- Sparkly Eyes, Big Chubby Rosy Cheeks, Pink Nose & Smile -->
+              <circle cx="53.5" cy="61" r="4.8" fill="#3b2618" />
+              <circle cx="82.5" cy="61" r="4.8" fill="#3b2618" />
+              <circle cx="52" cy="59.4" r="1.8" fill="#ffffff" />
+              <circle cx="81" cy="59.4" r="1.8" fill="#ffffff" />
+              <ellipse cx="42.5" cy="70.5" rx="9" ry="5.3" fill="#f7a8c4" />
+              <ellipse cx="93.5" cy="70.5" rx="9" ry="5.3" fill="#f7a8c4" />
+              <ellipse cx="68" cy="66" rx="3.5" ry="2.2" fill="#f7a8c4" />
+              <path d="M60 72.5 Q68 79 76 72.5" fill="none" stroke="#4a2e1b" stroke-width="4.2" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <!-- Pip's Cozy Speech Bubble -->
+          <div class="mb-7 bg-[#fcfaf4] border-2 border-[#7d563c] rounded-2xl rounded-bl-xs px-3.5 py-2 shadow-md max-w-xs sm:max-w-sm">
+            <p id="bunnySpeech" class="text-xs sm:text-[13px] font-semibold text-[#4e311d] leading-snug">
+              Extra! Extra! Read all about your wonderful ideas! 📰
+            </p>
+          </div>
+        </div>
+
+        <!-- Rising Typewriter Paper Well & Roller Carriage -->
+        <div class="paper-feed-well mx-3 sm:mx-8">
+          <div id="activePaperSheet" class="rising-paper-sheet typewriter-paper paper-tint-cream rounded-t-2xl p-4 sm:p-5 pb-12">
+            <!-- Top Paper Header Strip -->
+            <div class="flex items-center justify-between gap-2 border-b border-dashed border-[#d8c6b0] pb-2 mb-2.5 text-[11px] font-typewriter text-[#7d5a40]">
               <div class="flex items-center gap-2">
                 <span id="livePinDot" class="w-3.5 h-3.5 rounded-full pushpin pin-pink inline-block"></span>
-                <span class="font-typewriter text-xs font-bold tracking-widest uppercase text-[#5c3d28]">FRESH SHEET</span>
+                <span>EDITION DRAFT</span>
+                <span id="livePaperDate" class="text-[#9a795e]"></span>
               </div>
-              <div class="flex items-center gap-2.5">
-                <span id="livePaperDate" class="font-typewriter text-xs text-[#7d5a40]">Dec 16, 2026</span>
-                <span id="liveStampBadge" class="px-2.5 py-0.5 rounded-full bg-[#f8c8dc]/75 border border-[#e5a8c2] text-[11px] font-bold text-[#5c2c42]">
-                  🐰 Press Stamp
-                </span>
-              </div>
+              <span id="liveStampBadge" class="px-2 py-0.5 rounded-full bg-[#f8c8dc]/75 text-[10px] font-bold text-[#5c2c42]">
+                🐰 Pip’s Press
+              </span>
             </div>
 
-            <!-- Direct Editable Headline -->
+            <!-- Headline Input -->
             <input
               id="titleInput"
               type="text"
               maxlength="70"
-              placeholder="Headline (optional)..."
-              class="w-full bg-transparent font-typewriter-display text-lg sm:text-xl text-[#2b211a] placeholder-[#a89078] focus:outline-none mb-1.5"
+              placeholder="Headline (e.g., Cozy Sunday Thoughts)..."
+              class="w-full bg-transparent font-typewriter-display text-base sm:text-lg text-[#2b211a] placeholder-[#a48b74] focus:outline-none mb-2"
             />
 
-            <!-- Direct Editable Body -->
+            <!-- Body Input -->
             <textarea
               id="bodyInput"
               rows="4"
-              placeholder="Extra! Extra! Start typing here and watch the paper feed upward out of the typewriter..."
-              class="w-full bg-transparent font-typewriter text-sm sm:text-base text-[#2b211a] placeholder-[#a89078] focus:outline-none resize-none leading-relaxed"
+              placeholder="Start typing your newsletter note here, or click the round keys below..."
+              class="w-full bg-transparent font-typewriter text-xs sm:text-sm text-[#2b211a] placeholder-[#a48b74] focus:outline-none resize-none leading-relaxed"
             ></textarea>
           </div>
         </div>
 
-        <!-- Platen Carriage Roller & Perched Chubby Pip Mascot -->
-        <div class="relative z-20 px-2 sm:px-4 -mt-2">
-          <!-- Platen Roller Bar -->
-          <div class="platen-roller h-8 rounded-xl border-2 border-[#3b2414] flex items-center justify-between px-2 relative">
-            <!-- Left Carriage Knob -->
-            <div class="w-5 h-10 -ml-3 rounded-lg bg-[#6e472b] border-2 border-[#3b2414] flex items-center justify-center shadow-md">
-              <span class="w-2 h-2 rounded-full bg-[#f8c8dc]"></span>
+        <!-- Platen Roller & Chrome Paper Bail Bar -->
+        <div class="relative z-20 mx-1 sm:mx-4">
+          <div class="platen-roller h-7 rounded-full border-2 border-[#1f1612] flex items-center justify-between px-3">
+            <span class="w-4 h-4 rounded-full bg-[#7d6f63] border border-[#2b211a]"></span>
+            <div class="paper-bail-rod h-1.5 flex-1 mx-4 rounded-full relative flex items-center justify-around">
+              <span class="w-3 h-3 rounded-full bg-[#3b2e26] border border-[#d8cfc6]"></span>
+              <span class="w-3 h-3 rounded-full bg-[#3b2e26] border border-[#d8cfc6]"></span>
             </div>
-
-            <!-- Metallic Paper Bail Rod -->
-            <div class="paper-bail-rod flex-1 h-1.5 mx-3 rounded-full relative flex items-center justify-around">
-              <span class="w-3 h-3 rounded-sm bg-[#3b2414]"></span>
-              <span class="w-3 h-3 rounded-sm bg-[#3b2414]"></span>
-              <span class="w-3 h-3 rounded-sm bg-[#3b2414]"></span>
-            </div>
-
-            <!-- Right Carriage Knob -->
-            <div class="w-5 h-10 -mr-3 rounded-lg bg-[#6e472b] border-2 border-[#3b2414] flex items-center justify-center shadow-md">
-              <span class="w-2 h-2 rounded-full bg-[#c6ebd9]"></span>
-            </div>
-          </div>
-
-          <!-- Perched Chubby Pip the Newsboy Bunny + Speech Bubble (Draggable & Entrance Leap) -->
-          <div id="pipPerchContainer" class="pip-perch-container pip-entrance-leap absolute right-4 sm:right-8 -top-24 flex flex-col items-end pointer-events-auto z-30">
-            <!-- Pip's Speech Bubble -->
-            <div class="mb-1 bg-[#fcfaf4] border-2 border-[#593a24] rounded-2xl px-3 py-1.5 shadow-md max-w-[235px] sm:max-w-[270px]">
-              <p id="bunnySpeech" class="font-typewriter text-[11px] font-bold text-[#4e311d] leading-snug">
-                Wheee! Extra! Ready to type! 📰
-              </p>
-            </div>
-
-            <!-- Chubby Squishy Pip SVG Mascot -->
-            <button
-              id="bunnyMascot"
-              type="button"
-              title="Drag Pip anywhere, click for a hop, or double-click to return to typewriter!"
-              class="w-24 h-24 cursor-grab focus:outline-none select-none"
-            >
-              <svg viewBox="0 0 130 130" class="w-full h-full drop-shadow-md" aria-label="Pip the Chubby Newsboy Bunny">
-                <!-- Left Long Floppy Ear Tucked Right Under Hat Brim -->
-                <g class="bunny-ear-left">
-                  <path d="M38 40 C11 49, 8 95, 24 110 C37 118, 48 100, 47 72 C46 55, 43 44, 38 40 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
-                  <path d="M36 50 C19 59, 16 92, 26 103 C34 110, 42 96, 41 73 Z" fill="#f9bed6" />
-                </g>
-
-                <!-- Right Long Floppy Ear Tucked Right Under Hat Brim -->
-                <g class="bunny-ear-right">
-                  <path d="M92 40 C119 49, 122 95, 106 110 C93 118, 82 100, 83 72 C84 55, 87 44, 92 40 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
-                  <path d="M94 50 C111 59, 114 92, 104 103 C96 110, 88 96, 89 73 Z" fill="#f9bed6" />
-                </g>
-
-                <!-- Chubby Stubby Bunny Feet -->
-                <ellipse cx="47" cy="117" rx="11" ry="6.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4" />
-                <ellipse cx="83" cy="117" rx="11" ry="6.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4" />
-
-                <!-- Plump Squishy Bunny Body -->
-                <ellipse cx="65" cy="96" rx="31" ry="23" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" />
-                <!-- Soft Pastel Tummy Patch -->
-                <ellipse cx="65" cy="99" rx="17" ry="12" fill="#fce8f1" />
-
-                <!-- Rounder Chubby Bunny Head -->
-                <ellipse cx="65" cy="60" rx="34.5" ry="29.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" />
-
-                <!-- Pastel Mint Collar & Twin Pink Bowtie (Visible Over Neckline) -->
-                <path d="M40 78.5 Q65 86 90 78.5 L88 87 Q65 93.5 42 87 Z" fill="#c6ebd9" stroke="#4a2e1b" stroke-width="3.4" stroke-linejoin="round" />
-                <polygon points="54,83.5 65,88 54,92.5" fill="#f8b6d0" stroke="#4a2e1b" stroke-width="2.4" stroke-linejoin="round" />
-                <polygon points="76,83.5 65,88 76,92.5" fill="#f8b6d0" stroke="#4a2e1b" stroke-width="2.4" stroke-linejoin="round" />
-                <circle cx="65" cy="88" r="3.2" fill="#8a5e3f" stroke="#4a2e1b" stroke-width="2.2" />
-
-                <!-- Tall Domed Corduroy Newsboy Cap -->
-                <path d="M36 37 C36 10, 94 10, 94 37 Z" fill="#9e7150" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
-                <path d="M55 13 C51 21, 50 29, 50 33" fill="none" stroke="#4a2e1b" stroke-width="2.4" />
-                <path d="M75 13 C79 21, 80 29, 80 33" fill="none" stroke="#4a2e1b" stroke-width="2.4" />
-                <!-- Top Buttercream Button -->
-                <circle cx="65" cy="9" r="5.5" fill="#fcf0b8" stroke="#4a2e1b" stroke-width="3.8" />
-                <!-- Pastel Baby-Blue Hatband & Smooth Curved Brim -->
-                <path d="M37 32.5 Q65 27 93 32.5 L93 36.5 Q65 31 37 36.5 Z" fill="#cbe5fa" stroke="#4a2e1b" stroke-width="2" />
-                <path d="M36 36.5 Q65 31 94 36.5 Q93 44 65 42 Q37 44 36 36.5 Z" fill="#6d472b" stroke="#4a2e1b" stroke-width="3.8" stroke-linejoin="round" />
-
-                <!-- Sparkly Eyes, Plump Rosy Cheeks & Cute Smile -->
-                <circle cx="52" cy="56.5" r="4.2" fill="#3b2618" />
-                <circle cx="78" cy="56.5" r="4.2" fill="#3b2618" />
-                <circle cx="50.7" cy="55" r="1.5" fill="#ffffff" />
-                <circle cx="76.7" cy="55" r="1.5" fill="#ffffff" />
-                <ellipse cx="42" cy="65.5" rx="7.2" ry="4.6" fill="#f7a8c4" />
-                <ellipse cx="88" cy="65.5" rx="7.2" ry="4.6" fill="#f7a8c4" />
-                <ellipse cx="65" cy="62.5" rx="3" ry="1.9" fill="#f7a8c4" />
-                <path d="M58 68 Q65 74 72 68" fill="none" stroke="#4a2e1b" stroke-width="3.5" stroke-linecap="round" />
-
-                <!-- Squishy Round Front Paws -->
-                <ellipse cx="51" cy="96" rx="8.5" ry="7" fill="#fffdf9" stroke="#4a2e1b" stroke-width="3.8" />
-                <ellipse cx="79" cy="96" rx="8.5" ry="7" fill="#fffdf9" stroke="#4a2e1b" stroke-width="3.8" />
-              </svg>
-            </button>
+            <span class="w-4 h-4 rounded-full bg-[#7d6f63] border border-[#2b211a]"></span>
           </div>
         </div>
 
@@ -1092,6 +1073,7 @@
       const noteCountBadge = document.getElementById('noteCountBadge');
       const searchNotesInput = document.getElementById('searchNotesInput');
       const tidyBoardBtn = document.getElementById('tidyBoardBtn');
+      const syncBoardBtn = document.getElementById('syncBoardBtn');
       const boardSizeButtons = document.querySelectorAll('.board-size-btn');
       const boardResizeHandle = document.getElementById('boardResizeHandle');
 
@@ -1939,15 +1921,27 @@
               });
               if (error) throw error;
 
-              if (data.user) {
+              // Ensure we have an active session token so RLS allows saving notes immediately!
+              let activeSession = data.session;
+              let activeUser = data.user;
+              if (!activeSession) {
+                const loginRes = await supabase.auth.signInWithPassword({ email, password });
+                if (loginRes.error) {
+                  throw new Error('Account created! Please turn OFF "Confirm email" in Supabase (Authentication -> Sign In / Providers -> Email) or check your inbox to confirm your email first!');
+                }
+                activeSession = loginRes.data.session;
+                activeUser = loginRes.data.user;
+              }
+
+              if (activeUser && activeSession) {
                 currentUser = {
-                  uid: data.user.id,
-                  email: data.user.email,
+                  uid: activeUser.id,
+                  email: activeUser.email,
                   displayName: displayName,
                   isAnonymous: false
                 };
 
-                // Save current board notes into Supabase for this new account
+                // Save all current board notes into Supabase for this new account
                 for (const n of currentBoardNotes) {
                   await saveSingleNoteToCloud(n);
                 }
@@ -1956,8 +1950,8 @@
                 closeAccountModal();
                 playCarriageBell();
                 triggerBunnyHop();
-                setBunnySpeech(`Welcome, ${displayName}! Your Press Pass is saved! 🪪`);
-                showToast('🐰', 'Press Pass created in Supabase! Your notes are saved forever.');
+                setBunnySpeech(`Welcome, ${displayName}! Your Press Pass & notes are saved! 🪪`);
+                showToast('🐰', 'Press Pass created! All your board notes are saved to your account.');
               }
             } else {
               // LOG IN WITH SUPABASE
@@ -2132,9 +2126,16 @@
           }
 
           if (supabase && currentUser && currentUser.uid) {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+              console.warn('No active Supabase session token yet; note kept locally until signed in.');
+              updateSaveIndicator('error');
+              return;
+            }
+
             const payload = {
               id: note.id,
-              user_id: currentUser.uid,
+              user_id: session.user.id,
               title: note.title || 'Quick Dispatch',
               body: note.body || '',
               pin_color: note.pinColor || 'pink',
@@ -2157,7 +2158,22 @@
         } catch (err) {
           console.error('Failed to save note to Supabase:', err);
           updateSaveIndicator('error');
+          showToast('⚠️', `Could not save to cloud: ${err.message || 'Check Supabase setup'}`);
         }
+      }
+
+      async function saveAllNotesToAccountNow() {
+        if (!currentUser || !currentUser.uid) {
+          openAccountModal();
+          showToast('🪪', 'Sign in or create a Press Pass first to save your notes!');
+          return;
+        }
+        for (const n of notes) {
+          await saveSingleNoteToCloud(n);
+        }
+        playCarriageBell();
+        triggerBunnyHop();
+        showToast('💾', `Saved all ${notes.length} note(s) to your Press Pass!`);
       }
 
       async function deleteSingleNoteFromCloud(noteId) {
@@ -2397,6 +2413,7 @@
         });
 
         tidyBoardBtn?.addEventListener('click', tidyBoardLayout);
+        syncBoardBtn?.addEventListener('click', saveAllNotesToAccountNow);
 
         // Board Size Preset Buttons (Cozy / Medium / Giant)
         boardSizeButtons.forEach((btn) => {
