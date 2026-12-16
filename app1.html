@@ -324,6 +324,43 @@
       70% { transform: translateY(-3px) rotate(1deg); }
     }
 
+    @keyframes pipGrandEntrance {
+      0% {
+        opacity: 0;
+        transform: translate(0px, -290px) scale(0.84) rotate(-8deg);
+      }
+      35% {
+        opacity: 1;
+        transform: translate(-18px, -345px) scale(1.04) rotate(5deg);
+      }
+      72% {
+        opacity: 1;
+        transform: translate(4px, -24px) scale(1.03) rotate(-3deg);
+      }
+      88% {
+        transform: translate(0px, 6px) scale(1.06, 0.93) rotate(0deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(0px, 0px) scale(1, 1) rotate(0deg);
+      }
+    }
+
+    .pip-entrance-leap {
+      animation: pipGrandEntrance 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .pip-perch-container {
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .pip-perch-container.is-dragging-pip {
+      cursor: grabbing;
+      z-index: 60 !important;
+    }
+
     .bunny-ear-left {
       transform-origin: 42px 46px;
       animation: floppyEarSwayLeft 3.4s ease-in-out infinite;
@@ -378,13 +415,13 @@
         <!-- Mini Newsboy Floppy-Eared Chubby Bunny Emblem -->
         <div class="w-12 h-12 rounded-2xl bg-[#fcfaf4] border-2 border-[#f8c8dc] flex items-center justify-center shadow-md shrink-0">
           <svg viewBox="0 0 110 110" class="w-10 h-10" aria-hidden="true">
-            <!-- Long Floppy Bunny Ears Hugging Chubby Cheeks -->
-            <path d="M29 45 C7 54, 5 89, 20 102 C31 109, 41 94, 40 71 C39 57, 35 48, 29 45 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
-            <path d="M28 54 C14 62, 12 87, 21 96 C28 102, 35 91, 34 72 Z" fill="#f9bed6" />
-            <path d="M81 45 C103 54, 105 89, 90 102 C79 109, 69 94, 70 71 C71 57, 75 48, 81 45 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
-            <path d="M82 54 C96 62, 98 87, 89 96 C82 102, 75 91, 76 72 Z" fill="#f9bed6" />
-            <!-- Chubby Squishy Mochi Bunny Head -->
-            <path d="M26 65 C26 48, 39 41, 55 41 C71 41, 84 48, 84 65 C84 82, 73 89, 55 89 C37 89, 26 82, 26 65 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" />
+            <!-- Long Floppy Bunny Ears Tucked Right Under Hat Brim -->
+            <path d="M31 41 C9 49, 6 86, 20 99 C31 106, 41 91, 40 67 C39 53, 36 44, 31 41 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
+            <path d="M30 49 C15 57, 13 84, 21 93 C28 99, 35 88, 34 68 Z" fill="#f9bed6" />
+            <path d="M79 41 C101 49, 104 86, 90 99 C79 106, 69 91, 70 67 C71 53, 74 44, 79 41 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
+            <path d="M80 49 C95 57, 97 84, 89 93 C82 99, 75 88, 76 68 Z" fill="#f9bed6" />
+            <!-- Rounder Chubby Bunny Head -->
+            <ellipse cx="55" cy="64" rx="29.5" ry="26.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" />
             <!-- Tall Domed Corduroy Newsboy Cap -->
             <path d="M30 43 C30 17, 80 17, 80 43 Z" fill="#9e7150" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
             <path d="M47 20 C43 27, 42 35, 42 39" fill="none" stroke="#4a2e1b" stroke-width="2.4" />
@@ -409,30 +446,30 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-typewriter-display text-xl sm:text-2xl tracking-wide text-[#fcfaf4]">Newsletter</h1>
-            <span class="hidden sm:inline-block px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#f8c8dc] text-[#4e311d] shadow-xs">
-              Cozy Edition
+            <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-[#f8c8dc] text-[#4e311d] text-[11px] font-bold">
+              Pip’s Press Edition
             </span>
           </div>
-          <p class="text-xs sm:text-sm text-[#ead8c6]">Type your dispatches &amp; pin them onto your cork bulletin board</p>
+          <p class="text-xs text-[#ead8c3]">Type cozy dispatches &amp; pin them onto your cork bulletin board</p>
         </div>
       </div>
 
-      <!-- Header Status & Controls -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-        <!-- Live Save Badge -->
-        <div id="saveStatusBadge" class="px-3 py-1.5 rounded-xl bg-[#fcfaf4]/15 border border-[#fcfaf4]/25 text-xs font-semibold flex items-center gap-1.5">
+      <!-- Right Header Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Cloud Sync Status Pill -->
+        <div class="px-3 py-1.5 rounded-full bg-[#3a2212]/70 border border-[#a87b59]/50 text-xs font-semibold flex items-center gap-1.5">
           <span id="saveStatusIcon">✅</span>
           <span id="saveStatusLabel">Saved</span>
         </div>
 
         <!-- Sound Toggle -->
-        <button id="soundToggleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#fcfaf4]/15 hover:bg-[#fcfaf4]/25 border border-[#fcfaf4]/25 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+        <button id="soundToggleBtn" type="button" class="px-3 py-1.5 rounded-full bg-[#fdf0b8] hover:bg-[#fae696] text-[#4e311d] text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition">
           <span id="soundIcon">🔊</span>
           <span id="soundLabel">Sound On</span>
         </button>
 
         <!-- Press Pass Account Button -->
-        <button id="accountBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#fdf0b8] hover:bg-[#fce588] text-[#3d281a] border border-[#dfc56c] text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+        <button id="accountBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#c6ebd9] hover:bg-[#aee0c8] text-[#2c3e35] text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition">
           <span id="accountBtnIcon">🪪</span>
           <span id="accountBtnLabel">Sign In / Create Account</span>
         </button>
@@ -440,366 +477,352 @@
     </div>
   </header>
 
-  <!-- Main Workspace: Top Cork Bulletin Board + Bottom Typewriter Desk -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-6 items-center">
+  <!-- Main Workspace: Resizable Cork Bulletin Board on Top + Pip's Typewriter Desk Below -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pb-10 pt-2 flex flex-col gap-6">
 
-    <!-- TOP SECTION: Cork Bulletin Board -->
-    <section class="w-full flex flex-col">
-      <div class="wood-frame rounded-3xl p-3 sm:p-4 flex flex-col">
-        <!-- Cork Board Top Toolbar -->
-        <div class="bg-[#fcfaf4] rounded-2xl px-3.5 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 border border-[#d8c4ae] shadow-xs">
+    <!-- ========================================================= -->
+    <!-- TOP SECTION: RESIZABLE WOOD-FRAMED CORK BULLETIN BOARD    -->
+    <!-- ========================================================= -->
+    <section aria-label="Pinned Bulletin Board" class="w-full">
+      <div class="wood-frame rounded-3xl p-3 sm:p-4">
+        <!-- Bulletin Board Header Bar -->
+        <div class="bg-[#fcfaf4]/95 rounded-2xl px-3.5 py-2.5 mb-3 border border-[#d6c2aa] flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex items-center gap-2">
-            <span class="text-base">📌</span>
-            <h2 class="font-typewriter-display text-sm sm:text-base text-[#4e311d]">Pinned Bulletin Board</h2>
-            <span id="noteCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#c6ebd9] text-[#2c3e35] text-xs font-bold">
-              0 notes
+            <span class="text-lg">📌</span>
+            <h2 class="font-typewriter-display text-base sm:text-lg text-[#4e311d]">Pinned Bulletin Board</h2>
+            <span id="noteCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#f8c8dc] text-[#4e311d] text-xs font-bold">
+              2 notes
             </span>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Board Size Presets -->
-            <div class="flex items-center gap-1 bg-[#f7f1e7] border border-[#cbb398] rounded-xl p-1" title="Adjust bulletin board height">
-              <button
-                type="button"
-                data-board-size="340"
-                class="board-size-btn px-2 py-0.5 rounded-lg text-[11px] font-bold text-[#6e472b] hover:bg-[#ede0d1] transition cursor-pointer"
-              >
+            <!-- Quick Board Height Presets -->
+            <div class="inline-flex items-center bg-[#ede0d1] p-1 rounded-full border border-[#cbb398]" role="group" aria-label="Bulletin board height">
+              <button type="button" data-board-size="310" class="board-size-btn px-2.5 py-0.5 rounded-full text-[11px] font-bold text-[#6e472b] hover:text-[#3d281a] cursor-pointer transition">
                 Cozy
               </button>
-              <button
-                type="button"
-                data-board-size="430"
-                class="board-size-btn active px-2 py-0.5 rounded-lg text-[11px] font-bold bg-[#f8c8dc] text-[#3d281a] shadow-2xs transition cursor-pointer"
-              >
+              <button type="button" data-board-size="430" class="board-size-btn active px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#f8c8dc] text-[#3d281a] shadow-2xs cursor-pointer transition">
                 Medium
               </button>
-              <button
-                type="button"
-                data-board-size="600"
-                class="board-size-btn px-2 py-0.5 rounded-lg text-[11px] font-bold text-[#6e472b] hover:bg-[#ede0d1] transition cursor-pointer"
-              >
+              <button type="button" data-board-size="620" class="board-size-btn px-2.5 py-0.5 rounded-full text-[11px] font-bold text-[#6e472b] hover:text-[#3d281a] cursor-pointer transition">
                 Giant
               </button>
             </div>
 
-            <!-- Search Pinned Notes -->
-            <input
-              id="searchNotesInput"
-              type="search"
-              placeholder="Search notes..."
-              class="px-3 py-1.5 rounded-xl bg-[#f7f1e7] border border-[#cbb398] text-xs text-[#2b211a] placeholder-[#9e8772] focus:outline-none focus:border-[#7d563c] w-32 sm:w-40"
-            />
-            <!-- Tidy Board Button -->
-            <button
-              id="tidyBoardBtn"
-              type="button"
-              class="px-3 py-1.5 rounded-xl bg-[#dfd3f8] hover:bg-[#d0bff5] text-[#3a2c54] border border-[#b39ee0] text-xs font-bold transition cursor-pointer"
-            >
+            <!-- Search Filter -->
+            <div class="relative">
+              <input
+                id="searchNotesInput"
+                type="search"
+                placeholder="Filter pinned notes..."
+                class="pl-7 pr-3 py-1 rounded-full bg-[#f7f1e7] border border-[#cbb398] text-xs text-[#3d281a] placeholder-[#94775c] focus:outline-none focus:border-[#7d563c]"
+              />
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs">🔍</span>
+            </div>
+
+            <!-- Tidy Grid Button -->
+            <button id="tidyBoardBtn" type="button" class="px-3 py-1 rounded-full bg-[#dfd3f8] hover:bg-[#d0bff5] text-[#3a2c54] text-xs font-bold cursor-pointer transition">
               ✨ Tidy Board
             </button>
           </div>
         </div>
 
-        <!-- Draggable Cork Surface Canvas -->
-        <div id="corkBoard" style="height: 430px;" class="cork-surface relative w-full rounded-2xl overflow-hidden border-2 border-[#593a24] transition-[height] duration-150">
-          <!-- Empty State Message -->
+        <!-- Cork Surface Canvas -->
+        <div id="corkBoard" style="height: 430px;" class="cork-surface relative w-full rounded-2xl overflow-hidden transition-[height] duration-150">
+          <!-- Empty State -->
           <div id="emptyBoardState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-6 pointer-events-none">
-            <div class="bg-[#fcfaf4]/92 border-2 border-[#7d563c] rounded-2xl px-6 py-4 shadow-md max-w-xs">
-              <p class="text-2xl mb-1">🐰📌</p>
-              <p class="font-typewriter-display text-sm text-[#4e311d]">Your cork board is ready!</p>
-              <p class="font-typewriter text-xs text-[#6e472b] mt-1">Type a dispatch below and click Add to pin it here.</p>
+            <div class="bg-[#fcfaf4]/92 border-2 border-[#f8c8dc] rounded-3xl px-6 py-5 shadow-lg max-w-sm">
+              <div class="text-3xl mb-1.5">🐰📌</div>
+              <p class="font-typewriter-display text-base text-[#4e311d]">Your cork board is ready!</p>
+              <p class="text-xs text-[#6e472b] mt-1">Type a note on Pip’s typewriter below and click <strong>Add</strong> to pin it here.</p>
             </div>
           </div>
         </div>
 
-        <!-- Bottom Drag-to-Resize Wooden Handle -->
+        <!-- Bottom Drag Handle to Resize Bulletin Board -->
         <div
           id="boardResizeHandle"
           role="separator"
           aria-orientation="horizontal"
-          title="Drag up or down to resize the cork board"
-          class="mt-2 py-1 rounded-xl bg-[#fcfaf4]/15 hover:bg-[#fcfaf4]/25 active:bg-[#f8c8dc]/35 flex items-center justify-center gap-2 cursor-ns-resize select-none touch-none transition"
+          title="Drag up or down to resize your bulletin board"
+          class="mt-2 py-1 rounded-xl bg-[#3d2312]/60 hover:bg-[#3d2312]/85 border border-[#a87b59]/40 flex items-center justify-center gap-2 cursor-ns-resize select-none text-[11px] font-bold text-[#ead8c3] transition"
         >
-          <span class="w-8 h-1 rounded-full bg-[#f8c8dc]/80"></span>
-          <span class="font-typewriter text-[10px] font-bold tracking-wider uppercase text-[#f3eae0]">↕ Drag to resize board</span>
-          <span class="w-8 h-1 rounded-full bg-[#f8c8dc]/80"></span>
+          <span>↕ Drag to resize board</span>
         </div>
       </div>
     </section>
 
-    <!-- BOTTOM SECTION: Pip the Newsboy Bunny & Classic Cream Typewriter -->
-    <section class="w-full max-w-3xl flex flex-col items-center pb-8">
-
-      <!-- Rising Typewriter Paper Feed Well + Pip Perched on Right Carriage -->
-      <div class="w-full relative pt-6">
-        <!-- Pip's Speech Bubble Floating Right Above Pip -->
-        <div class="absolute right-2 sm:right-6 top-16 z-30 max-w-[235px] sm:max-w-[265px] bg-[#fcfaf4] border-2 border-[#593a24] rounded-2xl px-3.5 py-2 shadow-md">
-          <p id="bunnySpeech" class="font-typewriter text-[11px] sm:text-xs font-bold text-[#4e311d] leading-snug">
-            Extra! Extra! Ready to type! 📰
-          </p>
-          <div class="w-2.5 h-2.5 bg-[#fcfaf4] border-r-2 border-b-2 border-[#593a24] rotate-45 absolute -bottom-1.5 right-10"></div>
-        </div>
-
-        <!-- Rising Sheet of Typewriter Paper (Direct Typing Right on the Paper!) -->
-        <div class="w-full paper-feed-well !h-[260px]">
-          <div id="activePaperSheet" class="rising-paper-sheet typewriter-paper paper-tint-cream rounded-t-2xl p-4 sm:p-6 flex flex-col justify-between !max-w-[88%]">
-            <div>
-              <!-- Sheet Top Header Row -->
-              <div class="flex items-center justify-between border-b border-dashed border-[#cbb398] pb-2 mb-3">
-                <div class="flex items-center gap-2">
-                  <span id="livePinDot" class="w-3.5 h-3.5 rounded-full pushpin pin-pink inline-block"></span>
-                  <span class="font-typewriter text-xs font-bold uppercase tracking-widest text-[#6e472b]">FRESH SHEET</span>
-                </div>
-                <div class="flex items-center gap-2.5">
-                  <span id="livePaperDate" class="font-typewriter text-xs text-[#6e472b]">Today</span>
-                  <span id="liveStampBadge" class="px-2.5 py-0.5 rounded-full bg-[#f8c8dc]/75 border border-[#e3a3be] font-typewriter text-[11px] font-bold text-[#5e2a40]">
-                    🐰 Press Stamp
-                  </span>
-                </div>
+    <!-- ========================================================= -->
+    <!-- BOTTOM SECTION: VINTAGE TYPEWRITER & CHUBBY PIP MASCOT    -->
+    <!-- ========================================================= -->
+    <section aria-label="Pip's Vintage Typewriter" class="w-full max-w-3xl mx-auto">
+      <div class="relative">
+        <!-- Rising Paper Feed Well -->
+        <div class="paper-feed-well">
+          <div id="activePaperSheet" class="rising-paper-sheet typewriter-paper paper-tint-cream rounded-t-2xl px-5 sm:px-7 pt-4 pb-10">
+            <!-- Paper Top Dispatch Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#cbb79e] pb-2 mb-2.5">
+              <div class="flex items-center gap-2">
+                <span id="livePinDot" class="w-3.5 h-3.5 rounded-full pushpin pin-pink inline-block"></span>
+                <span class="font-typewriter text-xs font-bold tracking-widest uppercase text-[#5c3d28]">FRESH SHEET</span>
               </div>
-
-              <!-- Direct Editable Headline on Paper -->
-              <input
-                id="titleInput"
-                type="text"
-                maxlength="48"
-                placeholder="Headline (optional)..."
-                class="w-full bg-transparent border-none focus:outline-none font-typewriter-display text-lg sm:text-xl text-[#4e311d] placeholder-[#9e8772] mb-1.5"
-              />
-
-              <!-- Direct Editable Message on Paper -->
-              <textarea
-                id="bodyInput"
-                rows="4"
-                maxlength="360"
-                placeholder="Extra! Extra! Start typing here and watch the paper feed upward out of the typewriter..."
-                class="w-full bg-transparent border-none focus:outline-none font-typewriter text-sm sm:text-base text-[#3d281a] placeholder-[#9e8772] resize-none leading-relaxed"
-              ></textarea>
-            </div>
-
-            <!-- Paper Bail Guide Bar Visual -->
-            <div class="pt-2">
-              <div class="paper-bail-rod h-1.5 w-full rounded-full flex items-center justify-around px-6 opacity-85">
-                <span class="w-3 h-2.5 rounded-xs bg-[#4e311d]"></span>
-                <span class="w-3 h-2.5 rounded-xs bg-[#4e311d]"></span>
-                <span class="w-3 h-2.5 rounded-xs bg-[#4e311d]"></span>
-              </div>
-              <div class="flex justify-between items-center mt-1.5 text-[10px] font-typewriter text-[#9e8772]">
-                <span id="liveCharCount">0 chars</span>
-                <span>Ctrl/Cmd + Enter to pin</span>
+              <div class="flex items-center gap-2.5">
+                <span id="livePaperDate" class="font-typewriter text-xs text-[#7d5a40]">Dec 16, 2026</span>
+                <span id="liveStampBadge" class="px-2.5 py-0.5 rounded-full bg-[#f8c8dc]/75 border border-[#e5a8c2] text-[11px] font-bold text-[#5c2c42]">
+                  🐰 Press Stamp
+                </span>
               </div>
             </div>
+
+            <!-- Direct Editable Headline -->
+            <input
+              id="titleInput"
+              type="text"
+              maxlength="70"
+              placeholder="Headline (optional)..."
+              class="w-full bg-transparent font-typewriter-display text-lg sm:text-xl text-[#2b211a] placeholder-[#a89078] focus:outline-none mb-1.5"
+            />
+
+            <!-- Direct Editable Body -->
+            <textarea
+              id="bodyInput"
+              rows="4"
+              placeholder="Extra! Extra! Start typing here and watch the paper feed upward out of the typewriter..."
+              class="w-full bg-transparent font-typewriter text-sm sm:text-base text-[#2b211a] placeholder-[#a89078] focus:outline-none resize-none leading-relaxed"
+            ></textarea>
           </div>
         </div>
 
-        <!-- Platen Carriage Bar with End Knobs & Pip Perched on Right -->
-        <div class="relative z-20 mx-2 sm:mx-4 -mb-3 flex items-center">
-          <!-- Left Carriage Knob -->
-          <div class="w-5 h-11 rounded-md bg-[#6b4428] border-2 border-[#3d2211] shadow-md flex flex-col justify-between items-center py-1.5 shrink-0">
-            <span class="w-2 h-2 rounded-full bg-[#f8c8dc]"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-[#3d2211]"></span>
-          </div>
-          <!-- Dark Rubber Platen Roller -->
-          <div class="platen-roller h-8 flex-1 rounded-sm border-y-2 border-[#3d2211] flex items-center justify-center px-4">
-            <div class="w-full h-0.5 bg-[#6e5a4f]/50 rounded-full"></div>
-          </div>
-          <!-- Right Carriage Knob -->
-          <div class="w-5 h-11 rounded-md bg-[#6b4428] border-2 border-[#3d2211] shadow-md flex flex-col justify-between items-center py-1.5 shrink-0">
-            <span class="w-2 h-2 rounded-full bg-[#c6ebd9]"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-[#3d2211]"></span>
-          </div>
-
-          <!-- Pip the Newsboy Bunny Perched on Right Side of Carriage -->
-          <button id="bunnyMascot" type="button" title="Click Pip for a cheer!" class="absolute right-4 sm:right-7 -top-[78px] z-30 focus:outline-none cursor-pointer group">
-            <svg viewBox="0 0 140 140" class="w-26 h-26 sm:w-28 sm:h-28 drop-shadow-md transition-transform group-hover:scale-105" aria-label="Pip the Chubby Newsboy Bunny">
-              <!-- Stubby Chubby Little Bunny Feet at Bottom -->
-              <ellipse cx="47" cy="127" rx="11" ry="6.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" />
-              <ellipse cx="93" cy="127" rx="11" ry="6.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" />
-              <!-- Extra Plump Chubby Mochi Bunny Tummy -->
-              <ellipse cx="70" cy="105" rx="33" ry="26" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5" />
-              <!-- Soft Pastel Blush Patch on Chubby Tummy -->
-              <ellipse cx="70" cy="108" rx="17" ry="12" fill="#fff4f8" />
-              <!-- Pastel Mint Collar Band & Center Pink/Brown Bowtie -->
-              <path d="M43 83 Q70 92 97 83 L94 92 Q70 100 46 92 Z" fill="#cbe9dc" stroke="#4a2e1b" stroke-width="3.8" stroke-linejoin="round" />
-              <polygon points="60,88 69,92.5 60,97" fill="#f9bed6" stroke="#4a2e1b" stroke-width="2.2" stroke-linejoin="round" />
-              <polygon points="80,88 71,92.5 80,97" fill="#f9bed6" stroke="#4a2e1b" stroke-width="2.2" stroke-linejoin="round" />
-              <rect x="67.5" y="89.5" width="5" height="5.5" rx="1.5" fill="#9e7150" stroke="#4a2e1b" stroke-width="2" />
-              <!-- Squishy Round Chubby Paws Resting on Belly -->
-              <ellipse cx="52" cy="106" rx="10.5" ry="8.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.4" />
-              <ellipse cx="88" cy="106" rx="10.5" ry="8.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.4" />
-              <!-- Left Long Floppy Ear Hugging Chubby Cheek -->
-              <g class="bunny-ear-left">
-                <path d="M38 46 C10 56, 6 97, 22 116 C34 125, 45 109, 44 84 C44 67, 42 52, 38 46 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5" stroke-linejoin="round" />
-                <path d="M35 56 C18 65, 14 96, 25 109 C33 115, 39 104, 39 85 Z" fill="#f9bed6" />
-              </g>
-              <!-- Right Long Floppy Ear Hugging Chubby Cheek -->
-              <g class="bunny-ear-right">
-                <path d="M102 46 C130 56, 134 97, 118 116 C106 125, 95 109, 96 84 C96 67, 98 52, 102 46 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5" stroke-linejoin="round" />
-                <path d="M105 56 C122 65, 126 96, 115 109 C107 115, 101 104, 101 85 Z" fill="#f9bed6" />
-              </g>
-              <!-- Chubby Squishy Mochi Bunny Head -->
-              <path d="M35 64 C35 45, 50 38, 70 38 C90 38, 105 45, 105 64 C105 83, 92 90, 70 90 C48 90, 35 83, 35 64 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="5" />
-              <!-- Tall Domed Corduroy Newsboy Cap -->
-              <path d="M40 42.5 C40 14, 100 14, 100 42.5 Z" fill="#9e7150" stroke="#4a2e1b" stroke-width="5" stroke-linejoin="round" />
-              <path d="M60 17 C55 25, 54 33, 54 38.5" fill="none" stroke="#4a2e1b" stroke-width="2.6" />
-              <path d="M80 17 C85 25, 86 33, 86 38.5" fill="none" stroke="#4a2e1b" stroke-width="2.6" />
-              <circle cx="70" cy="12" r="5.8" fill="#fcf0b8" stroke="#4a2e1b" stroke-width="4.2" />
-              <path d="M41 37.5 Q70 32 99 37.5 L99 42 Q70 36.5 41 42 Z" fill="#cbe5fa" stroke="#4a2e1b" stroke-width="2.4" />
-              <path d="M40 42.5 Q70 37 100 42.5 Q98 50 70 48 Q42 50 40 42.5 Z" fill="#6d472b" stroke="#4a2e1b" stroke-width="4.4" stroke-linejoin="round" />
-              <!-- Eyes, Big Rosy Chubby Cheeks, Nose & Smile -->
-              <circle cx="56" cy="60.5" r="4.5" fill="#3b2618" />
-              <circle cx="84" cy="60.5" r="4.5" fill="#3b2618" />
-              <circle cx="54.6" cy="58.9" r="1.7" fill="#ffffff" />
-              <circle cx="82.6" cy="58.9" r="1.7" fill="#ffffff" />
-              <ellipse cx="45.5" cy="69" rx="7.5" ry="4.6" fill="#f7a8c4" />
-              <ellipse cx="94.5" cy="69" rx="7.5" ry="4.6" fill="#f7a8c4" />
-              <ellipse cx="70" cy="66" rx="3.2" ry="1.9" fill="#f7a8c4" />
-              <path d="M63 71.5 Q70 77.5 77 71.5" fill="none" stroke="#4a2e1b" stroke-width="3.8" stroke-linecap="round" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Vintage Cream & Tan Typewriter Chassis -->
-      <div class="w-full typewriter-chassis rounded-3xl p-4 sm:p-6 pt-6 relative z-10">
-        <!-- Top Spools & NEWSLETTER DELUXE Nameplate -->
-        <div class="flex items-center justify-between gap-2 mb-4 px-2">
-          <div class="flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-[#6b4428] border-2 border-[#3d2211] flex items-center justify-center shadow-xs">
+        <!-- Platen Carriage Roller & Perched Chubby Pip Mascot -->
+        <div class="relative z-20 px-2 sm:px-4 -mt-2">
+          <!-- Platen Roller Bar -->
+          <div class="platen-roller h-8 rounded-xl border-2 border-[#3b2414] flex items-center justify-between px-2 relative">
+            <!-- Left Carriage Knob -->
+            <div class="w-5 h-10 -ml-3 rounded-lg bg-[#6e472b] border-2 border-[#3b2414] flex items-center justify-center shadow-md">
               <span class="w-2 h-2 rounded-full bg-[#f8c8dc]"></span>
-            </span>
-            <span class="font-typewriter text-[11px] font-bold tracking-widest text-[#6e472b]">SPOOL L</span>
-          </div>
+            </div>
 
-          <div class="px-4 sm:px-6 py-1.5 rounded-full bg-[#593a24] border-2 border-[#3d2211] shadow-inner flex items-center gap-2.5">
-            <span class="w-2 h-2 rounded-full bg-[#f8c8dc]"></span>
-            <span class="font-typewriter-display text-xs sm:text-sm tracking-[0.18em] text-[#fcfaf4]">
-              NEWSLETTER DELUXE
-            </span>
-            <span class="w-2 h-2 rounded-full bg-[#c6ebd9]"></span>
-          </div>
+            <!-- Metallic Paper Bail Rod -->
+            <div class="paper-bail-rod flex-1 h-1.5 mx-3 rounded-full relative flex items-center justify-around">
+              <span class="w-3 h-3 rounded-sm bg-[#3b2414]"></span>
+              <span class="w-3 h-3 rounded-sm bg-[#3b2414]"></span>
+              <span class="w-3 h-3 rounded-sm bg-[#3b2414]"></span>
+            </div>
 
-          <div class="flex items-center gap-2">
-            <span class="font-typewriter text-[11px] font-bold tracking-widest text-[#6e472b]">SPOOL R</span>
-            <span class="w-5 h-5 rounded-full bg-[#6b4428] border-2 border-[#3d2211] flex items-center justify-center shadow-xs">
+            <!-- Right Carriage Knob -->
+            <div class="w-5 h-10 -mr-3 rounded-lg bg-[#6e472b] border-2 border-[#3b2414] flex items-center justify-center shadow-md">
               <span class="w-2 h-2 rounded-full bg-[#c6ebd9]"></span>
-            </span>
+            </div>
           </div>
-        </div>
 
-        <!-- Recessed Typewriter Keybed -->
-        <div class="typewriter-keybed rounded-2xl p-3 sm:p-4 space-y-2">
-          <!-- Row 1: Numbers -->
-          <div class="flex justify-center gap-1.5 flex-wrap">
-            <button type="button" data-key="1" class="key-cap">1</button>
-            <button type="button" data-key="2" class="key-cap">2</button>
-            <button type="button" data-key="3" class="key-cap">3</button>
-            <button type="button" data-key="4" class="key-cap">4</button>
-            <button type="button" data-key="5" class="key-cap">5</button>
-            <button type="button" data-key="6" class="key-cap">6</button>
-            <button type="button" data-key="7" class="key-cap">7</button>
-            <button type="button" data-key="8" class="key-cap">8</button>
-            <button type="button" data-key="9" class="key-cap">9</button>
-            <button type="button" data-key="0" class="key-cap">0</button>
-          </div>
-          <!-- Row 2: QWERTY -->
-          <div class="flex justify-center gap-1.5 flex-wrap">
-            <button type="button" data-key="Q" class="key-cap">Q</button>
-            <button type="button" data-key="W" class="key-cap">W</button>
-            <button type="button" data-key="E" class="key-cap">E</button>
-            <button type="button" data-key="R" class="key-cap">R</button>
-            <button type="button" data-key="T" class="key-cap">T</button>
-            <button type="button" data-key="Y" class="key-cap">Y</button>
-            <button type="button" data-key="U" class="key-cap">U</button>
-            <button type="button" data-key="I" class="key-cap">I</button>
-            <button type="button" data-key="O" class="key-cap">O</button>
-            <button type="button" data-key="P" class="key-cap">P</button>
-          </div>
-          <!-- Row 3: ASDFGH + Backspace -->
-          <div class="flex justify-center gap-1.5 flex-wrap">
-            <button type="button" data-key="A" class="key-cap">A</button>
-            <button type="button" data-key="S" class="key-cap">S</button>
-            <button type="button" data-key="D" class="key-cap">D</button>
-            <button type="button" data-key="F" class="key-cap">F</button>
-            <button type="button" data-key="G" class="key-cap">G</button>
-            <button type="button" data-key="H" class="key-cap">H</button>
-            <button type="button" data-key="J" class="key-cap">J</button>
-            <button type="button" data-key="K" class="key-cap">K</button>
-            <button type="button" data-key="L" class="key-cap">L</button>
-            <button type="button" data-key="Backspace" class="key-cap">⌫</button>
-          </div>
-          <!-- Row 4: ZXCVBN + RET -->
-          <div class="flex justify-center gap-1.5 flex-wrap">
-            <button type="button" data-key="Z" class="key-cap">Z</button>
-            <button type="button" data-key="X" class="key-cap">X</button>
-            <button type="button" data-key="C" class="key-cap">C</button>
-            <button type="button" data-key="V" class="key-cap">V</button>
-            <button type="button" data-key="B" class="key-cap">B</button>
-            <button type="button" data-key="N" class="key-cap">N</button>
-            <button type="button" data-key="M" class="key-cap">M</button>
-            <button type="button" data-key="," class="key-cap">,</button>
-            <button type="button" data-key="." class="key-cap">.</button>
-            <button type="button" data-key="!" class="key-cap">!</button>
-            <button type="button" data-key="Enter" class="key-cap key-cap-wide">RET</button>
-          </div>
-          <!-- Row 5: Wide Spacebar -->
-          <div class="pt-1 flex justify-center">
-            <button type="button" data-key=" " class="key-cap key-cap-space">SPACE</button>
-          </div>
-        </div>
-
-        <!-- Bottom Tray: Pin/Paper Swatches, Press Stamp Toggle, Clear & Add Button -->
-        <div class="mt-4 bg-[#fbf4ea] rounded-2xl p-3.5 sm:p-4 border-2 border-[#b59d82] shadow-inner">
-          <!-- Top Control Row -->
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-dashed border-[#cbb398]">
-            <!-- Pushpin Colors -->
-            <div class="flex items-center gap-2">
-              <span class="font-typewriter text-xs font-bold text-[#593a24]">Pin:</span>
-              <button type="button" data-pin="pink" aria-label="Pink Pin" class="swatch-btn active w-6 h-6 rounded-full pin-pink cursor-pointer"></button>
-              <button type="button" data-pin="mint" aria-label="Mint Pin" class="swatch-btn w-6 h-6 rounded-full pin-mint cursor-pointer"></button>
-              <button type="button" data-pin="lavender" aria-label="Lavender Pin" class="swatch-btn w-6 h-6 rounded-full pin-lavender cursor-pointer"></button>
-              <button type="button" data-pin="butter" aria-label="Butter Pin" class="swatch-btn w-6 h-6 rounded-full pin-butter cursor-pointer"></button>
-              <button type="button" data-pin="blue" aria-label="Blue Pin" class="swatch-btn w-6 h-6 rounded-full pin-blue cursor-pointer"></button>
+          <!-- Perched Chubby Pip the Newsboy Bunny + Speech Bubble (Draggable & Entrance Leap) -->
+          <div id="pipPerchContainer" class="pip-perch-container pip-entrance-leap absolute right-4 sm:right-8 -top-24 flex flex-col items-end pointer-events-auto z-30">
+            <!-- Pip's Speech Bubble -->
+            <div class="mb-1 bg-[#fcfaf4] border-2 border-[#593a24] rounded-2xl px-3 py-1.5 shadow-md max-w-[235px] sm:max-w-[270px]">
+              <p id="bunnySpeech" class="font-typewriter text-[11px] font-bold text-[#4e311d] leading-snug">
+                Wheee! Extra! Ready to type! 📰
+              </p>
             </div>
 
-            <!-- Paper Tints -->
-            <div class="flex items-center gap-2">
-              <span class="font-typewriter text-xs font-bold text-[#593a24]">Paper:</span>
-              <button type="button" data-tint="cream" aria-label="Cream Paper" class="swatch-btn active w-6 h-6 rounded-full bg-[#fcfaf4] border-2 border-[#7d563c] cursor-pointer"></button>
-              <button type="button" data-tint="pink" aria-label="Pastel Pink Paper" class="swatch-btn w-6 h-6 rounded-full bg-[#f8c8dc] border border-[#c984a2] cursor-pointer"></button>
-              <button type="button" data-tint="mint" aria-label="Pastel Mint Paper" class="swatch-btn w-6 h-6 rounded-full bg-[#c6ebd9] border border-[#7eb89c] cursor-pointer"></button>
-              <button type="button" data-tint="lavender" aria-label="Pastel Lavender Paper" class="swatch-btn w-6 h-6 rounded-full bg-[#dfd3f8] border border-[#9f8bc9] cursor-pointer"></button>
-              <button type="button" data-tint="butter" aria-label="Pastel Butter Paper" class="swatch-btn w-6 h-6 rounded-full bg-[#fdf0b8] border border-[#cbb45e] cursor-pointer"></button>
-            </div>
-
-            <!-- Press Stamp Toggle -->
+            <!-- Chubby Squishy Pip SVG Mascot -->
             <button
-              id="pressStampToggleBtn"
+              id="bunnyMascot"
               type="button"
-              class="px-3.5 py-1.5 rounded-xl bg-[#f8c8dc]/70 hover:bg-[#f8c8dc] border border-[#d883a6] font-typewriter text-xs font-bold text-[#5e2a40] transition cursor-pointer"
+              title="Drag Pip anywhere, click for a hop, or double-click to return to typewriter!"
+              class="w-24 h-24 cursor-grab focus:outline-none select-none"
             >
-              🐰 Press Stamp: ON
+              <svg viewBox="0 0 130 130" class="w-full h-full drop-shadow-md" aria-label="Pip the Chubby Newsboy Bunny">
+                <!-- Left Long Floppy Ear Tucked Right Under Hat Brim -->
+                <g class="bunny-ear-left">
+                  <path d="M38 40 C11 49, 8 95, 24 110 C37 118, 48 100, 47 72 C46 55, 43 44, 38 40 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
+                  <path d="M36 50 C19 59, 16 92, 26 103 C34 110, 42 96, 41 73 Z" fill="#f9bed6" />
+                </g>
+
+                <!-- Right Long Floppy Ear Tucked Right Under Hat Brim -->
+                <g class="bunny-ear-right">
+                  <path d="M92 40 C119 49, 122 95, 106 110 C93 118, 82 100, 83 72 C84 55, 87 44, 92 40 Z" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
+                  <path d="M94 50 C111 59, 114 92, 104 103 C96 110, 88 96, 89 73 Z" fill="#f9bed6" />
+                </g>
+
+                <!-- Chubby Stubby Bunny Feet -->
+                <ellipse cx="47" cy="117" rx="11" ry="6.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4" />
+                <ellipse cx="83" cy="117" rx="11" ry="6.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4" />
+
+                <!-- Plump Squishy Bunny Body -->
+                <ellipse cx="65" cy="96" rx="31" ry="23" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" />
+                <!-- Soft Pastel Tummy Patch -->
+                <ellipse cx="65" cy="99" rx="17" ry="12" fill="#fce8f1" />
+
+                <!-- Rounder Chubby Bunny Head -->
+                <ellipse cx="65" cy="60" rx="34.5" ry="29.5" fill="#fffdf9" stroke="#4a2e1b" stroke-width="4.5" />
+
+                <!-- Pastel Mint Collar & Twin Pink Bowtie (Visible Over Neckline) -->
+                <path d="M40 78.5 Q65 86 90 78.5 L88 87 Q65 93.5 42 87 Z" fill="#c6ebd9" stroke="#4a2e1b" stroke-width="3.4" stroke-linejoin="round" />
+                <polygon points="54,83.5 65,88 54,92.5" fill="#f8b6d0" stroke="#4a2e1b" stroke-width="2.4" stroke-linejoin="round" />
+                <polygon points="76,83.5 65,88 76,92.5" fill="#f8b6d0" stroke="#4a2e1b" stroke-width="2.4" stroke-linejoin="round" />
+                <circle cx="65" cy="88" r="3.2" fill="#8a5e3f" stroke="#4a2e1b" stroke-width="2.2" />
+
+                <!-- Tall Domed Corduroy Newsboy Cap -->
+                <path d="M36 37 C36 10, 94 10, 94 37 Z" fill="#9e7150" stroke="#4a2e1b" stroke-width="4.5" stroke-linejoin="round" />
+                <path d="M55 13 C51 21, 50 29, 50 33" fill="none" stroke="#4a2e1b" stroke-width="2.4" />
+                <path d="M75 13 C79 21, 80 29, 80 33" fill="none" stroke="#4a2e1b" stroke-width="2.4" />
+                <!-- Top Buttercream Button -->
+                <circle cx="65" cy="9" r="5.5" fill="#fcf0b8" stroke="#4a2e1b" stroke-width="3.8" />
+                <!-- Pastel Baby-Blue Hatband & Smooth Curved Brim -->
+                <path d="M37 32.5 Q65 27 93 32.5 L93 36.5 Q65 31 37 36.5 Z" fill="#cbe5fa" stroke="#4a2e1b" stroke-width="2" />
+                <path d="M36 36.5 Q65 31 94 36.5 Q93 44 65 42 Q37 44 36 36.5 Z" fill="#6d472b" stroke="#4a2e1b" stroke-width="3.8" stroke-linejoin="round" />
+
+                <!-- Sparkly Eyes, Plump Rosy Cheeks & Cute Smile -->
+                <circle cx="52" cy="56.5" r="4.2" fill="#3b2618" />
+                <circle cx="78" cy="56.5" r="4.2" fill="#3b2618" />
+                <circle cx="50.7" cy="55" r="1.5" fill="#ffffff" />
+                <circle cx="76.7" cy="55" r="1.5" fill="#ffffff" />
+                <ellipse cx="42" cy="65.5" rx="7.2" ry="4.6" fill="#f7a8c4" />
+                <ellipse cx="88" cy="65.5" rx="7.2" ry="4.6" fill="#f7a8c4" />
+                <ellipse cx="65" cy="62.5" rx="3" ry="1.9" fill="#f7a8c4" />
+                <path d="M58 68 Q65 74 72 68" fill="none" stroke="#4a2e1b" stroke-width="3.5" stroke-linecap="round" />
+
+                <!-- Squishy Round Front Paws -->
+                <ellipse cx="51" cy="96" rx="8.5" ry="7" fill="#fffdf9" stroke="#4a2e1b" stroke-width="3.8" />
+                <ellipse cx="79" cy="96" rx="8.5" ry="7" fill="#fffdf9" stroke="#4a2e1b" stroke-width="3.8" />
+              </svg>
             </button>
           </div>
+        </div>
 
-          <!-- Bottom Action Row -->
-          <div class="pt-3 flex items-center justify-between gap-3">
-            <p class="font-typewriter italic text-xs text-[#7d563c]">
-              Pip says: "Click Add to pin your edition!"
-            </p>
+        <!-- Vintage Cream & Tan Typewriter Body -->
+        <div class="typewriter-chassis rounded-3xl p-4 sm:p-5 -mt-1 relative z-10">
+          <!-- Spool L / Nameplate / Spool R Header -->
+          <div class="flex items-center justify-between gap-2 mb-3 px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-[#6e472b] border-2 border-[#3b2414] flex items-center justify-center shadow-inner">
+                <span class="w-2 h-2 rounded-full bg-[#fcfaf4]"></span>
+              </span>
+              <span class="font-typewriter text-[11px] font-bold tracking-widest text-[#6e472b]">SPOOL L</span>
+            </div>
 
-            <div class="flex items-center gap-3">
-              <button id="clearDraftBtn" type="button" class="font-typewriter text-xs font-bold text-[#6e472b] hover:text-[#3d281a] px-2 py-1 cursor-pointer">
-                Clear
+            <div class="px-4 py-1 rounded-full bg-[#593a24] border border-[#3b2414] text-[#fcfaf4] font-typewriter text-xs font-bold tracking-[0.18em] flex items-center gap-2 shadow-xs">
+              <span class="w-2 h-2 rounded-full bg-[#f8c8dc]"></span>
+              <span>NEWSLETTER DELUXE</span>
+              <span class="w-2 h-2 rounded-full bg-[#c6ebd9]"></span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="font-typewriter text-[11px] font-bold tracking-widest text-[#6e472b]">SPOOL R</span>
+              <span class="w-6 h-6 rounded-full bg-[#6e472b] border-2 border-[#3b2414] flex items-center justify-center shadow-inner">
+                <span class="w-2 h-2 rounded-full bg-[#fcfaf4]"></span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Recessed Typewriter Keybed -->
+          <div class="typewriter-keybed rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-2">
+            <!-- Row 1: Numbers -->
+            <div class="flex flex-wrap justify-center gap-1.5">
+              <button type="button" class="key-cap" data-key="1">1</button>
+              <button type="button" class="key-cap" data-key="2">2</button>
+              <button type="button" class="key-cap" data-key="3">3</button>
+              <button type="button" class="key-cap" data-key="4">4</button>
+              <button type="button" class="key-cap" data-key="5">5</button>
+              <button type="button" class="key-cap" data-key="6">6</button>
+              <button type="button" class="key-cap" data-key="7">7</button>
+              <button type="button" class="key-cap" data-key="8">8</button>
+              <button type="button" class="key-cap" data-key="9">9</button>
+              <button type="button" class="key-cap" data-key="0">0</button>
+            </div>
+
+            <!-- Row 2: QWERTY -->
+            <div class="flex flex-wrap justify-center gap-1.5">
+              <button type="button" class="key-cap" data-key="Q">Q</button>
+              <button type="button" class="key-cap" data-key="W">W</button>
+              <button type="button" class="key-cap" data-key="E">E</button>
+              <button type="button" class="key-cap" data-key="R">R</button>
+              <button type="button" class="key-cap" data-key="T">T</button>
+              <button type="button" class="key-cap" data-key="Y">Y</button>
+              <button type="button" class="key-cap" data-key="U">U</button>
+              <button type="button" class="key-cap" data-key="I">I</button>
+              <button type="button" class="key-cap" data-key="O">O</button>
+              <button type="button" class="key-cap" data-key="P">P</button>
+            </div>
+
+            <!-- Row 3: ASDF -->
+            <div class="flex flex-wrap justify-center gap-1.5">
+              <button type="button" class="key-cap" data-key="A">A</button>
+              <button type="button" class="key-cap" data-key="S">S</button>
+              <button type="button" class="key-cap" data-key="D">D</button>
+              <button type="button" class="key-cap" data-key="F">F</button>
+              <button type="button" class="key-cap" data-key="G">G</button>
+              <button type="button" class="key-cap" data-key="H">H</button>
+              <button type="button" class="key-cap" data-key="J">J</button>
+              <button type="button" class="key-cap" data-key="K">K</button>
+              <button type="button" class="key-cap" data-key="L">L</button>
+              <button type="button" class="key-cap key-cap-wide" data-key="Backspace" title="Backspace">⌫</button>
+            </div>
+
+            <!-- Row 4: ZXCV -->
+            <div class="flex flex-wrap justify-center gap-1.5">
+              <button type="button" class="key-cap" data-key="Z">Z</button>
+              <button type="button" class="key-cap" data-key="X">X</button>
+              <button type="button" class="key-cap" data-key="C">C</button>
+              <button type="button" class="key-cap" data-key="V">V</button>
+              <button type="button" class="key-cap" data-key="B">B</button>
+              <button type="button" class="key-cap" data-key="N">N</button>
+              <button type="button" class="key-cap" data-key="M">M</button>
+              <button type="button" class="key-cap" data-key=",">,</button>
+              <button type="button" class="key-cap" data-key=".">.</button>
+              <button type="button" class="key-cap" data-key="!">!</button>
+              <button type="button" class="key-cap key-cap-wide" data-key="Enter" title="Return">RET</button>
+            </div>
+
+            <!-- Row 5: Spacebar -->
+            <div class="w-full flex justify-center pt-0.5">
+              <button type="button" class="key-cap key-cap-space" data-key=" ">SPACE</button>
+            </div>
+          </div>
+
+          <!-- Bottom Control Tray: Pin Color, Paper Tint, Press Stamp, Clear & Add -->
+          <div class="mt-3.5 bg-[#fcfaf4]/90 rounded-2xl p-3 border border-[#cbb398] space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <!-- Pushpin Swatches -->
+              <div class="flex items-center gap-2">
+                <span class="font-typewriter text-xs font-bold text-[#5c3d28]">Pin:</span>
+                <button type="button" data-pin="pink" aria-label="Pink Pushpin" class="swatch-btn active pushpin pin-pink cursor-pointer"></button>
+                <button type="button" data-pin="mint" aria-label="Mint Pushpin" class="swatch-btn pushpin pin-mint cursor-pointer"></button>
+                <button type="button" data-pin="lavender" aria-label="Lavender Pushpin" class="swatch-btn pushpin pin-lavender cursor-pointer"></button>
+                <button type="button" data-pin="butter" aria-label="Butter Pushpin" class="swatch-btn pushpin pin-butter cursor-pointer"></button>
+                <button type="button" data-pin="blue" aria-label="Blue Pushpin" class="swatch-btn pushpin pin-blue cursor-pointer"></button>
+              </div>
+
+              <!-- Paper Tint Swatches -->
+              <div class="flex items-center gap-2">
+                <span class="font-typewriter text-xs font-bold text-[#5c3d28]">Paper:</span>
+                <button type="button" data-tint="cream" aria-label="Cream Paper" class="swatch-btn active w-5 h-5 rounded-full bg-[#fcfaf4] border border-[#9c8267] cursor-pointer"></button>
+                <button type="button" data-tint="pink" aria-label="Blush Pink Paper" class="swatch-btn w-5 h-5 rounded-full bg-[#ffdce9] border border-[#d69cb2] cursor-pointer"></button>
+                <button type="button" data-tint="mint" aria-label="Mint Paper" class="swatch-btn w-5 h-5 rounded-full bg-[#d6f5e5] border border-[#8fc4aa] cursor-pointer"></button>
+                <button type="button" data-tint="lavender" aria-label="Lavender Paper" class="swatch-btn w-5 h-5 rounded-full bg-[#e8e0fc] border border-[#a998d6] cursor-pointer"></button>
+                <button type="button" data-tint="butter" aria-label="Butter Paper" class="swatch-btn w-5 h-5 rounded-full bg-[#fdf2c4] border border-[#d4be74] cursor-pointer"></button>
+              </div>
+
+              <!-- Press Stamp Toggle -->
+              <button id="pressStampToggleBtn" type="button" class="px-3 py-1 rounded-xl bg-[#f8c8dc]/70 hover:bg-[#f8c8dc] border border-[#df8fb2] font-typewriter text-xs font-bold text-[#5c2c42] cursor-pointer transition">
+                🐰 Press Stamp: ON
               </button>
-              <button
-                id="addNoteBtn"
-                type="button"
-                class="px-6 py-2.5 rounded-2xl bg-[#f8c8dc] hover:bg-[#f5b3cf] active:translate-y-0.5 text-[#3d281a] font-typewriter font-bold text-base border-2 border-[#7d563c] shadow-sm flex items-center gap-2 transition cursor-pointer"
-              >
-                <span>📌</span>
-                <span>Add</span>
-              </button>
+            </div>
+
+            <div class="border-t border-dashed border-[#d8c6b0] pt-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-typewriter text-[#7d5a40]">
+                <span>Pip says: <em>"Click Add to pin your edition!"</em></span>
+                <span id="liveCharCount" class="px-2 py-0.5 rounded-full bg-[#ede0d1] text-[11px] font-bold">0 chars</span>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <button id="clearDraftBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-typewriter font-bold text-[#6e472b] hover:bg-[#ede0d1] cursor-pointer transition">
+                  Clear
+                </button>
+                <button id="addNoteBtn" type="button" class="px-5 py-2 rounded-2xl bg-[#f8c8dc] hover:bg-[#f4b2ce] border-2 border-[#7d3b58] font-typewriter text-sm font-bold text-[#4a1c31] shadow-sm cursor-pointer transition">
+                  📌 Add
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -807,39 +830,39 @@
     </section>
   </main>
 
-  <!-- Note Edit / Inspect Modal -->
+  <!-- Edit / Delete Pinned Note Modal -->
   <div id="noteModal" class="hidden fixed inset-0 z-50 bg-[#2b190d]/55 backdrop-blur-xs items-center justify-center p-4">
-    <div class="typewriter-paper rounded-3xl max-w-md w-full p-5 sm:p-6 border-2 border-[#7d563c] shadow-2xl relative">
-      <div class="flex items-center justify-between border-b border-[#dfd3c3] pb-2.5 mb-3">
-        <span class="font-typewriter-display text-base text-[#4e311d]">Edit Pinned Note</span>
+    <div class="typewriter-paper paper-tint-cream rounded-3xl max-w-md w-full p-5 sm:p-6 border-2 border-[#7d563c] shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-[#dfd3c3] pb-2.5">
+        <span class="font-typewriter-display text-base text-[#4e311d]">📌 Edit Pinned Note</span>
         <button id="modalCloseBtn" type="button" class="w-8 h-8 rounded-full bg-[#f3eae0] hover:bg-[#f8c8dc] text-[#4e311d] font-bold cursor-pointer">✕</button>
       </div>
 
-      <div class="space-y-3">
-        <div>
-          <label for="modalTitleInput" class="block text-xs font-bold text-[#6e472b] mb-1">Headline</label>
-          <input id="modalTitleInput" type="text" maxlength="48" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] font-typewriter text-sm text-[#2b211a]" />
-        </div>
-        <div>
-          <label for="modalBodyInput" class="block text-xs font-bold text-[#6e472b] mb-1">Message</label>
-          <textarea id="modalBodyInput" rows="5" maxlength="360" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] font-typewriter text-sm text-[#2b211a] resize-none"></textarea>
-        </div>
-        <div class="flex items-center gap-2 pt-1">
-          <span class="text-xs font-bold text-[#6e472b]">Change Pin:</span>
-          <button type="button" data-modal-pin="pink" class="w-6 h-6 rounded-full pin-pink cursor-pointer"></button>
-          <button type="button" data-modal-pin="mint" class="w-6 h-6 rounded-full pin-mint cursor-pointer"></button>
-          <button type="button" data-modal-pin="lavender" class="w-6 h-6 rounded-full pin-lavender cursor-pointer"></button>
-          <button type="button" data-modal-pin="butter" class="w-6 h-6 rounded-full pin-butter cursor-pointer"></button>
-          <button type="button" data-modal-pin="blue" class="w-6 h-6 rounded-full pin-blue cursor-pointer"></button>
-        </div>
+      <div>
+        <label for="modalTitleInput" class="block text-xs font-bold text-[#6e472b] mb-1">Headline</label>
+        <input id="modalTitleInput" type="text" maxlength="70" class="w-full px-3 py-2 rounded-xl bg-white/80 border border-[#cbb398] font-typewriter-display text-sm text-[#2b211a]" />
       </div>
 
-      <div class="mt-5 flex items-center justify-between gap-2">
-        <button id="modalDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-[#f8c8dc] hover:bg-[#f3acc9] text-[#4e311d] text-xs font-bold cursor-pointer">
+      <div>
+        <label for="modalBodyInput" class="block text-xs font-bold text-[#6e472b] mb-1">Message</label>
+        <textarea id="modalBodyInput" rows="4" class="w-full px-3 py-2 rounded-xl bg-white/80 border border-[#cbb398] font-typewriter text-sm text-[#2b211a] resize-none"></textarea>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-bold text-[#6e472b]">Pushpin Color:</span>
+        <button type="button" data-modal-pin="pink" class="pushpin pin-pink cursor-pointer"></button>
+        <button type="button" data-modal-pin="mint" class="pushpin pin-mint cursor-pointer"></button>
+        <button type="button" data-modal-pin="lavender" class="pushpin pin-lavender cursor-pointer"></button>
+        <button type="button" data-modal-pin="butter" class="pushpin pin-butter cursor-pointer"></button>
+        <button type="button" data-modal-pin="blue" class="pushpin pin-blue cursor-pointer"></button>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-[#dfd3c3]">
+        <button id="modalDeleteBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#f8c8dc] hover:bg-[#f3acc9] text-[#5e1f39] text-xs font-bold cursor-pointer">
           🗑️ Unpin Note
         </button>
-        <button id="modalSaveBtn" type="button" class="px-5 py-2 rounded-xl bg-[#c6ebd9] hover:bg-[#aee0c8] text-[#2c3e35] text-xs font-bold border border-[#8ec4aa] cursor-pointer">
-          📌 Save &amp; Re-Pin
+        <button id="modalSaveBtn" type="button" class="px-4 py-2 rounded-xl bg-[#c6ebd9] hover:bg-[#aee0c8] text-[#2c3e35] text-xs font-bold border border-[#8ec4aa] cursor-pointer">
+          📌 Save Changes
         </button>
       </div>
     </div>
@@ -902,7 +925,12 @@
         </div>
 
         <div>
-          <label for="authPasswordInput" class="block text-xs font-bold text-[#6e472b] mb-1">Password (6+ chars)</label>
+          <div class="flex items-center justify-between mb-1">
+            <label for="authPasswordInput" class="block text-xs font-bold text-[#6e472b]">Password (6+ chars)</label>
+            <button id="forgotPasswordLink" type="button" class="hidden text-xs font-bold text-[#8a4f69] hover:text-[#4e311d] underline cursor-pointer">
+              Forgot password?
+            </button>
+          </div>
           <input id="authPasswordInput" type="password" required minlength="6" placeholder="••••••" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] text-sm text-[#2b211a]" />
         </div>
 
@@ -910,6 +938,65 @@
           ✨ Create My Account
         </button>
       </form>
+
+      <!-- Password Recovery View (Send 6-Digit Code to Account Email) -->
+      <div id="accountRecoveryView" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-typewriter-display text-sm text-[#4e311d]">🐰 Press Pass Recovery</span>
+          <button id="backToLoginBtn" type="button" class="text-xs font-bold text-[#6e472b] hover:text-[#3d281a] underline cursor-pointer">
+            ← Back to Log In
+          </button>
+        </div>
+
+        <p id="recoveryHelperText" class="text-xs text-[#6e472b] bg-[#fdf0b8]/65 p-2.5 rounded-xl border border-[#e6d28a]">
+          Enter your Press Pass email below and Pip will send a 6-digit recovery code to reset your password!
+        </p>
+
+        <div id="recoveryErrorBanner" class="hidden p-2.5 rounded-xl bg-[#f8c8dc] border border-[#df8fb2] text-xs font-bold text-[#5e1f39]"></div>
+
+        <!-- Preview / Demo Dispatch Note showing the emailed 6-digit code -->
+        <div id="recoveryCodeDispatchCard" class="hidden p-3 rounded-2xl bg-[#f8f5ff] border-2 border-dashed border-[#b39ee0] text-xs text-[#3a2c54] space-y-1">
+          <div class="flex items-center justify-between font-bold">
+            <span>📬 Pip’s Press Mail Dispatch</span>
+            <span class="font-typewriter text-[10px] uppercase tracking-wider text-[#6e472b]">Sent to Email</span>
+          </div>
+          <p>Your 6-digit Press Pass recovery code is:</p>
+          <p id="dispatchedRecoveryCodeDisplay" class="font-typewriter text-lg font-bold tracking-[0.25em] text-center py-1 rounded-xl bg-[#fcfaf4] border border-[#dfd3f8] text-[#4e311d]">
+            000000
+          </p>
+        </div>
+
+        <!-- Step 1: Request Code -->
+        <form id="recoverySendCodeForm" class="space-y-3">
+          <div>
+            <label for="recoveryEmailInput" class="block text-xs font-bold text-[#6e472b] mb-1">Account Email</label>
+            <input id="recoveryEmailInput" type="email" required placeholder="you@example.com" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] text-sm text-[#2b211a]" />
+          </div>
+          <button id="sendRecoveryCodeBtn" type="submit" class="w-full py-2.5 rounded-xl bg-[#dfd3f8] hover:bg-[#d0bff5] text-[#3a2c54] font-bold text-sm border border-[#b39ee0] shadow-xs cursor-pointer transition">
+            📨 Send Recovery Code to Email
+          </button>
+        </form>
+
+        <!-- Step 2: Verify 6-Digit Code & Set New Password -->
+        <form id="recoveryVerifyCodeForm" class="hidden space-y-3">
+          <div>
+            <label for="recoveryCodeInput" class="block text-xs font-bold text-[#6e472b] mb-1">6-Digit Recovery Code</label>
+            <input id="recoveryCodeInput" type="text" inputmode="numeric" maxlength="6" required placeholder="123456" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] font-typewriter text-base tracking-[0.25em] text-center text-[#2b211a]" />
+          </div>
+          <div>
+            <label for="recoveryNewPasswordInput" class="block text-xs font-bold text-[#6e472b] mb-1">New Password (6+ chars)</label>
+            <input id="recoveryNewPasswordInput" type="password" required minlength="6" placeholder="••••••" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] text-sm text-[#2b211a]" />
+          </div>
+          <div class="flex gap-2">
+            <button id="resendRecoveryCodeBtn" type="button" class="px-3 py-2.5 rounded-xl bg-[#ede0d1] hover:bg-[#e3d2bc] text-[#4e311d] font-bold text-xs cursor-pointer transition">
+              Resend Code
+            </button>
+            <button id="confirmResetPasswordBtn" type="submit" class="flex-1 py-2.5 rounded-xl bg-[#c6ebd9] hover:bg-[#aee0c8] text-[#2c3e35] font-bold text-sm border border-[#8ec4aa] shadow-xs cursor-pointer transition">
+              🔐 Verify &amp; Reset Password
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -928,6 +1015,7 @@
       onAuthStateChanged,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
+      sendPasswordResetEmail,
       EmailAuthProvider,
       linkWithCredential,
       updateProfile,
@@ -979,6 +1067,7 @@
       // =========================================================
       // 2. DOM REFERENCES
       // =========================================================
+      const pipPerchContainer = document.getElementById('pipPerchContainer');
       const bunnyMascot = document.getElementById('bunnyMascot');
       const bunnySpeech = document.getElementById('bunnySpeech');
       const activePaperSheet = document.getElementById('activePaperSheet');
@@ -1036,8 +1125,26 @@
       const authPenNameInput = document.getElementById('authPenNameInput');
       const authEmailInput = document.getElementById('authEmailInput');
       const authPasswordInput = document.getElementById('authPasswordInput');
+      const forgotPasswordLink = document.getElementById('forgotPasswordLink');
       const accountSubmitBtn = document.getElementById('accountSubmitBtn');
       const accountCancelBtn = document.getElementById('accountCancelBtn');
+
+      // Password Recovery Elements
+      const accountRecoveryView = document.getElementById('accountRecoveryView');
+      const backToLoginBtn = document.getElementById('backToLoginBtn');
+      const recoveryHelperText = document.getElementById('recoveryHelperText');
+      const recoveryErrorBanner = document.getElementById('recoveryErrorBanner');
+      const recoveryCodeDispatchCard = document.getElementById('recoveryCodeDispatchCard');
+      const dispatchedRecoveryCodeDisplay = document.getElementById('dispatchedRecoveryCodeDisplay');
+      const recoverySendCodeForm = document.getElementById('recoverySendCodeForm');
+      const recoveryEmailInput = document.getElementById('recoveryEmailInput');
+      const sendRecoveryCodeBtn = document.getElementById('sendRecoveryCodeBtn');
+      const recoveryVerifyCodeForm = document.getElementById('recoveryVerifyCodeForm');
+      const recoveryCodeInput = document.getElementById('recoveryCodeInput');
+      const recoveryNewPasswordInput = document.getElementById('recoveryNewPasswordInput');
+      const resendRecoveryCodeBtn = document.getElementById('resendRecoveryCodeBtn');
+
+      let pendingRecoveryState = null;
 
       // Toast Elements
       const toastBanner = document.getElementById('toastBanner');
@@ -1541,23 +1648,150 @@
       function setAuthModalMode(mode) {
         authMode = mode;
         authErrorBanner.classList.add('hidden');
+        accountRecoveryView?.classList.add('hidden');
+        accountAuthForm?.classList.remove('hidden');
         if (mode === 'signup') {
           tabSignupBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#fcfaf4] text-[#381f0f] shadow-xs border border-[#bda486] cursor-pointer transition';
           tabLoginBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-[#694833] hover:text-[#381f0f] cursor-pointer transition';
           penNameFieldGroup.classList.remove('hidden');
+          forgotPasswordLink?.classList.add('hidden');
           authHelperNote.textContent = '🐰 Creating an account keeps your current board notes and saves every future note to your Press Pass!';
           accountSubmitBtn.textContent = '✨ Create My Account';
         } else {
           tabLoginBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#fcfaf4] text-[#381f0f] shadow-xs border border-[#bda486] cursor-pointer transition';
           tabSignupBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-[#694833] hover:text-[#381f0f] cursor-pointer transition';
           penNameFieldGroup.classList.add('hidden');
+          forgotPasswordLink?.classList.remove('hidden');
           authHelperNote.textContent = '🔑 Log in with your Press Pass email and password to load your saved bulletin board.';
           accountSubmitBtn.textContent = '🔑 Log In';
         }
       }
 
+      function openPasswordRecoveryView() {
+        authErrorBanner.classList.add('hidden');
+        recoveryErrorBanner.classList.add('hidden');
+        recoveryCodeDispatchCard.classList.add('hidden');
+        recoverySendCodeForm.classList.remove('hidden');
+        recoveryVerifyCodeForm.classList.add('hidden');
+        recoveryEmailInput.value = authEmailInput.value.trim();
+        recoveryCodeInput.value = '';
+        recoveryNewPasswordInput.value = '';
+        recoveryHelperText.textContent = 'Enter your Press Pass email below and Pip will send a 6-digit recovery code to reset your password!';
+
+        accountAuthForm.classList.add('hidden');
+        accountLoggedInView.classList.add('hidden');
+        accountRecoveryView.classList.remove('hidden');
+      }
+
+      function generateSixDigitRecoveryCode() {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      async function handleSendRecoveryCode(e) {
+        if (e) e.preventDefault();
+        recoveryErrorBanner.classList.add('hidden');
+
+        const email = recoveryEmailInput.value.trim().toLowerCase();
+        if (!email || !email.includes('@')) {
+          recoveryErrorBanner.textContent = 'Please enter a valid account email address.';
+          recoveryErrorBanner.classList.remove('hidden');
+          return;
+        }
+
+        sendRecoveryCodeBtn.disabled = true;
+        const prevText = sendRecoveryCodeBtn.textContent;
+        sendRecoveryCodeBtn.textContent = '📨 Sending Code...';
+
+        try {
+          const code = generateSixDigitRecoveryCode();
+          pendingRecoveryState = {
+            email,
+            code,
+            expiresAt: Date.now() + 10 * 60 * 1000
+          };
+
+          if (auth) {
+            await sendPasswordResetEmail(auth, email);
+            recoveryHelperText.textContent = `📬 A password recovery email has been sent to ${email}! Check your inbox (or spam folder) to finish resetting your password.`;
+            recoverySendCodeForm.classList.add('hidden');
+            recoveryVerifyCodeForm.classList.add('hidden');
+            playCarriageBell();
+            triggerBunnyHop();
+            showToast('📨', `Recovery email sent to ${email}!`);
+          } else {
+            if (!inMemoryAccounts[email]) {
+              throw new Error('No Press Pass account was found with that email address.');
+            }
+            dispatchedRecoveryCodeDisplay.textContent = code;
+            recoveryCodeDispatchCard.classList.remove('hidden');
+            recoveryHelperText.textContent = `📬 Pip dispatched a 6-digit recovery code to ${email}! Enter the code below along with your new password.`;
+            recoverySendCodeForm.classList.add('hidden');
+            recoveryVerifyCodeForm.classList.remove('hidden');
+            playCarriageBell();
+            triggerBunnyHop();
+            showToast('📨', `6-digit recovery code sent to ${email}!`);
+          }
+        } catch (err) {
+          recoveryErrorBanner.textContent = formatFriendlyAuthError(err);
+          recoveryErrorBanner.classList.remove('hidden');
+        } finally {
+          sendRecoveryCodeBtn.disabled = false;
+          sendRecoveryCodeBtn.textContent = prevText;
+        }
+      }
+
+      function handleVerifyRecoveryCodeAndReset(e) {
+        e.preventDefault();
+        recoveryErrorBanner.classList.add('hidden');
+
+        const enteredCode = recoveryCodeInput.value.trim();
+        const newPassword = recoveryNewPasswordInput.value;
+
+        if (!pendingRecoveryState) {
+          recoveryErrorBanner.textContent = 'Please request a recovery code first.';
+          recoveryErrorBanner.classList.remove('hidden');
+          return;
+        }
+        if (Date.now() > pendingRecoveryState.expiresAt) {
+          recoveryErrorBanner.textContent = 'That recovery code expired. Click "Resend Code" for a fresh one!';
+          recoveryErrorBanner.classList.remove('hidden');
+          return;
+        }
+        if (enteredCode !== pendingRecoveryState.code) {
+          recoveryErrorBanner.textContent = 'That 6-digit code does not match. Check the code sent to your email and try again!';
+          recoveryErrorBanner.classList.remove('hidden');
+          return;
+        }
+        if (newPassword.length < 6) {
+          recoveryErrorBanner.textContent = 'Please choose a new password with at least 6 characters.';
+          recoveryErrorBanner.classList.remove('hidden');
+          return;
+        }
+
+        const acct = inMemoryAccounts[pendingRecoveryState.email];
+        if (!acct) {
+          recoveryErrorBanner.textContent = 'Could not locate that Press Pass account.';
+          recoveryErrorBanner.classList.remove('hidden');
+          return;
+        }
+
+        acct.password = newPassword;
+        const recoveredEmail = pendingRecoveryState.email;
+        pendingRecoveryState = null;
+
+        setAuthModalMode('login');
+        authEmailInput.value = recoveredEmail;
+        authPasswordInput.value = '';
+        playCarriageBell();
+        triggerBunnyHop();
+        setBunnySpeech('Password updated! Ready to log in! 🔑✨');
+        showToast('🔐', 'Password reset! You can now log in with your new password.');
+      }
+
       function openAccountModal() {
         authErrorBanner.classList.add('hidden');
+        recoveryErrorBanner?.classList.add('hidden');
+        accountRecoveryView?.classList.add('hidden');
         if (currentUser && !currentUser.isAnonymous && currentUser.email) {
           accountLoggedInView.classList.remove('hidden');
           accountAuthForm.classList.add('hidden');
@@ -1873,11 +2107,84 @@
       // 10. EVENT LISTENERS & INITIALIZATION
       // =========================================================
       function bindEvents() {
-        bunnyMascot?.addEventListener('click', () => {
-          playCarriageBell();
-          triggerBunnyHop();
-          setBunnySpeech();
-        });
+        // Draggable & Clickable Pip Mascot
+        if (pipPerchContainer) {
+          let isDraggingPip = false;
+          let pipHasMoved = false;
+          let pipStartX = 0;
+          let pipStartY = 0;
+          let pipOffsetX = 0;
+          let pipOffsetY = 0;
+          let dragOriginOffsetX = 0;
+          let dragOriginOffsetY = 0;
+
+          // Clean up entrance animation class once landed so transform can track dragging
+          pipPerchContainer.addEventListener('animationend', () => {
+            pipPerchContainer.classList.remove('pip-entrance-leap');
+          });
+
+          pipPerchContainer.addEventListener('pointerdown', (e) => {
+            pipPerchContainer.classList.remove('pip-entrance-leap');
+            isDraggingPip = true;
+            pipHasMoved = false;
+            pipStartX = e.clientX;
+            pipStartY = e.clientY;
+            dragOriginOffsetX = pipOffsetX;
+            dragOriginOffsetY = pipOffsetY;
+            pipPerchContainer.classList.add('is-dragging-pip');
+            if (bunnyMascot) bunnyMascot.style.cursor = 'grabbing';
+            pipPerchContainer.setPointerCapture(e.pointerId);
+          });
+
+          pipPerchContainer.addEventListener('pointermove', (e) => {
+            if (!isDraggingPip) return;
+            const dx = e.clientX - pipStartX;
+            const dy = e.clientY - pipStartY;
+            if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+              pipHasMoved = true;
+            }
+            if (!pipHasMoved) return;
+
+            pipOffsetX = dragOriginOffsetX + dx;
+            pipOffsetY = dragOriginOffsetY + dy;
+            pipPerchContainer.style.transform = `translate(${pipOffsetX}px, ${pipOffsetY}px)`;
+          });
+
+          const finishPipPointer = (e) => {
+            if (!isDraggingPip) return;
+            isDraggingPip = false;
+            pipPerchContainer.classList.remove('is-dragging-pip');
+            if (bunnyMascot) bunnyMascot.style.cursor = 'grab';
+            try {
+              pipPerchContainer.releasePointerCapture(e.pointerId);
+            } catch (_) {}
+
+            if (pipHasMoved) {
+              setBunnySpeech('Cozy new perch! (Double-click me to hop back!) 🐰');
+            } else {
+              playCarriageBell();
+              triggerBunnyHop();
+              setBunnySpeech();
+            }
+          };
+
+          pipPerchContainer.addEventListener('pointerup', finishPipPointer);
+          pipPerchContainer.addEventListener('pointercancel', finishPipPointer);
+
+          // Double-click Pip to smoothly hop back to his typewriter perch
+          pipPerchContainer.addEventListener('dblclick', () => {
+            pipOffsetX = 0;
+            pipOffsetY = 0;
+            pipPerchContainer.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+            pipPerchContainer.style.transform = 'translate(0px, 0px)';
+            setTimeout(() => {
+              pipPerchContainer.style.transition = '';
+            }, 380);
+            playCarriageBell();
+            triggerBunnyHop();
+            setBunnySpeech('Back on my typewriter! Ready to type! 📰');
+          });
+        }
 
         soundToggleBtn?.addEventListener('click', () => {
           soundEnabled = !soundEnabled;
@@ -2020,6 +2327,11 @@
         accountBtn?.addEventListener('click', openAccountModal);
         tabSignupBtn?.addEventListener('click', () => setAuthModalMode('signup'));
         tabLoginBtn?.addEventListener('click', () => setAuthModalMode('login'));
+        forgotPasswordLink?.addEventListener('click', openPasswordRecoveryView);
+        backToLoginBtn?.addEventListener('click', () => setAuthModalMode('login'));
+        recoverySendCodeForm?.addEventListener('submit', handleSendRecoveryCode);
+        resendRecoveryCodeBtn?.addEventListener('click', handleSendRecoveryCode);
+        recoveryVerifyCodeForm?.addEventListener('submit', handleVerifyRecoveryCodeAndReset);
         accountAuthForm?.addEventListener('submit', handleAccountFormSubmit);
         accountSignOutBtn?.addEventListener('click', handleAccountSignOut);
         accountLoggedInCloseBtn?.addEventListener('click', closeAccountModal);
