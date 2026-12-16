@@ -1063,6 +1063,627 @@
       let audioCtx = null;
       let typingTimeout = null;
       let toastTimeout = null;
+      let pendingRecoveryState = null;
+
+      // =========================================================
+      // 2. DOM ELEMENT REFERENCES
+      // =========================================================
+      const titleInput = document.getElementById('titleInput');
+      const bodyInput = document.getElementById('bodyInput');
+      const activePaperSheet = document.getElementById('activePaperSheet');
+      const livePinDot = document.getElementById('livePinDot');
+      const livePaperDate = document.getElementById('livePaperDate');
+      const liveStampBadge = document.getElementById('liveStampBadge');
+      const liveCharCount = document.getElementById('liveCharCount');
+      const pressStampToggleBtn = document.getElementById('pressStampToggleBtn');
+
+      const pipPerchContainer = document.getElementById('pipPerchContainer');
+      const bunnyMascot = document.getElementById('bunnyMascot');
+      const bunnySpeech = document.getElementById('bunnySpeech');
+
+      const typewriterKeys = document.querySelectorAll('.key-cap');
+      const pinColorButtons = document.querySelectorAll('[data-pin]');
+      const paperTintButtons = document.querySelectorAll('[data-tint]');
+      const addNoteBtn = document.getElementById('addNoteBtn');
+      const clearDraftBtn = document.getElementById('clearDraftBtn');
+
+      const corkBoard = document.getElementById('corkBoard');
+      const emptyBoardState = document.getElementById('emptyBoardState');
+      const noteCountBadge = document.getElementById('noteCountBadge');
+      const searchNotesInput = document.getElementById('searchNotesInput');
+      const tidyBoardBtn = document.getElementById('tidyBoardBtn');
+      const boardSizeButtons = document.querySelectorAll('.board-size-btn');
+      const boardResizeHandle = document.getElementById('boardResizeHandle');
+
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundLabel = document.getElementById('soundLabel');
+      const saveStatusIcon = document.getElementById('saveStatusIcon');
+      const saveStatusLabel = document.getElementById('saveStatusLabel');
+
+      // Note Edit Modal Elements
+      const noteModal = document.getElementById('noteModal');
+      const modalTitleInput = document.getElementById('modalTitleInput');
+      const modalBodyInput = document.getElementById('modalBodyInput');
+      const modalPinButtons = document.querySelectorAll('[data-modal-pin]');
+      const modalSaveBtn = document.getElementById('modalSaveBtn');
+      const modalDeleteBtn = document.getElementById('modalDeleteBtn');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+      // Account & Password Recovery Modal Elements
+      const accountBtn = document.getElementById('accountBtn');
+      const accountBtnIcon = document.getElementById('accountBtnIcon');
+      const accountBtnLabel = document.getElementById('accountBtnLabel');
+      const accountModal = document.getElementById('accountModal');
+      const accountCancelBtn = document.getElementById('accountCancelBtn');
+      const accountLoggedInView = document.getElementById('accountLoggedInView');
+      const activeAccountEmail = document.getElementById('activeAccountEmail');
+      const accountSignOutBtn = document.getElementById('accountSignOutBtn');
+      const accountLoggedInCloseBtn = document.getElementById('accountLoggedInCloseBtn');
+      const accountAuthForm = document.getElementById('accountAuthForm');
+      const tabSignupBtn = document.getElementById('tabSignupBtn');
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const authHelperNote = document.getElementById('authHelperNote');
+      const authErrorBanner = document.getElementById('authErrorBanner');
+      const penNameFieldGroup = document.getElementById('penNameFieldGroup');
+      const authPenNameInput = document.getElementById('authPenNameInput');
+      const authEmailInput = document.getElementById('authEmailInput');
+      const authPasswordInput = document.getElementById('authPasswordInput');
+      const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+      const accountSubmitBtn = document.getElementById('accountSubmitBtn');
+
+      const accountRecoveryView = document.getElementById('accountRecoveryView');
+      const backToLoginBtn = document.getElementById('backToLoginBtn');
+      const recoveryHelperText = document.getElementById('recoveryHelperText');
+      const recoveryErrorBanner = document.getElementById('recoveryErrorBanner');
+      const recoveryCodeDispatchCard = document.getElementById('recoveryCodeDispatchCard');
+      const dispatchedRecoveryCodeDisplay = document.getElementById('dispatchedRecoveryCodeDisplay');
+      const recoverySendCodeForm = document.getElementById('recoverySendCodeForm');
+      const recoveryEmailInput = document.getElementById('recoveryEmailInput');
+      const sendRecoveryCodeBtn = document.getElementById('sendRecoveryCodeBtn');
+      const recoveryVerifyCodeForm = document.getElementById('recoveryVerifyCodeForm');
+      const recoveryCodeInput = document.getElementById('recoveryCodeInput');
+      const recoveryNewPasswordInput = document.getElementById('recoveryNewPasswordInput');
+      const resendRecoveryCodeBtn = document.getElementById('resendRecoveryCodeBtn');
+
+      const toastBanner = document.getElementById('toastBanner');
+      const toastIcon = document.getElementById('toastIcon');
+      const toastMessage = document.getElementById('toastMessage');
+
+      // =========================================================
+      // 3. SOUND EFFECTS & MASCOT ANIMATIONS
+      // =========================================================
+      function ensureAudioContext() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTypewriterClack(isReturn = false) {
+        if (!soundEnabled) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isReturn ? 'triangle' : 'square';
+          osc.frequency.setValueAtTime(isReturn ? 520 : 190 + Math.random() * 55, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + (isReturn ? 0.14 : 0.045));
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (isReturn ? 0.15 : 0.05));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + (isReturn ? 0.16 : 0.055));
+        } catch (_) {}
+      }
+
+      function playCarriageBell() {
+        if (!soundEnabled) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1318.5, now);
+          osc.frequency.exponentialRampToValueAtTime(1760, now + 0.04);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        } catch (_) {}
+      }
+
+      function triggerBunnyTyping() {
+        if (!bunnyMascot) return;
+        bunnyMascot.classList.add('bunny-typing');
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => {
+          bunnyMascot.classList.remove('bunny-typing');
+        }, 420);
+      }
+
+      function triggerBunnyHop() {
+        if (!bunnyMascot) return;
+        bunnyMascot.classList.remove('bunny-hop');
+        void bunnyMascot.offsetWidth;
+        bunnyMascot.classList.add('bunny-hop');
+      }
+
+      function setBunnySpeech(customQuote) {
+        if (!bunnySpeech) return;
+        if (customQuote) {
+          bunnySpeech.textContent = customQuote;
+        } else {
+          const next = BUNNY_QUOTES[Math.floor(Math.random() * BUNNY_QUOTES.length)];
+          bunnySpeech.textContent = next;
+        }
+      }
+
+      function showToast(icon, msg) {
+        if (!toastBanner) return;
+        toastIcon.textContent = icon;
+        toastMessage.textContent = msg;
+        toastBanner.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastBanner.classList.add('hidden');
+        }, 3200);
+      }
+
+      // =========================================================
+      // 4. RISING PAPER & TYPEWRITER KEYBOARD LOGIC
+      // =========================================================
+      function formatShortDate(isoStr) {
+        try {
+          const d = isoStr ? new Date(isoStr) : new Date();
+          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        } catch (_) {
+          return 'Dec 16, 2026';
+        }
+      }
+
+      function applyPaperTint(el, tint) {
+        if (!el) return;
+        PAPER_TINT_CLASSES.forEach((cls) => el.classList.remove(cls));
+        el.classList.add(`paper-tint-${tint || 'cream'}`);
+      }
+
+      function updateRisingPaper() {
+        if (!titleInput || !bodyInput || !activePaperSheet) return;
+        const titleVal = titleInput.value;
+        const bodyVal = bodyInput.value;
+        const totalChars = titleVal.length + bodyVal.length;
+
+        if (liveCharCount) {
+          liveCharCount.textContent = `${totalChars} char${totalChars === 1 ? '' : 's'}`;
+        }
+        if (livePinDot) {
+          livePinDot.className = `w-3.5 h-3.5 rounded-full pushpin pin-${selectedPinColor} inline-block`;
+        }
+        if (livePaperDate) {
+          livePaperDate.textContent = formatShortDate();
+        }
+        if (liveStampBadge) {
+          liveStampBadge.classList.toggle('hidden', !pressStampEnabled);
+        }
+
+        // Feed paper upward as lines & characters increase
+        const lineCount = bodyVal.split('\n').length + (titleVal.trim() ? 1 : 0);
+        const riseStep = Math.min(104, Math.max(0, (lineCount - 1) * 18 + Math.floor(totalChars / 22) * 8));
+        const translateY = Math.max(4, 108 - riseStep);
+        activePaperSheet.style.transform = `translateY(${translateY}px)`;
+        triggerBunnyTyping();
+      }
+
+      function pressMatchingTypewriterKey(keyChar) {
+        const upper = keyChar === ' ' ? ' ' : keyChar.toUpperCase();
+        typewriterKeys.forEach((btn) => {
+          if (btn.dataset.key === upper) {
+            btn.classList.add('is-pressed');
+            setTimeout(() => btn.classList.remove('is-pressed'), 120);
+          }
+        });
+      }
+
+      function insertFromOnScreenKey(keyVal) {
+        const target = document.activeElement === titleInput ? titleInput : bodyInput;
+        if (!target) return;
+        target.focus();
+
+        const start = target.selectionStart ?? target.value.length;
+        const end = target.selectionEnd ?? target.value.length;
+        const val = target.value;
+
+        if (keyVal === 'Backspace') {
+          if (start !== end) {
+            target.value = val.slice(0, start) + val.slice(end);
+            target.setSelectionRange(start, start);
+          } else if (start > 0) {
+            target.value = val.slice(0, start - 1) + val.slice(end);
+            target.setSelectionRange(start - 1, start - 1);
+          }
+          playTypewriterClack(false);
+        } else if (keyVal === 'Enter') {
+          if (target === titleInput) {
+            bodyInput.focus();
+          } else {
+            target.value = val.slice(0, start) + '\n' + val.slice(end);
+            target.setSelectionRange(start + 1, start + 1);
+          }
+          playTypewriterClack(true);
+        } else {
+          const charToInsert = keyVal.length === 1 ? keyVal.toLowerCase() : keyVal;
+          target.value = val.slice(0, start) + charToInsert + val.slice(end);
+          target.setSelectionRange(start + charToInsert.length, start + charToInsert.length);
+          playTypewriterClack(false);
+        }
+
+        updateRisingPaper();
+      }
+
+      // =========================================================
+      // 5. STARTER NOTES & PINNING NEW DISPATCHES
+      // =========================================================
+      function getStarterWelcomeNotes() {
+        return [
+          {
+            id: 'welcome-note-1',
+            title: 'Extra! Welcome to Pip’s Press',
+            body: 'Type your thoughts on the vintage typewriter below and click Add to pin them onto this cork board!',
+            pinColor: 'pink',
+            paperTint: 'cream',
+            pressStamp: true,
+            rotation: -2,
+            x: 28,
+            y: 26,
+            zIndex: 5,
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 'welcome-note-2',
+            title: 'Cozy Desk Tips 🐰',
+            body: 'Drag notes anywhere on the board, double-click a note to edit it, or drag Pip around for company!',
+            pinColor: 'mint',
+            paperTint: 'butter',
+            pressStamp: true,
+            rotation: 2.5,
+            x: 305,
+            y: 38,
+            zIndex: 6,
+            createdAt: new Date().toISOString()
+          }
+        ];
+      }
+
+      async function addNoteFromTypewriter() {
+        if (!titleInput || !bodyInput) return;
+        const rawTitle = titleInput.value.trim();
+        const rawBody = bodyInput.value.trim();
+
+        if (!rawTitle && !rawBody) {
+          setBunnySpeech('Type a headline or message on the paper first! 🐰⌨️');
+          triggerBunnyHop();
+          bodyInput.focus();
+          return;
+        }
+
+        const boardW = corkBoard ? corkBoard.clientWidth : 760;
+        const boardH = corkBoard ? corkBoard.clientHeight : 430;
+        const maxX = Math.max(24, boardW - 270);
+        const maxY = Math.max(24, boardH - 210);
+
+        const colOffset = (notes.length % 3) * 265;
+        const rowOffset = Math.floor(notes.length / 3) * 195;
+        const posX = Math.min(maxX, 26 + (colOffset % Math.max(1, maxX)));
+        const posY = Math.min(maxY, 24 + (rowOffset % Math.max(1, maxY)));
+        const rotation = Number(((Math.random() - 0.5) * 6).toFixed(1));
+
+        topZIndex += 1;
+        const newNote = {
+          id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          title: rawTitle || 'Quick Dispatch',
+          body: rawBody,
+          pinColor: selectedPinColor,
+          paperTint: selectedPaperTint,
+          pressStamp: pressStampEnabled,
+          rotation,
+          x: posX,
+          y: posY,
+          zIndex: topZIndex,
+          createdAt: new Date().toISOString(),
+          isNew: true
+        };
+
+        notes.push(newNote);
+        renderBulletinBoard();
+
+        // Clear typewriter sheet smoothly
+        titleInput.value = '';
+        bodyInput.value = '';
+        updateRisingPaper();
+
+        playCarriageBell();
+        triggerBunnyHop();
+        setBunnySpeech('Hot off the press! Pinned right onto your board! 📌✨');
+        showToast('📌', 'Edition pinned to your bulletin board!');
+
+        await saveSingleNoteToCloud(newNote);
+      }
+
+      // =========================================================
+      // 6. CORK BULLETIN BOARD RENDERING & DRAG-AND-DROP
+      // =========================================================
+      function renderBulletinBoard() {
+        if (!corkBoard) return;
+
+        // Remove existing note cards while keeping #emptyBoardState
+        corkBoard.querySelectorAll('.pinned-note').forEach((el) => el.remove());
+
+        const q = searchQuery.trim().toLowerCase();
+        const visibleNotes = q
+          ? notes.filter(
+              (n) =>
+                (n.title || '').toLowerCase().includes(q) ||
+                (n.body || '').toLowerCase().includes(q)
+            )
+          : notes;
+
+        if (noteCountBadge) {
+          noteCountBadge.textContent = `${notes.length} note${notes.length === 1 ? '' : 's'}`;
+        }
+
+        if (emptyBoardState) {
+          emptyBoardState.classList.toggle('hidden', visibleNotes.length > 0);
+        }
+
+        const boardW = corkBoard.clientWidth || 760;
+        const boardH = corkBoard.clientHeight || 430;
+        const maxX = Math.max(12, boardW - 258);
+        const maxY = Math.max(12, boardH - 185);
+
+        visibleNotes.forEach((note) => {
+          const clampedX = Math.max(10, Math.min(maxX, Number(note.x) || 24));
+          const clampedY = Math.max(12, Math.min(maxY, Number(note.y) || 24));
+          note.x = clampedX;
+          note.y = clampedY;
+
+          const card = document.createElement('article');
+          card.className = `pinned-note typewriter-paper paper-tint-${note.paperTint || 'cream'} rounded-2xl p-4 pt-5 flex flex-col justify-between${note.isNew ? ' note-pop-in' : ''}`;
+          card.style.left = `${clampedX}px`;
+          card.style.top = `${clampedY}px`;
+          card.style.zIndex = String(note.zIndex || 5);
+          card.style.transform = `rotate(${note.rotation || 0}deg)`;
+          card.dataset.noteId = note.id;
+
+          if (note.isNew) {
+            delete note.isNew;
+          }
+
+          // Top Center Pastel Pushpin
+          const pinEl = document.createElement('span');
+          pinEl.className = `pushpin pin-${note.pinColor || 'pink'} absolute -top-2.5 left-1/2 -translate-x-1/2 pointer-events-none`;
+          card.appendChild(pinEl);
+
+          // Card Header (Date + Edit Button)
+          const headerRow = document.createElement('div');
+          headerRow.className = 'flex items-center justify-between gap-1 text-[10px] font-typewriter text-[#8c684c] border-b border-dashed border-[#d8c6b0] pb-1 mb-1.5';
+          const dateSpan = document.createElement('span');
+          dateSpan.textContent = formatShortDate(note.createdAt);
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.title = 'Edit or unpin note';
+          editBtn.className = 'px-1.5 py-0.5 rounded-md bg-[#ede0d1]/80 hover:bg-[#f8c8dc] text-[#4e311d] font-bold cursor-pointer transition';
+          editBtn.textContent = '✎';
+          editBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+          editBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openNoteModal(note.id);
+          });
+
+          headerRow.appendChild(dateSpan);
+          headerRow.appendChild(editBtn);
+          card.appendChild(headerRow);
+
+          // Content Area
+          const contentDiv = document.createElement('div');
+          contentDiv.className = 'flex-1 overflow-hidden';
+
+          if (note.title) {
+            const titleEl = document.createElement('h3');
+            titleEl.className = 'font-typewriter-display text-sm font-bold text-[#2b211a] leading-snug mb-1 break-words';
+            titleEl.textContent = note.title;
+            contentDiv.appendChild(titleEl);
+          }
+
+          if (note.body) {
+            const bodyEl = document.createElement('p');
+            bodyEl.className = 'font-typewriter text-xs text-[#3b2c20] whitespace-pre-wrap break-words leading-relaxed line-clamp-5';
+            bodyEl.textContent = note.body;
+            contentDiv.appendChild(bodyEl);
+          }
+
+          card.appendChild(contentDiv);
+
+          // Optional Press Stamp Footer
+          if (note.pressStamp !== false) {
+            const footerDiv = document.createElement('div');
+            footerDiv.className = 'mt-2 pt-1 border-t border-dotted border-[#dfd0bc] flex justify-end';
+            const stamp = document.createElement('span');
+            stamp.className = 'px-2 py-0.5 rounded-full bg-[#f8c8dc]/65 text-[10px] font-bold text-[#5c2c42]';
+            stamp.textContent = '🐰 Pip’s Press';
+            footerDiv.appendChild(stamp);
+            card.appendChild(footerDiv);
+          }
+
+          // Dragging & Double-Click Handlers
+          attachNoteDragBehavior(card, note);
+          card.addEventListener('dblclick', () => openNoteModal(note.id));
+
+          corkBoard.appendChild(card);
+        });
+      }
+
+      function attachNoteDragBehavior(cardEl, noteObj) {
+        let isDragging = false;
+        let hasMoved = false;
+        let startX = 0;
+        let startY = 0;
+        let origX = 0;
+        let origY = 0;
+
+        cardEl.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          isDragging = true;
+          hasMoved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          origX = noteObj.x || 24;
+          origY = noteObj.y || 24;
+
+          topZIndex += 1;
+          noteObj.zIndex = topZIndex;
+          cardEl.style.zIndex = String(topZIndex);
+          cardEl.classList.add('is-dragging');
+          cardEl.setPointerCapture(e.pointerId);
+        });
+
+        cardEl.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+            hasMoved = true;
+          }
+          if (!hasMoved) return;
+
+          const maxX = Math.max(10, corkBoard.clientWidth - cardEl.offsetWidth - 10);
+          const maxY = Math.max(12, corkBoard.clientHeight - cardEl.offsetHeight - 10);
+          const nextX = Math.max(10, Math.min(maxX, Math.round(origX + dx)));
+          const nextY = Math.max(12, Math.min(maxY, Math.round(origY + dy)));
+
+          noteObj.x = nextX;
+          noteObj.y = nextY;
+          cardEl.style.left = `${nextX}px`;
+          cardEl.style.top = `${nextY}px`;
+        });
+
+        const endNoteDrag = async (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          cardEl.classList.remove('is-dragging');
+          cardEl.style.transform = `rotate(${noteObj.rotation || 0}deg)`;
+          try {
+            cardEl.releasePointerCapture(e.pointerId);
+          } catch (_) {}
+
+          if (hasMoved) {
+            await saveSingleNoteToCloud(noteObj);
+          }
+        };
+
+        cardEl.addEventListener('pointerup', endNoteDrag);
+        cardEl.addEventListener('pointercancel', endNoteDrag);
+      }
+
+      async function tidyBoardLayout() {
+        if (!corkBoard || notes.length === 0) return;
+        const boardW = corkBoard.clientWidth || 760;
+        const cardW = 245;
+        const gapX = 22;
+        const gapY = 20;
+        const cols = Math.max(1, Math.floor((boardW - 32) / (cardW + gapX)));
+
+        notes.forEach((note, idx) => {
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          note.x = 22 + col * (cardW + gapX);
+          note.y = 22 + row * (185 + gapY);
+          note.rotation = Number(((idx % 2 === 0 ? -1 : 1) * 1.4).toFixed(1));
+        });
+
+        renderBulletinBoard();
+        playCarriageBell();
+        triggerBunnyHop();
+        setBunnySpeech('All tidied up in neat columns! ✨📌');
+        showToast('✨', 'Bulletin board tidied!');
+
+        for (const n of notes) {
+          await saveSingleNoteToCloud(n);
+        }
+      }
+
+      // =========================================================
+      // 7. EDIT / UNPIN NOTE MODAL
+      // =========================================================
+      function openNoteModal(noteId) {
+        const target = notes.find((n) => n.id === noteId);
+        if (!target || !noteModal) return;
+
+        editingNoteId = noteId;
+        modalTitleInput.value = target.title || '';
+        modalBodyInput.value = target.body || '';
+        modalSelectedPinColor = target.pinColor || 'pink';
+
+        modalPinButtons.forEach((b) => {
+          const active = b.dataset.modalPin === modalSelectedPinColor;
+          b.style.outline = active ? '2px solid #381f0f' : 'none';
+          b.style.outlineOffset = '2px';
+        });
+
+        noteModal.classList.remove('hidden');
+        noteModal.classList.add('flex');
+      }
+
+      function closeNoteModal() {
+        editingNoteId = null;
+        if (!noteModal) return;
+        noteModal.classList.add('hidden');
+        noteModal.classList.remove('flex');
+      }
+
+      async function saveModalEdits() {
+        if (!editingNoteId) return;
+        const target = notes.find((n) => n.id === editingNoteId);
+        if (!target) {
+          closeNoteModal();
+          return;
+        }
+
+        target.title = modalTitleInput.value.trim() || 'Quick Dispatch';
+        target.body = modalBodyInput.value.trim();
+        target.pinColor = modalSelectedPinColor;
+
+        closeNoteModal();
+        renderBulletinBoard();
+        playCarriageBell();
+        showToast('📌', 'Pinned note updated!');
+        await saveSingleNoteToCloud(target);
+      }
+
+      async function deleteModalNote() {
+        if (!editingNoteId) return;
+        const removedId = editingNoteId;
+        notes = notes.filter((n) => n.id !== removedId);
+        closeNoteModal();
+        renderBulletinBoard();
+        showToast('🗑️', 'Note unpinned from board.');
+        await deleteSingleNoteFromCloud(removedId);
+      }
 
       // =========================================================
       // 8. PRESS PASS ACCOUNT MODAL & SUPABASE AUTH HANDLERS
