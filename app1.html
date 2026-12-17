@@ -456,10 +456,10 @@
 
       <!-- Right Header Controls -->
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Cloud Sync Status Pill -->
+        <!-- Local Save Status Pill -->
         <div class="px-3 py-1.5 rounded-full bg-[#3a2212]/70 border border-[#a87b59]/50 text-xs font-semibold flex items-center gap-1.5">
           <span id="saveStatusIcon">✅</span>
-          <span id="saveStatusLabel">Saved</span>
+          <span id="saveStatusLabel">Saved Locally</span>
         </div>
 
         <!-- Sound Toggle -->
@@ -468,11 +468,28 @@
           <span id="soundLabel">Sound On</span>
         </button>
 
-        <!-- Press Pass Account Button -->
-        <button id="accountBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#c6ebd9] hover:bg-[#aee0c8] text-[#2c3e35] text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition">
-          <span id="accountBtnIcon">🪪</span>
-          <span id="accountBtnLabel">Sign In / Create Account</span>
-        </button>
+        <!-- Account Buttons: Sign Up / Log In / Log Out -->
+        <div id="guestAuthButtons" class="flex items-center gap-2">
+          <button id="signUpBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#f8c8dc] hover:bg-[#f3b0cd] text-[#4a1c31] text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition">
+            <span>✨</span>
+            <span>Sign Up</span>
+          </button>
+          <button id="logInBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#c6ebd9] hover:bg-[#aee0c8] text-[#2c3e35] text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition">
+            <span>🔑</span>
+            <span>Log In</span>
+          </button>
+        </div>
+
+        <div id="loggedInAuthControls" class="hidden flex items-center gap-2">
+          <span id="activeUserPill" class="px-3 py-1.5 rounded-full bg-[#dfd3f8] text-[#3a2c54] text-xs font-bold flex items-center gap-1.5">
+            <span>🐰</span>
+            <span id="activeUserPillName">user</span>
+          </span>
+          <button id="logOutBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#f8c8dc] hover:bg-[#f3b0cd] text-[#4a1c31] text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition">
+            <span>🚪</span>
+            <span>Log Out</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -804,48 +821,48 @@
                   📌 Add
                 </button>
               </div>
-            </div>
-          </div>
+  <!-- Press Pass Account Modal (Username + 4-Digit PIN) -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-[#2b190d]/55 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-[#fcfaf4] rounded-3xl max-w-md w-full p-5 sm:p-6 border-2 border-[#7d563c] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#e5d7c6] pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🪪</span>
+          <h3 class="font-typewriter-display text-lg text-[#4e311d]">Local Press Pass</h3>
         </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Edit / Delete Pinned Note Modal -->
-  <div id="noteModal" class="hidden fixed inset-0 z-50 bg-[#2b190d]/55 backdrop-blur-xs items-center justify-center p-4">
-    <div class="typewriter-paper paper-tint-cream rounded-3xl max-w-md w-full p-5 sm:p-6 border-2 border-[#7d563c] shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-[#dfd3c3] pb-2.5">
-        <span class="font-typewriter-display text-base text-[#4e311d]">📌 Edit Pinned Note</span>
-        <button id="modalCloseBtn" type="button" class="w-8 h-8 rounded-full bg-[#f3eae0] hover:bg-[#f8c8dc] text-[#4e311d] font-bold cursor-pointer">✕</button>
+        <button id="accountCancelBtn" type="button" class="w-8 h-8 rounded-full bg-[#f3eae0] hover:bg-[#f8c8dc] text-[#4e311d] font-bold cursor-pointer">✕</button>
       </div>
 
-      <div>
-        <label for="modalTitleInput" class="block text-xs font-bold text-[#6e472b] mb-1">Headline</label>
-        <input id="modalTitleInput" type="text" maxlength="70" class="w-full px-3 py-2 rounded-xl bg-white/80 border border-[#cbb398] font-typewriter-display text-sm text-[#2b211a]" />
-      </div>
+      <!-- Sign Up / Log In Form -->
+      <form id="accountAuthForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#ede0d1]">
+          <button id="tabSignupBtn" type="button" class="py-1.5 rounded-lg text-xs font-bold bg-[#fcfaf4] text-[#381f0f] shadow-xs border border-[#bda486] cursor-pointer transition">
+            Sign Up
+          </button>
+          <button id="tabLoginBtn" type="button" class="py-1.5 rounded-lg text-xs font-bold text-[#694833] hover:text-[#381f0f] cursor-pointer transition">
+            Log In
+          </button>
+        </div>
 
-      <div>
-        <label for="modalBodyInput" class="block text-xs font-bold text-[#6e472b] mb-1">Message</label>
-        <textarea id="modalBodyInput" rows="4" class="w-full px-3 py-2 rounded-xl bg-white/80 border border-[#cbb398] font-typewriter text-sm text-[#2b211a] resize-none"></textarea>
-      </div>
+        <p id="authHelperNote" class="text-xs text-[#6e472b] bg-[#fdf0b8]/60 p-2.5 rounded-xl border border-[#e6d28a]">
+          🐰 Pick a username and a made-up 4-digit PIN! Your notes are saved in this browser under your own separate key.
+        </p>
 
-      <div class="flex items-center gap-2">
-        <span class="text-xs font-bold text-[#6e472b]">Pushpin Color:</span>
-        <button type="button" data-modal-pin="pink" class="pushpin pin-pink cursor-pointer"></button>
-        <button type="button" data-modal-pin="mint" class="pushpin pin-mint cursor-pointer"></button>
-        <button type="button" data-modal-pin="lavender" class="pushpin pin-lavender cursor-pointer"></button>
-        <button type="button" data-modal-pin="butter" class="pushpin pin-butter cursor-pointer"></button>
-        <button type="button" data-modal-pin="blue" class="pushpin pin-blue cursor-pointer"></button>
-      </div>
+        <div id="authErrorBanner" class="hidden p-2.5 rounded-xl bg-[#f8c8dc] border border-[#df8fb2] text-xs font-bold text-[#5e1f39]"></div>
 
-      <div class="flex items-center justify-between pt-2 border-t border-[#dfd3c3]">
-        <button id="modalDeleteBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#f8c8dc] hover:bg-[#f3acc9] text-[#5e1f39] text-xs font-bold cursor-pointer">
-          🗑️ Unpin Note
+        <div>
+          <label for="authUsernameInput" class="block text-xs font-bold text-[#6e472b] mb-1">Username</label>
+          <input id="authUsernameInput" type="text" required placeholder="e.g., cloverbunny" autocomplete="username" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] text-sm text-[#2b211a]" />
+        </div>
+
+        <div>
+          <label for="authPinInput" class="block text-xs font-bold text-[#6e472b] mb-1">Made-up 4-Digit PIN</label>
+          <input id="authPinInput" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="1234" class="w-full px-3 py-2 rounded-xl bg-[#f7f1e7] border border-[#cbb398] font-typewriter text-base tracking-[0.35em] text-center text-[#2b211a]" />
+        </div>
+
+        <button id="accountSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-[#c6ebd9] hover:bg-[#aee0c8] text-[#2c3e35] font-bold text-sm border border-[#8ec4aa] shadow-xs cursor-pointer transition">
+          ✨ Sign Up &amp; Save Board
         </button>
-        <button id="modalSaveBtn" type="button" class="px-4 py-2 rounded-xl bg-[#c6ebd9] hover:bg-[#aee0c8] text-[#2c3e35] text-xs font-bold border border-[#8ec4aa] cursor-pointer">
-          📌 Save Changes
-        </button>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -1109,39 +1126,254 @@
       const authErrorBanner = document.getElementById('authErrorBanner');
       const penNameFieldGroup = document.getElementById('penNameFieldGroup');
       const authPenNameInput = document.getElementById('authPenNameInput');
-      const authEmailInput = document.getElementById('authEmailInput');
-      const authPasswordInput = document.getElementById('authPasswordInput');
-      const forgotPasswordLink = document.getElementById('forgotPasswordLink');
-      const accountSubmitBtn = document.getElementById('accountSubmitBtn');
+      // Account Modal Elements (Username + 4-Digit PIN)
+      const guestAuthButtons = document.getElementById('guestAuthButtons');
+      const loggedInAuthControls = document.getElementById('loggedInAuthControls');
+      const activeUserPillName = document.getElementById('activeUserPillName');
+      const signUpBtn = document.getElementById('signUpBtn');
+      const logInBtn = document.getElementById('logInBtn');
+      const logOutBtn = document.getElementById('logOutBtn');
 
-      const accountRecoveryView = document.getElementById('accountRecoveryView');
-      const backToLoginBtn = document.getElementById('backToLoginBtn');
-      const recoveryHelperText = document.getElementById('recoveryHelperText');
-      const recoveryErrorBanner = document.getElementById('recoveryErrorBanner');
-      const recoveryCodeDispatchCard = document.getElementById('recoveryCodeDispatchCard');
-      const dispatchedRecoveryCodeDisplay = document.getElementById('dispatchedRecoveryCodeDisplay');
-      const recoverySendCodeForm = document.getElementById('recoverySendCodeForm');
-      const recoveryEmailInput = document.getElementById('recoveryEmailInput');
-      const sendRecoveryCodeBtn = document.getElementById('sendRecoveryCodeBtn');
-      const recoveryVerifyCodeForm = document.getElementById('recoveryVerifyCodeForm');
-      const recoveryCodeInput = document.getElementById('recoveryCodeInput');
-      const recoveryNewPasswordInput = document.getElementById('recoveryNewPasswordInput');
-      const resendRecoveryCodeBtn = document.getElementById('resendRecoveryCodeBtn');
+      const accountModal = document.getElementById('accountModal');
+      const accountCancelBtn = document.getElementById('accountCancelBtn');
+      const accountAuthForm = document.getElementById('accountAuthForm');
+      const tabSignupBtn = document.getElementById('tabSignupBtn');
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const authHelperNote = document.getElementById('authHelperNote');
+      const authErrorBanner = document.getElementById('authErrorBanner');
+      const authUsernameInput = document.getElementById('authUsernameInput');
+      const authPinInput = document.getElementById('authPinInput');
+      const accountSubmitBtn = document.getElementById('accountSubmitBtn');
 
       const toastBanner = document.getElementById('toastBanner');
       const toastIcon = document.getElementById('toastIcon');
       const toastMessage = document.getElementById('toastMessage');
 
       // =========================================================
-      // 3. SOUND EFFECTS & MASCOT ANIMATIONS
+      // 8. LOCALSTORAGE ACCOUNTS (USERNAME + 4-DIGIT PIN)
       // =========================================================
-      function ensureAudioContext() {
-        if (!soundEnabled) return null;
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
+      const ACTIVE_USER_KEY = 'newsletter_active_user';
+      let currentUser = null;
+
+      function getUserStorageKey(username) {
+        return `newsletter_user_${username.trim().toLowerCase()}`;
+      }
+
+      function updateAccountHeaderUI() {
+        if (currentUser && currentUser.username) {
+          guestAuthButtons?.classList.add('hidden');
+          loggedInAuthControls?.classList.remove('hidden');
+          if (activeUserPillName) {
+            activeUserPillName.textContent = currentUser.username;
           }
+        } else {
+          guestAuthButtons?.classList.remove('hidden');
+          loggedInAuthControls?.classList.add('hidden');
+        }
+      }
+
+      function setAuthModalMode(mode) {
+        authMode = mode;
+        authErrorBanner.classList.add('hidden');
+        if (mode === 'signup') {
+          tabSignupBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#fcfaf4] text-[#381f0f] shadow-xs border border-[#bda486] cursor-pointer transition';
+          tabLoginBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-[#694833] hover:text-[#381f0f] cursor-pointer transition';
+          authHelperNote.textContent = '🐰 Pick a username and a made-up 4-digit PIN! Your notes are saved in this browser under your own separate key.';
+          accountSubmitBtn.textContent = '✨ Sign Up & Save Board';
+        } else {
+          tabLoginBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#fcfaf4] text-[#381f0f] shadow-xs border border-[#bda486] cursor-pointer transition';
+          tabSignupBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-[#694833] hover:text-[#381f0f] cursor-pointer transition';
+          authHelperNote.textContent = '🔑 Enter your username and 4-digit PIN to load your saved bulletin board from this browser.';
+          accountSubmitBtn.textContent = '🔑 Log In';
+        }
+      }
+
+      function openAccountModal(mode = 'signup') {
+        authErrorBanner.classList.add('hidden');
+        authUsernameInput.value = '';
+        authPinInput.value = '';
+        setAuthModalMode(mode);
+        accountModal.classList.remove('hidden');
+        accountModal.classList.add('flex');
+        setTimeout(() => authUsernameInput.focus(), 50);
+      }
+
+      function closeAccountModal() {
+        accountModal.classList.add('hidden');
+        accountModal.classList.remove('flex');
+      }
+
+      function saveCurrentUserBoardToLocal() {
+        if (!currentUser || !currentUser.username) return;
+        const key = getUserStorageKey(currentUser.username);
+        const payload = {
+          username: currentUser.username,
+          pin: currentUser.pin,
+          notes: notes,
+          updatedAt: new Date().toISOString()
+        };
+        try {
+          localStorage.setItem(key, JSON.stringify(payload));
+          updateSaveIndicator('saved');
+        } catch (err) {
+          console.error('Could not save to localStorage:', err);
+          updateSaveIndicator('error');
+        }
+      }
+
+      function handleAccountFormSubmit(e) {
+        e.preventDefault();
+        authErrorBanner.classList.add('hidden');
+
+        const username = authUsernameInput.value.trim().toLowerCase();
+        const pin = authPinInput.value.trim();
+
+        if (!username || username.length < 2) {
+          authErrorBanner.textContent = 'Please enter a username (at least 2 characters).';
+          authErrorBanner.classList.remove('hidden');
+          return;
+        }
+        if (!/^\d{4}$/.test(pin)) {
+          authErrorBanner.textContent = 'Please enter a made-up 4-digit PIN (numbers only, e.g. 1234).';
+          authErrorBanner.classList.remove('hidden');
+          return;
+        }
+
+        const storageKey = getUserStorageKey(username);
+        const existingRaw = localStorage.getItem(storageKey);
+
+        if (authMode === 'signup') {
+          if (existingRaw) {
+            authErrorBanner.textContent = 'That username already exists in this browser! Switch to Log In.';
+            authErrorBanner.classList.remove('hidden');
+            return;
+          }
+
+          currentUser = { username, pin };
+          localStorage.setItem(ACTIVE_USER_KEY, username);
+          saveCurrentUserBoardToLocal();
+          updateAccountHeaderUI();
+          closeAccountModal();
+          playCarriageBell();
+          triggerBunnyHop();
+          setBunnySpeech(`Welcome, ${username}! Your board is saved under your own key! 🪪`);
+          showToast('🐰', `Signed up as ${username}! Saved locally.`);
+        } else {
+          if (!existingRaw) {
+            authErrorBanner.textContent = 'No account found with that username in this browser.';
+            authErrorBanner.classList.remove('hidden');
+            return;
+          }
+
+          let savedData = null;
+          try {
+            savedData = JSON.parse(existingRaw);
+          } catch (_) {
+            authErrorBanner.textContent = 'Could not read saved data for that user.';
+            authErrorBanner.classList.remove('hidden');
+            return;
+          }
+
+          if (!savedData || savedData.pin !== pin) {
+            authErrorBanner.textContent = 'Incorrect 4-digit PIN. Please try again!';
+            authErrorBanner.classList.remove('hidden');
+            return;
+          }
+
+          currentUser = { username: savedData.username || username, pin: savedData.pin };
+          localStorage.setItem(ACTIVE_USER_KEY, currentUser.username);
+          notes = Array.isArray(savedData.notes) ? savedData.notes : getStarterWelcomeNotes();
+          notes.forEach((n) => {
+            if ((n.zIndex || 0) > topZIndex) topZIndex = n.zIndex;
+          });
+          renderBulletinBoard();
+          updateAccountHeaderUI();
+          closeAccountModal();
+          playCarriageBell();
+          triggerBunnyHop();
+          setBunnySpeech(`Welcome back, ${currentUser.username}! 📰`);
+          showToast('🔑', `Loaded ${notes.length} note(s) for ${currentUser.username}!`);
+        }
+      }
+
+      function handleAccountSignOut() {
+        localStorage.removeItem(ACTIVE_USER_KEY);
+        currentUser = null;
+        notes = getStarterWelcomeNotes();
+        renderBulletinBoard();
+        updateAccountHeaderUI();
+        showToast('🚪', 'Logged out! Log back in anytime with your username & PIN.');
+      }
+
+      // =========================================================
+      // 9. LOCAL STORAGE SYNC (REPLACES CLOUD SAVE)
+      // =========================================================
+      function updateSaveIndicator(state) {
+        if (!saveStatusIcon || !saveStatusLabel) return;
+        if (state === 'saving') {
+          saveStatusIcon.textContent = '⏳';
+          saveStatusLabel.textContent = 'Saving...';
+        } else if (state === 'error') {
+          saveStatusIcon.textContent = '⚠️';
+          saveStatusLabel.textContent = 'Save Error';
+        } else {
+          saveStatusIcon.textContent = '✅';
+          saveStatusLabel.textContent = currentUser ? `Saved: ${currentUser.username}` : 'Saved Locally';
+        }
+      }
+
+      async function saveSingleNoteToCloud() {
+        if (!currentUser) {
+          updateSaveIndicator('saved');
+          return;
+        }
+        updateSaveIndicator('saving');
+        saveCurrentUserBoardToLocal();
+      }
+
+      async function saveAllNotesToAccountNow() {
+        if (!currentUser) {
+          openAccountModal('signup');
+          showToast('🪪', 'Sign up or log in with a username & 4-digit PIN to save your board!');
+          return;
+        }
+        saveCurrentUserBoardToLocal();
+        playCarriageBell();
+        triggerBunnyHop();
+        showToast('💾', `Saved all ${notes.length} note(s) for ${currentUser.username}!`);
+      }
+
+      async function deleteSingleNoteFromCloud() {
+        if (!currentUser) return;
+        saveCurrentUserBoardToLocal();
+      }
+
+      async function initCloudStorage() {
+        const activeUsername = localStorage.getItem(ACTIVE_USER_KEY);
+        if (activeUsername) {
+          const raw = localStorage.getItem(getUserStorageKey(activeUsername));
+          if (raw) {
+            try {
+              const savedData = JSON.parse(raw);
+              currentUser = { username: savedData.username || activeUsername, pin: savedData.pin };
+              notes = Array.isArray(savedData.notes) ? savedData.notes : getStarterWelcomeNotes();
+              notes.forEach((n) => {
+                if ((n.zIndex || 0) > topZIndex) topZIndex = n.zIndex;
+              });
+              renderBulletinBoard();
+              updateAccountHeaderUI();
+              updateSaveIndicator('saved');
+              return;
+            } catch (_) {}
+          }
+        }
+        updateAccountHeaderUI();
+        if (notes.length === 0) {
+          notes = getStarterWelcomeNotes();
+          renderBulletinBoard();
+        }
+        updateSaveIndicator('saved');
+      }
         }
         if (audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume().catch(() => {});
@@ -2477,12 +2709,12 @@
         tabLoginBtn?.addEventListener('click', () => setAuthModalMode('login'));
         forgotPasswordLink?.addEventListener('click', openPasswordRecoveryView);
         backToLoginBtn?.addEventListener('click', () => setAuthModalMode('login'));
-        recoverySendCodeForm?.addEventListener('submit', handleSendRecoveryCode);
-        resendRecoveryCodeBtn?.addEventListener('click', handleSendRecoveryCode);
-        recoveryVerifyCodeForm?.addEventListener('submit', handleVerifyRecoveryCodeAndReset);
+        signUpBtn?.addEventListener('click', () => openAccountModal('signup'));
+        logInBtn?.addEventListener('click', () => openAccountModal('login'));
+        logOutBtn?.addEventListener('click', handleAccountSignOut);
+        tabSignupBtn?.addEventListener('click', () => setAuthModalMode('signup'));
+        tabLoginBtn?.addEventListener('click', () => setAuthModalMode('login'));
         accountAuthForm?.addEventListener('submit', handleAccountFormSubmit);
-        accountSignOutBtn?.addEventListener('click', handleAccountSignOut);
-        accountLoggedInCloseBtn?.addEventListener('click', closeAccountModal);
         accountCancelBtn?.addEventListener('click', closeAccountModal);
         accountModal?.addEventListener('click', (e) => {
           if (e.target === accountModal) closeAccountModal();
